@@ -1,0 +1,384 @@
+// ============================================================================
+// Esquema SQLite Local (Drift AppDatabase) — agrogenil-app (Fases 0 a 4)
+// Fuente:
+//   - Implementado (Fases 0-3): lib/core/database/tables/{master_tables,crews_tables,sync_outbox_table,local_key_values}.dart
+//   - Especificado (Fase 4.1):  documentation/app/fases/fase_04_1_datos_maestros_dtos_drift_sync.md
+// ============================================================================
+
+Project agrogenil_app_sqlite {
+  database_type: 'SQLite (Drift)'
+  Note: 'SSoT local Offline-First para agrogenil-app cubriendo Fases 0 a 4 (schemaVersion objetivo: 3)'
+}
+
+// ============================================================================
+// FASE 1 & 2 — SESIÓN, SINCRONIZACIÓN Y OUTBOX
+// ============================================================================
+
+Table auth_users {
+  id integer [pk]
+  name text [not null]
+  surname text [not null]
+  email text [not null]
+  role_type text [not null, note: 'SUPER_ADMIN | TECHNICAL | MANAGER | WORKER']
+  access_token text [not null]
+  refresh_token text [not null]
+  token_expires_at datetime [not null]
+}
+
+Table sync_states {
+  entity_type text [pk, note: 'workers, plots, assets, etc.']
+  last_changelog_id integer [not null, default: 0, note: 'High Watermark since_id']
+  last_server_timestamp datetime [null]
+}
+
+Table sync_outbox_table {
+  id integer [pk, increment]
+  entity_type text [null]
+  entity_local_id integer [null]
+  scope_key text [null]
+  client_uuid text [not null, note: 'UUID v4 generado en cliente (Idempotency-Key)']
+  endpoint text [not null]
+  method text [not null, note: 'POST | PUT | PATCH | DELETE']
+  payload_json text [not null]
+  status text [not null, default: 'PENDING', note: 'PENDING | FAILED | CONFLICT | REJECTED']
+  retry_count integer [not null, default: 0]
+  error_code text [null]
+  last_error text [null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table local_key_values {
+  key text [pk]
+  value_json text [not null]
+  Note: 'Almacenamiento de compatibilidad para consumidores no migrados a tablas tipadas'
+}
+
+// ============================================================================
+// FASE 4 — DATOS MAESTROS Y CONTEXTO OPERATIVO
+// ============================================================================
+
+Table projects {
+  id integer [pk]
+  name text [not null]
+  code text [null]
+  timezone text [not null, default: 'Europe/Madrid', note: 'Añadido Fase 4.1']
+  logo text [null, note: 'Añadido Fase 4.1']
+  active boolean [not null, default: true]
+  synced_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table campaigns {
+  id integer [pk]
+  project_id integer [not null, ref: > projects.id]
+  name text [not null]
+  campaign_base text [null]
+  start_date datetime [not null]
+  end_date datetime [null]
+  active boolean [not null, default: true]
+}
+
+Table farms {
+  id integer [pk]
+  campaign_id integer [not null, ref: > campaigns.id]
+  name text [not null]
+  address text [null]
+
+  indexes {
+    campaign_id [name: 'idx_farms_campaign']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table crop_parcels {
+  id integer [pk]
+  project_id integer [not null, ref: > projects.id]
+  farm_id integer [null, note: 'Añadido Fase 4.1']
+  name text [not null]
+  sigpac_code text [null]
+  area_hectares real [null]
+  variety_id integer [null, note: 'Añadido Fase 4.1']
+  crop_type_name text [null, note: 'Añadido Fase 4.1']
+  variety_name text [null, note: 'Añadido Fase 4.1']
+  nature text [not null, default: 'PRODUCTIVE', note: 'Añadido Fase 4.1: PRODUCTIVE | UNPRODUCTIVE']
+  system text [not null, default: 'INTENSIVE', note: 'Añadido Fase 4.1: TRADITIONAL | INTENSIVE | SUPERINTENSIVE']
+  irrigation_type text [not null, default: 'IRRIGATED', note: 'Añadido Fase 4.1: IRRIGATED | RAINFED']
+  num_trees integer [null, note: 'Añadido Fase 4.1']
+  planting_framework text [null, note: 'Añadido Fase 4.1']
+  planting_year integer [null, note: 'Añadido Fase 4.1']
+  geojson_geometry text [null]
+}
+
+Table layer_parcel_irrigations {
+  id integer [pk]
+  farm_id integer [not null, ref: > farms.id, note: 'onDelete: cascade']
+  geometry text [not null]
+  area_ha real [null]
+  name text [not null]
+  cost_center_name text [null]
+  flow_rate_m3h real [null]
+  injection_speed real [null]
+
+  indexes {
+    farm_id [name: 'idx_irrigations_farm']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table suppliers {
+  id integer [pk]
+  name text [not null]
+  commercial_name text [null, note: 'Añadido Fase 4.1']
+  tax_id text [null]
+  supplier_type text [null, note: 'ETT | SUBCONTRACT']
+  active boolean [not null, default: true]
+}
+
+Table job_positions {
+  id integer [pk]
+  cno_code text [not null]
+  job_title text [not null]
+  contribution_group integer [not null]
+  professional_category text [not null]
+  requires_phytosanitary_license boolean [not null, default: false]
+  social_security_regime text [not null, default: 'SETA']
+  is_active boolean [not null, default: true]
+  Note: 'Añadido Fase 4.1'
+}
+
+Table workers {
+  id integer [pk, note: 'ID de contrato vigente en backend']
+  subject_id integer [not null, default: 0, note: 'Añadido Fase 4.1: ID de sujeto']
+  entity_subject_id integer [null, note: 'Añadido Fase 4.1: ID entidad administrativa']
+  project_id integer [not null, ref: > projects.id]
+  supplier_id integer [null, ref: > suppliers.id]
+  position_id integer [null, note: 'Añadido Fase 4.1']
+  layer_parcel_crop_id integer [null, note: 'Añadido Fase 4.1']
+  contract_type text [null, note: 'Añadido Fase 4.1: FIXED | EVENTUAL | EXTERNAL']
+  relationship_type text [null, note: 'Añadido Fase 4.1: ETT | SUBCONTRACT']
+  name text [not null]
+  surname text [not null]
+  national_id text [null]
+  avatar_url text [null]
+  default_crew_id integer [null]
+  contract_start_date datetime [not null]
+  contract_end_date datetime [null]
+  position_name text [null]
+  supplier_name text [null, note: 'Añadido Fase 4.1']
+  is_active boolean [not null, default: true, note: 'Añadido Fase 4.1']
+
+  indexes {
+    subject_id [name: 'idx_workers_subject']
+  }
+}
+
+Table assets {
+  id integer [pk]
+  project_id integer [null, note: 'NULL para activos universales']
+  subject_id integer [not null, note: 'Titular (Entidad o Proveedor si EVENTUAL)']
+  code text [not null]
+  name text [not null]
+  technical_id text [null]
+  activity text [not null, default: 'PRODUCTION']
+  nature text [not null, default: 'FIXED', note: 'FIXED | EVENTUAL']
+  is_active boolean [not null, default: true]
+
+  indexes {
+    project_id [name: 'idx_assets_project']
+    subject_id [name: 'idx_assets_subject']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table task_types {
+  id integer [pk]
+  country_code text [not null]
+  name text [not null]
+  is_harvest boolean [not null, default: false]
+  is_pruning boolean [not null, default: false]
+  is_accounting boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  Note: 'Añadido Fase 4.1'
+}
+
+Table tasks {
+  id integer [pk]
+  country_code text [not null]
+  code text [not null]
+  concept text [not null]
+  task_type_id integer [not null, ref: > task_types.id]
+  is_unproductive boolean [not null, default: false]
+  requires_vehicle boolean [not null, default: false]
+  requires_implement boolean [not null, default: false]
+  requires_fuel boolean [not null, default: false]
+  is_treatment boolean [not null, default: false]
+  is_external boolean [not null, default: false]
+  generates_delivery_note boolean [not null, default: false]
+  requires_crew boolean [not null, default: false]
+  split_by_crews boolean [not null, default: false]
+  next_campaign boolean [not null, default: false]
+  split_by_plots boolean [not null, default: false]
+  cost_units text [not null, default: '[]', note: 'JSON Array de CostUnit: HOUR, KG, UNIT, TREES, HECTARE, METER']
+  notes text [null]
+  is_active boolean [not null, default: true]
+
+  indexes {
+    task_type_id [name: 'idx_tasks_task_type']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table warehouses {
+  id integer [pk]
+  project_id integer [not null, ref: > projects.id]
+  address_id integer [not null]
+  farm_id integer [null]
+  name text [not null]
+  capacity_m2 real [null]
+  address text [null]
+  lat real [null]
+  lng real [null]
+  is_active boolean [not null, default: true]
+
+  indexes {
+    project_id [name: 'idx_warehouses_project']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table tanks {
+  id integer [pk]
+  project_id integer [not null, ref: > projects.id]
+  address_id integer [not null]
+  farm_id integer [null]
+  name text [not null]
+  product_type text [not null, note: 'FUEL | WATER | FERTILIZER | OTHER']
+  capacity_liters real [not null]
+  current_stock_liters real [not null, default: 0.0]
+  average_unit_cost real [not null, default: 0.0]
+  address text [null]
+  lat real [null]
+  lng real [null]
+  is_active boolean [not null, default: true]
+
+  indexes {
+    project_id [name: 'idx_tanks_project']
+  }
+  Note: 'Añadido Fase 4.1'
+}
+
+Table phytosanitary_products {
+  id integer [pk]
+  country_code text [not null]
+  official_register_number text [not null]
+  commercial_name text [not null]
+  product_type_id integer [null]
+  holder text [null]
+  active_substances text [null]
+  formulation_type text [null]
+  base_unit text [not null]
+  is_official boolean [not null, default: true]
+  is_active boolean [not null, default: true]
+  registration_expiry_date text [null]
+  Note: 'Añadido Fase 4.1'
+}
+
+Table fertilizer_products {
+  id integer [pk]
+  country_code text [not null]
+  is_official boolean [not null, default: false]
+  siex_code text [null]
+  commercial_name text [not null]
+  manufacturer text [null]
+  fertilizer_type text [null]
+  physical_state text [null]
+  base_unit text [not null]
+  nitrogen_pct real [not null, default: 0.0]
+  phosphorus_pct real [not null, default: 0.0]
+  potassium_pct real [not null, default: 0.0]
+  organic_matter_pct real [not null, default: 0.0]
+  is_active boolean [not null, default: true]
+  Note: 'Añadido Fase 4.1'
+}
+
+Table general_products {
+  id integer [pk]
+  category text [not null]
+  code text [null]
+  name text [not null]
+  brand text [null]
+  base_unit text [not null]
+  description text [null]
+  is_active boolean [not null, default: true]
+  Note: 'Añadido Fase 4.1'
+}
+
+// ============================================================================
+// FASE 3 — CUADRILLAS, DIARIO DE CUADRILLA Y ALTA RÁPIDA OFFLINE
+// ============================================================================
+
+Table crews_table {
+  local_id integer [pk, increment]
+  server_id integer [unique, null]
+  client_uuid text [unique, null]
+  project_id integer [not null]
+  code text [not null]
+  name text [not null]
+  description text [null]
+  is_active boolean [not null, default: true]
+  row_version integer [not null, default: 1]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table crew_dailies_table {
+  local_id integer [pk, increment]
+  server_id integer [unique, null]
+  client_uuid text [unique, null]
+  crew_id integer [not null]
+  campaign_id integer [not null]
+  date text [not null, note: 'YYYY-MM-DD']
+  foreman_subject_id integer [null]
+  status text [not null, default: 'OPEN']
+  notes text [null]
+  row_version integer [not null, default: 1]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (crew_id, campaign_id, date) [unique]
+  }
+}
+
+Table crew_daily_workers_table {
+  local_id integer [pk, increment]
+  server_id integer [unique, null]
+  client_uuid text [unique, null]
+  crew_daily_local_id integer [not null, ref: > crew_dailies_table.local_id, note: 'onDelete: cascade']
+  crew_daily_server_id integer [null]
+  subject_client_uuid text [null]
+  display_name text [not null, default: '']
+  is_deleted boolean [not null, default: false]
+  subject_id integer [not null]
+  contract_id integer [null]
+  worker_type text [not null, default: 'EVENTUAL']
+  attendance_status text [not null, default: 'PRESENT']
+  standard_hours real [not null, default: 8.0]
+  actual_hours real [not null, default: 8.0]
+  extra_hours real [not null, default: 0.0]
+  notes text [null]
+  row_version integer [not null, default: 1]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table pending_workers_table {
+  local_id integer [pk, increment]
+  client_uuid text [unique, not null]
+  project_id integer [not null]
+  server_id integer [null]
+  contract_id integer [null]
+  name text [not null]
+  surname text [not null]
+  national_id text [not null]
+  worker_type text [not null]
+  Note: 'Alta rápida offline antes de recibir ACK del servidor'
+}
+

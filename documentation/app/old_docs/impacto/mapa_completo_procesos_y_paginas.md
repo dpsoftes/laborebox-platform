@@ -1,0 +1,191 @@
+﻿# Mapa Completo por Procesos y Páginas (`agrogenil-app`)
+
+Estructura jerárquica extraída de la página `APP` de Figma/OpenPencil, separando **Rol** → **Proceso** → **Página móvil** → **Modal emergente**.
+
+---
+
+## 1. `LOGIN USUARIO`
+- **Acceso y Recuperación**
+  - 📄 `01 - LOGIN` (`fig_65420`)
+  - 📄 `01 - NO TIENE ACCESO` (`fig_65399`)
+  - 📄 `RECUPERAR PASSWORD - 1` (`fig_65406`)
+  - 📄 `RECUPERAR PASSWORD - 2` (`fig_65403`)
+
+---
+
+## 2. `APP OPERARIO`
+- **Base Operario**
+  - 📄 `HOME - OPERARIO` (`fig_57599`)
+  - 📄 `HOME - OPERARIo-2` (`fig_50985`)
+  - 📄 `INFORMACIÓN PERSONAL`
+- **Proceso: `IMPUTAR TAREAS PROPIAS`**
+  - 📄 `TAREAS - 1` (`fig_65005`)
+  - 📄 `TAREAS - 2` (`fig_56845`)
+  - 📄 `TAREAS - 3` (`fig_62690`)
+  - 📄 `TAREAS - 3 - 2` (`fig_62534`)
+  - 📄 `TAREAS - 3 - 3` (`fig_62349`)
+  - 📄 `TAREAS - 4` (`fig_58946`)
+  - 📄 `TAREAS - alternativa` (`fig_52225`)
+  - 📄 `TAREAS - 6` (`fig_58579`)
+  - 📄 `TAREAS - 7` (`fig_58419`)
+  - 📄 `TAREAS - 8` (`fig_57513`)
+  - 📄 `RESUMEN DE TAREAS REPORTADAS - 2- 9` (`fig_59536`)
+  - 📄 `RESUMEN DE TAREAS REPORTADAS - 3 - 10` (`fig_59322`)
+- **Proceso: `reportar nueva incidencia`**
+  - 📄 `PARTES` (`fig_59014`)
+  - 📄 `REPORTAR PARTES 1` (`fig_62178`)
+  - 📄 `REPORTAR PARTES 2` (`fig_62043`)
+  - 📄 `REPORTAR PARTES 3` (`fig_60963`)
+  - 📄 `REPORTAR PARTES 4` (`fig_60808`)
+  - 📄 `REPORTAR PARTES 5` (`fig_59423`)
+  - 📄 `REPORTAR PARTES 6` (`fig_60659`)
+- **Proceso: `APLICAR tratamiento (OPERARIO)`**
+  - 📄 `aplicar tratamiento -1` (`fig_52972`)
+  - 📄 `aplicar tratamiento - 5` (`fig_53104`)
+  - 📄 `aplicar tratamiento - 6` (`fig_52893`)
+  - 📄 `aplicar tratamiento - 7` (`fig_52815`)
+    - 💬 Modal: `registro correcto - modal` (`fig_53365`)
+    - 💬 Modal: `Directo oficina - modal` (`fig_49782`)
+- **Proceso: `depositos (OPERARIO)`**
+  - 📄 `DEPOSITOS - operario - 1` (`fig_50648`)
+    - 💬 Modal: `Repostar - modal` (`fig_50470`)
+    - 💬 Modal: `Histórico deposito - modal`
+    - 💬 Modal: `Directo oficina - modal` (`fig_49782`)
+
+---
+
+## 3. `APP TÉCNICO`
+- **Base Técnico**
+  - 📄 `Mapa interactivo - proyectos` (`fig_54361`)
+  - 📄 `HOME - TECNICO-1` (`fig_54212`)
+  - 📄 `HOME - TECNICO-2` (`fig_54050`)
+  - 📄 `TAREAS - Tecnico`
+- **Proceso: `ENVIAR UNA RECETA`**
+  - 📄 `RECETAS` (`fig_54981`)
+  - 📄 `RECETAS - 1` (`fig_54804`)
+  - 📄 `RECETAS - 2` (`fig_57323`)
+  - 📄 `RECETAS - 3` (`fig_53799`)
+  - 📄 `RECETAS - 6` (`fig_54546`)
+  - 📄 `RECETAS - 7` (`fig_54610`)
+  - 📄 `RECETAS - 8` (`fig_54441`)
+  - 📄 `Crear nueva receta/modificar` (`fig_53647`)
+    - 💬 Modal: `Modificar tareas - modal` (`fig_53624`)
+    - 💬 Modal: `mas informacion - modal` (`fig_53605`)
+- **Proceso: `Tratamientos`**
+  - 📄 `Tratamientos-tecnico-1` (`fig_51458`)
+  - 📄 `Tratamientos-tecnico-2` (`fig_51213`)
+- **Proceso: `Stock`**
+  - 📄 `STOCK- Tecnico- - 2` (`fig_50274`)
+  - 📄 `ALMACENES - 5` (`fig_50109`)
+  - 📄 `ALMACENES - 6` (`fig_49848`)
+  - 📄 `DEPOSITOS - 2` (`fig_49997`)
+    - 💬 Modal: `Histórico deposito - modal`
+    - 💬 Modal: `Histórico producto - modal`
+    - 💬 Modal: `Repostar - modal` (`fig_50470`)
+    - 💬 Modal: `Directo oficina - modal` (`fig_49782`)
+
+---
+
+## 4. `APP ENCARGADO`
+- **Base Encargado**
+  - 📄 `HOME ENCARGADO` (`fig_57179`)
+  - 📄 `INICIO ENCARGADO - TAREAS` (`fig_65280`)
+  - 📄 `Menu Hamburguesa - 2` (`fig_57014`)
+  - 📄 `INFORMACIÓN PERSONAL`
+  - 📄 `TAREAS-DIARIO CUADRILLAS` (`fig_61557`)
+- **Proceso: `diario de encargado`**
+  - 📄 `TAREAS - 8` (`fig_57513`)
+  - 📄 `TAREAS - 14` (`fig_56462`)
+- **Proceso: `REGISTRAR MUESTREO`**
+  - 📄 `LISTADO REGISTRO MUESTREO-1` (`fig_56187`)
+  - 📄 `LISTADO REGISTRO MUESTREO-2` (`fig_56322`)
+  - 📄 `DETALLE REGISTRO MUESTREO` (`fig_55782`)
+  - 📄 `REGISTRO MUESTREO -1` (`fig_61868`)
+  - 📄 `REGISTRO MUESTREO - 2` (`fig_55947`)
+  - 📄 `REGISTRO MUESTREO - 3` (`fig_55865`)
+  - 📄 `REGISTRO MUESTREO -Pluviometro` (`fig_61681`)
+    - 💬 Modal: `registro pluviometro - modal` (`fig_54033`)
+- **Proceso: `APLICAR tratamiento`**
+  - 📄 `aplicar tratamiento -1` (`fig_52972`)
+  - 📄 `aplicar tratamiento - 2` (`fig_61785`)
+  - 📄 `aplicar tratamiento - 3` (`fig_53278`)
+  - 📄 `aplicar tratamiento - 4` (`fig_53179`)
+    - 💬 Modal: `Aplicación tratamiento-modal`
+    - 💬 Modal: `fin tratamiento - modal` (`fig_62853`)
+    - 💬 Modal: `fin tratamiento - forzar - modal` (`fig_62831`)
+    - 💬 Modal: `registro correcto - modal` (`fig_53365`)
+- **Proceso: `histórico de tratamientos`**
+  - 📄 `historico de tratamientos-1` (`fig_51596`)
+  - 📄 `historico de tratamientos-2` (`fig_51335`)
+- **Proceso: `REGISTRAR riego`**
+  - 📄 `Registro de riego-1` (`fig_55410`)
+  - 📄 `Registro de riego-2` (`fig_53381`)
+    - 💬 Modal: `Añadir tratamiento riego-modal`
+    - 💬 Modal: `parcela o centro coste-modal` (`fig_51183`)
+    - 💬 Modal: `registro correcto - modal` (`fig_53365`)
+- **Proceso: `encargado / crear cuadrillas`**
+  - 📄 `REC. FACIAL - 1` (`fig_58251`)
+  - 📄 `REC. FACIAL - 2` (`fig_58158`)
+  - 📄 `REC. FACIAL - 4` (`fig_60135`)
+  - 📄 `REC. FACIAL - 5` (`fig_60365`)
+  - 📄 `REC. FACIAL - 7` (`fig_60440`)
+  - 📄 `REC. FACIAL - 8` (`fig_58063`)
+  - 📄 `REC. FACIAL - 11` (`fig_60299`)
+  - 📄 `REC. FACIAL - 13` (`fig_58239`)
+  - 📄 `REC. FACIAL - 14` (`fig_58000`)
+  - 📄 `REC. FACIAL - 15` (`fig_60233`)
+    - 💬 Modal: `Documentación - modal`
+- **Proceso: `diario de cuadrilla`**
+  - 📄 `Diario de cuadrillas - 1` (`fig_64149`)
+  - 📄 `Diario de cuadrillas - 2` (`fig_64274`)
+  - 📄 `Diario de cuadrillas - 3` (`fig_63722`)
+  - 📄 `Diario de cuadrillas - 4` (`fig_55521`)
+    - 💬 Modal: `Datos diarios - modal` (`fig_62891`)
+    - 💬 Modal: `Servicio externo - modal` (`fig_62921`)
+    - 💬 Modal: `Añadir mas tareas - modal`
+- **Proceso: `validaciones`**
+  - 📄 `VALIDAR TAREAS - 1` (`fig_59837`)
+  - 📄 `VALIDAR TAREAS - 2` (`fig_57734`)
+  - 📄 `VALIDAR TAREAS - 3` (`fig_59598`)
+  - 📄 `VALIDAR TAREAS - 4` (`fig_60499`)
+    - 💬 Modal: `Validar - forzar - modal` (`fig_62805`)
+    - 💬 Modal: `Modificar horas trabajador - modal` (`fig_63321`)
+- **Proceso: `Stock`**
+  - 📄 `STOCK - 1` (`fig_61619`)
+  - 📄 `ALMACENES - 2` (`fig_61464`)
+  - 📄 `ALMACENES - 3` (`fig_61168`)
+  - 📄 `ALMACENES - 4` (`fig_61036`)
+  - 📄 `DEPOSITOS - 1` (`fig_61331`)
+    - 💬 Modal: `Editar depósito - modal`
+    - 💬 Modal: `Repostar - modal` (`fig_50470`)
+    - 💬 Modal: `Histórico deposito - modal`
+    - 💬 Modal: `Histórico producto - modal`
+- **Proceso: `diario de trabajador`**
+  - 📄 `DIARIO DE TRABAJADOR - SELECCIONAR TRABAJADOR` (`fig_60003`)
+  - 📄 `TAREAS - 15` (`fig_52569`)
+  - 📄 `TAREAS - 16` (`fig_52487`)
+  - 📄 `TAREAS - 17` (`fig_52339`)
+  - 📄 `TAREAS - 18` (`fig_52143`)
+  - 📄 `TAREAS - 19` (`fig_52055`)
+  - 📄 `TAREAS - 20` (`fig_51955`)
+  - 📄 `TAREAS - 21` (`fig_51798`)
+  - 📄 `RESUMEN DE TAREAS REPORTADAS - 2- 10` (`fig_52416`)
+- **Proceso: `IMPUTAR TAREAS PROPIAS` (Encargado)**
+  - 📄 `TAREAS - 22` (`fig_64760`)
+  - 📄 `TAREAS - 23` (`fig_62609`)
+  - 📄 `TAREAS - 3 - 4` (`fig_62451`)
+  - 📄 `TAREAS - 3 - 5` (`fig_62239`)
+  - 📄 `TAREAS - 24` (`fig_58870`)
+  - 📄 `TAREAS - 25` (`fig_58498`)
+  - 📄 `TAREAS - 26` (`fig_58332`)
+  - 📄 `TAREAS - 27` (`fig_57419`)
+  - 📄 `TAREAS - 28` (`fig_56689`)
+  - 📄 `TAREAS - alternativa` (`fig_52225`)
+  - 📄 `RESUMEN DE TAREAS REPORTADAS - 2- 11` (`fig_59466`)
+  - 📄 `RESUMEN DE TAREAS REPORTADAS - 3 - 11` (`fig_59264`)
+- **Proceso: `reportar nueva incidencia` (Encargado)**
+  - 📄 `REPORTAR PARTES 7` (`fig_62109`)
+  - 📄 `REPORTAR PARTES 8` (`fig_61969`)
+  - 📄 `REPORTAR PARTES 9` (`fig_60882`)
+  - 📄 `REPORTAR PARTES 10` (`fig_60726`)
+  - 📄 `REPORTAR PARTES 11` (`fig_59372`)

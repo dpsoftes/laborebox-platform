@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": ".",
+			"name": "laborebox-platform"
+		}
+	],
+	"settings": {
+		"files.exclude": {},
+		"explorer.fileNesting.enabled": false,
+		"workbench.editor.enablePreview": true,
+		"workbench.editor.enablePreviewFromQuickOpen": true,
+		"markdown.preview.scrollEditorWithPreview": true
+	}
+}

@@ -1,0 +1,87 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug LaboreBox CRM (Remoto)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "npm: start",
+      "postDebugTask": "stop: crm",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/laborebox-crm",
+      "sourceMapPathOverrides": {
+        "webpack:/*": "${webRoot}/*"
+      },
+      "sourceMaps": true,
+      "smartStep": true,
+      "skipFiles": [
+        "<node_internals>/**",
+        "node_modules/**"
+      ]
+    },
+    {
+      "name": "Debug LaboreBox CRM (Local)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "npm: start:local",
+      "postDebugTask": "stop: crm",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/laborebox-crm",
+      "sourceMapPathOverrides": {
+        "webpack:/*": "${webRoot}/*"
+      },
+      "sourceMaps": true,
+      "smartStep": true,
+      "skipFiles": [
+        "<node_internals>/**",
+        "node_modules/**"
+      ]
+    },
+    {
+      "name": "Debug AgroGenil App Móvil (Remoto)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/agrogenil-app",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Debug AgroGenil App Móvil (Local)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/agrogenil-app",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=ENV_FILE=environments/local_mobile.env"
+      ]
+    },
+    {
+      "name": "Debug AgroGenil App Web (Remoto)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/agrogenil-app",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Debug AgroGenil App Web (Local)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/agrogenil-app",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=ENV_FILE=environments/local_web.env"
+      ]
+    },
+    {
+      "name": "AgroGenil App (Release)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/agrogenil-app",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    }
+  ]
+}

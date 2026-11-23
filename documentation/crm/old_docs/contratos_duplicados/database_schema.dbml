@@ -1,0 +1,1509 @@
+// ---------------------------------------------------------
+// LABOREBOX - DATABASE SCHEMA (DBML)
+// Refinado con Índices para Optimización de Filtros
+// ---------------------------------------------------------
+
+// --- ENUMS ---
+
+Enum RoleType {
+  TOTAL_ADMIN
+  PARTIAL_ADMIN
+  TECHNICIAN
+  MANAGER
+  LIMITED_MANAGER
+  WORKER
+  MANAGEMENT
+  TEMP_AGENCY
+}
+
+Enum Environment {
+  CMS
+  APP
+  CMS_APP
+}
+
+Enum ActionType {
+  READ
+  WRITE
+  CREATE
+  DELETE
+  EXPORT
+}
+
+Enum CostUnit {
+  HOUR    // Tarifa por horas trabajadas (€/h)
+  KG      // Tarifa por peso recolectado (€/kg)
+  UNIT    // Tarifa por unidad física genérica a destajo (€/unidad)
+  TREES   // Tarifa por árbol/planta trabajada (€/árbol)
+  HECTARE // Tarifa por superficie trabajada (€/ha)
+  METER   // Tarifa por longitud lineal (€/m)
+}
+
+Enum SyncActionType {
+  INSERT
+  UPDATE
+  DELETE
+}
+
+Enum SyncConflictStatus {
+  PENDING
+  RESOLVED_AUTO
+  RESOLVED_MANUAL
+  REJECTED
+}
+
+Enum ContractType {
+  FIXED
+  EVENTUAL
+  EXTERNAL
+}
+
+Enum ProviderRelationType {
+  ETT
+  SUBCONTRACT
+}
+
+Enum FileCustomType {
+  DNI
+  CIF
+  NIE
+  _036
+  TA6
+  TA2
+  RLC
+  RNT
+  CONTRACT
+  CONTRACT_WORKER
+  LOGO
+  PHOTO
+  AVATAR
+  DELIVERY_NOTE
+  TECHNICAL_SHEET
+}
+
+Enum GeneralProductCategory {
+  TOOL                // Herramientas manuales, tijeras, serruchos
+  FUEL                // Gasoil A, Gasoil B, Gasolina, AdBlue
+  SPARE_PART          // Filtros, correas, cuchillas, latiguillos
+  IRRIGATION_MATERIAL // Goteros, mangueras, enlaces, llaves
+  PPE                 // Equipos de protección individual (EPIs), guantes, monos
+  CONSUMABLE          // Grasas, aceites, bridas, cuerdas
+  OTHER
+}
+
+Enum StockProductType {
+  PHYTOSANITARY   // Fitosanitarios químicos (phytosanitary_products)
+  FERTILIZER      // Fertilizantes y abonos oficiales o propios (fertilizer_products)
+  GENERAL         // Herramientas, repuestos, combustibles, EPIs (general_products)
+}
+
+Enum TankProductType {
+  GASOIL
+  WATER
+  FERTILIZER_LIQUID
+  PHYTOSANITARY_MIX
+  OTHER_BULK
+}
+
+Enum DeliveryNoteStatus {
+  DRAFT       // En tramitación / borrador
+  PROCESSED   // Tramitado (stock actualizado)
+  BILLED      // Facturado (asociado a Factura de proveedor y Ente)
+}
+
+Enum StockMovementType {
+  IN_DELIVERY   // Entrada por Albarán de proveedor (+)
+  OUT_TASK      // Salida por Tarea de campo / Receta (-)
+  OUT_MANUAL    // Salida manual de uso (-)
+  ADJUSTMENT    // Ajuste / Regularización de inventario (±)
+}
+
+Enum StockOriginType {
+  DELIVERY_NOTE     // Albarán de entrada
+  TASK_LOG          // Parte de trabajo / Tarea / Receta
+  MANUAL_OPERATION  // Operación directa en almacén
+  INVENTORY_AUDIT   // Regularización por auditoría física
+}
+
+Enum PhytosanitaryLookupType {
+  PRODUCT_TYPE          // Tipo de producto fitosanitario (Fungicida, Insecticida, Herbicida...)
+  ACTION_JUSTIFICATION  // Justificación agronómica de la actuación
+  TREATMENT_EFFICACY    // Eficacia del tratamiento
+  MEASURE_TYPE          // Tipo de medida fitosanitaria
+  PHENOLOGICAL_STAGE    // Estado fenológico (Escala BBCH)
+  PREVENTIVE_MEASURE    // Medidas preventivas y culturales
+  AUXILIARY_TYPE        // Reguladores de crecimiento, rodenticidas y otros
+}
+
+Enum PestType {
+  DISEASE     // Enfermedades y hongos
+  ARTHROPOD   // Insectos, ácaros y gasterópodos
+  WEED        // Malas hierbas y plantas adventicias
+}
+
+Enum FertilizerType {
+  MINERAL         // Abonos minerales / inorgánicos
+  ORGANIC         // Abonos orgánicos (estiércol, gallinaza)
+  ORGANOMINERAL   // Abonos organominerales
+  AMENDMENT       // Enmiendas calizas, yesos, etc.
+  PURIN           // Purines y deyecciones líquidas
+  COMPOST         // Compost vegetal o animal
+  OTHER           // Otros fertilizantes
+}
+
+Enum PhysicalState {
+  SOLID           // Sólido
+  LIQUID          // Líquido
+  GRANULAR        // Granulado
+  WATER_SOLUBLE   // Hidrosoluble / Polvo soluble
+}
+
+Enum PackageType {
+  BOTE        // Bote / Frasco pequeño
+  GARRAFA     // Garrafa (ej: 5L, 10L, 20L)
+  BIDON       // Bidón metálico / plástico (ej: 200L)
+  SACO        // Saco (ej: 25kg, 50kg)
+  IBC         // Contenedor IBC / Grifón (1000L)
+  CAJA        // Caja
+  PALLET      // Pallet
+  UNIT        // Unidad suelta / Pieza
+}
+
+Enum StockTargetType {
+  WAREHOUSE   // Almacén físico de envases/unidades
+  TANK        // Depósito / Tanque de fluidos a granel
+}
+
+Enum BaseUnit {
+  L           // Litros
+  ML          // Mililitros
+  KG          // Kilogramos
+  G           // Gramos
+  UD          // Unidades / Piezas
+  M           // Metros lineales
+  M2          // Metros cuadrados
+  M3          // Metros cúbicos
+}
+
+Enum CrewDailyStatus {
+  OPEN
+  CLOSED
+  VALIDATED
+}
+
+Enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  JUSTIFIED
+  LATE
+}
+
+Enum HrValidationStatus {
+  VALIDATED
+  PENDING_VALIDATION
+  REJECTED
+}
+
+// --- TABLES ---
+
+Table users {
+  id integer [primary key, increment]
+  subject_id integer [ref: - subjects.id, unique, null, note: 'Sujeto administrativo/persona asociado al usuario (opcional)']
+  name varchar [not null]
+  last_names varchar [not null]
+  email varchar [unique, not null]
+  password_hash varchar [not null]
+  language varchar [default: 'es']
+  profile_image_url varchar [note: 'Almacena la URL final del storage']
+  is_active boolean [default: true]
+  email_verified boolean [default: false]
+  environment_access Environment [default: 'CMS']
+  role_id integer [ref: > roles.id]
+  address_id integer [ref: - addresses.id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP` ]
+
+  indexes {
+    subject_id [name: 'idx_user_subject', unique]
+    (name, last_names) [name: 'idx_user_full_name']
+    role_id [name: 'idx_user_role']
+    is_active [name: 'idx_user_status']
+    address_id [name: 'idx_user_address']
+    created_at [name: 'idx_user_created']
+  }
+  note: 'Entidad central de acceso al sistema'
+}
+
+Table roles {
+  id integer [primary key, increment]
+  name varchar [not null]
+  role_type RoleType [not null]
+  
+  indexes {
+    role_type [name: 'idx_role_type']
+  }
+  note: 'Definición de perfiles jerárquicos U1-U7'
+}
+
+Table permissions {
+  id integer [primary key, increment]
+  role_id integer [ref: > roles.id]
+  module varchar [note: 'Nombre del módulo del AppModule enum']
+  
+  note: 'Vinculación de Roles con Módulos funcionales'
+}
+
+Table permission_actions {
+  id integer [primary key, increment]
+  permission_id integer [ref: > permissions.id]
+  action ActionType [not null]
+
+  note: 'Acciones granulares permitidas por cada permiso'
+}
+
+Table projects {
+  id integer [primary key, increment]
+  name varchar [not null]
+  address_id integer [ref: - addresses.id]
+  timezone varchar [default: 'Europe/Madrid']
+  logo varchar [note: 'URL de la imagen del proyecto']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    address_id [name: 'idx_project_address']
+    is_active [name: 'idx_project_status']
+  }
+  note: 'Tabla base de Proyectos (Estructura AF 04)'
+}
+
+Table addresses {
+  id integer [primary key, increment]
+  address varchar [not null]
+  postal_code varchar
+  city varchar
+  region varchar
+  country varchar [default: 'es']
+  lat "decimal(10, 8)"
+  lng "decimal(11, 8)"
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    country [name: 'idx_address_country']
+    (lat, lng) [name: 'idx_address_geo']
+  }
+  note: 'Tabla centralizada de localizaciones y geoposicionamiento (Precisión SIGPAC)'
+}
+
+Table user_projects {
+  user_id integer [ref: > users.id]
+  project_id integer [ref: > projects.id]
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (user_id, project_id) [pk]
+  }
+  note: 'Relación Opcional: Define en qué proyectos puede trabajar un usuario'
+}
+
+// --- SUBJECTS & ADMINISTRATIVE ENTITIES ---
+
+Enum PersonType {
+  NATURAL   // Persona física (DNI, NIE, Pasaporte)
+  JURIDICAL // Persona jurídica / Sociedad (CIF)
+}
+
+Enum SubjectRole {
+  EMPLOYEE
+  ADMINISTRATIVE_ENTITY
+  CUSTOMER
+  PROVIDER
+}
+
+Table subjects {
+  id integer [primary key, increment]
+  person_type PersonType [default: 'JURIDICAL', note: 'Tipo de persona (física o jurídica)']
+  tax_name varchar [not null, note: 'Razón Social o Nombre y Apellidos']
+  commercial_name varchar [note: 'Nombre comercial o Alias']
+  tax_code varchar [unique, not null, note: 'CIF / NIF / DNI / NIE / Pasaporte']
+  internal_code varchar [note: 'Código interno para integración ERP']
+  phone varchar [note: 'Teléfono principal de contacto']
+  address_id integer [ref: - addresses.id]
+  email varchar
+  email_verified boolean [default: false, note: 'Indica si el email está verificado (Fase de confirmación)']
+  iban varchar [note: 'Cuenta bancaria']
+  is_active boolean [default: true]
+  hr_validation_status HrValidationStatus [not null, default: 'VALIDATED', note: 'Estado de validación por RRHH']
+  created_from_app boolean [default: false, note: 'Indica si el sujeto fue creado en campo desde el móvil']
+  created_by_user_id integer [ref: > users.id, null, note: 'Encargado que realizó el alta rápida']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    tax_code [name: 'idx_sb_tax_code', unique]
+    commercial_name [name: 'idx_sb_commercial_name']
+    address_id [name: 'idx_sb_address']
+    is_active [name: 'idx_sb_status']
+    hr_validation_status [name: 'idx_sb_hr_validation']
+  }
+  note: 'Entidad central unificada para todos los sujetos (Sujetos). AF Sección 2.3.'
+}
+
+Table subject_roles {
+  subject_id integer [ref: > subjects.id]
+  role SubjectRole [not null]
+
+  indexes {
+    (subject_id, role) [pk]
+  }
+  note: 'Roles múltiples asociados a un sujeto'
+}
+
+Table administrative_entities {
+  id integer [primary key, increment]
+  subject_id integer [ref: - subjects.id, unique, not null, note: 'Sujeto base']
+  validated boolean [default: false, note: 'Indica si la entidad tiene todos los datos requeridos completos']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_ae_subject', unique]
+  }
+  note: 'Perfil especializado para Entes Administrativos (antes Sociedades). AF Sección 4.'
+}
+
+Table employee_profiles {
+  id integer [primary key, increment]
+  subject_id integer [ref: - subjects.id, unique, not null, note: 'Sujeto asociado']
+  gender varchar
+  birth_date date
+  nationality varchar
+  social_security_number varchar
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_emp_subject', unique]
+  }
+  note: 'Perfil especializado para Empleados'
+}
+
+Table customer_profiles {
+  id integer [primary key, increment]
+  subject_id integer [ref: - subjects.id, unique, not null, note: 'Sujeto asociado']
+  accounting_account varchar [note: 'Nº S/Conta - Código contable']
+  activity varchar
+  income_expense_type varchar(1) [default: 'I', note: 'I = Ingreso | G = Gasto']
+  pyg_account varchar
+  warehouse_code varchar
+  administrative_entity_id integer [ref: > administrative_entities.id, note: 'Ente administrativo asignado']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_cust_subject', unique]
+    administrative_entity_id [name: 'idx_cust_admin_entity']
+  }
+  note: 'Perfil especializado para Clientes'
+}
+
+Table supplier_profiles {
+  id integer [primary key, increment]
+  subject_id integer [ref: - subjects.id, unique, not null, note: 'Sujeto asociado']
+  activity varchar
+  income_expense_type varchar(1) [default: 'G', note: 'I = Ingreso | G = Gasto']
+  pyg_account varchar
+  warehouse_code varchar
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_supp_subject', unique]
+  }
+  note: 'Perfil especializado para Proveedores'
+}
+
+Table subject_contacts {
+  id integer [primary key, increment]
+  subject_id integer [ref: > subjects.id, not null, note: 'Sujeto al que pertenece el contacto']
+  contact_name varchar [not null]
+  phone varchar
+  email varchar
+  observation varchar
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_contact_subject']
+  }
+  note: 'Personas de contacto asociadas a un sujeto'
+}
+
+Table project_administrative_entities {
+  project_id integer [ref: > projects.id]
+  administrative_entity_id integer [ref: > administrative_entities.id]
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, administrative_entity_id) [pk]
+  }
+  note: 'Asignación M:N de entes administrativos a proyectos'
+}
+
+Table project_providers {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, not null, note: 'Proyecto en el que opera el proveedor']
+  subject_id integer [ref: > subjects.id, not null, note: 'Enlace directo al Sujeto (tabla madre subjects) con rol PROVIDER']
+  is_active boolean [default: true, note: 'Estado operativo del proveedor en este proyecto']
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`, note: 'Fecha de vinculación al proyecto']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, subject_id) [name: 'idx_proj_prov_unique', unique]
+    project_id [name: 'idx_proj_prov_project']
+    subject_id [name: 'idx_proj_prov_subject']
+    is_active [name: 'idx_proj_prov_status']
+  }
+  note: 'Vinculación de Proveedores (Sujetos con rol PROVIDER) a Proyectos específicos'
+}
+
+Table project_provider_rates {
+  id integer [primary key, increment]
+  project_provider_id integer [ref: > project_providers.id, not null, note: 'Proveedor vinculado al proyecto']
+  task_id integer [ref: > tasks.id, not null, note: 'Tarea a la que aplica el cuadro de precios']
+  start_date date [not null, note: 'Fecha de inicio de vigencia de la tarifa']
+  end_date date [null, note: 'Fecha de fin de vigencia (NULL = tarifa activa en vigor)']
+  prices json [not null, note: 'Diccionario JSON con los importes según CostUnit: {"HOUR": 12.50, "KG": 0.15}']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_provider_id [name: 'idx_ppr_provider']
+    task_id [name: 'idx_ppr_task']
+    (project_provider_id, task_id) [name: 'idx_ppr_prov_task']
+    (project_provider_id, task_id, start_date) [name: 'idx_ppr_prov_task_start']
+  }
+  note: 'Histórico de tarifas y precios pactados por tarea y periodo de vigencia para cada proveedor en el proyecto'
+}
+
+// --- CONTRACTS & RATES ---
+
+Table contracts {
+  id integer [primary key, increment]
+  subject_id integer [ref: > subjects.id, not null, note: 'Sujeto Empleado (rol EMPLOYEE)']
+  entity_subject_id integer [ref: > subjects.id, not null, note: 'Sujeto Entidad Administrativa / Sociedad (rol ADMINISTRATIVE_ENTITY)']
+  contract_type ContractType [not null, default: 'FIXED']
+  is_active boolean [default: true, note: 'Solo 1 contrato activo por sujeto']
+  has_app_access boolean [default: false, note: 'Acceso a app móvil (obligatorio en FIXED)']
+  position_id integer [note: 'ID del puesto oficial (IRPF / PRL)']
+  project_id integer [ref: > projects.id, note: 'Proyecto asignado']
+  layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, note: 'Parcela de cultivo / Centro de coste']
+  pyg_account varchar [not null, note: 'Código cuenta analítica PyG']
+  provider_subject_id integer [ref: > subjects.id, note: 'Sujeto Proveedor ETT/Subcontrata (rol PROVIDER, solo en EXTERNAL)']
+  relationship_type ProviderRelationType [note: 'Modalidad de relación con el proveedor (ETT o SUBCONTRACT, solo en EXTERNAL)']
+  weekly_schedule json [not null, note: 'Array fijo de 7 números [L, M, X, J, V, S, D] con horas diarias']
+  weekly_hours "decimal(4, 2)" [note: 'Suma total de horas semanales']
+  start_date date [not null, note: 'Fecha inicio del contrato']
+  termination_date date [note: 'Fecha de baja']
+  termination_reason varchar [note: 'Motivo de la baja']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    subject_id [name: 'idx_contract_subject']
+    entity_subject_id [name: 'idx_contract_entity_subject']
+    provider_subject_id [name: 'idx_contract_provider_subject']
+    project_id [name: 'idx_contract_project']
+    layer_parcel_crop_id [name: 'idx_contract_crop']
+    pyg_account [name: 'idx_contract_pyg']
+    is_active [name: 'idx_contract_status']
+    start_date [name: 'idx_contract_start_date']
+  }
+  note: 'Contratos laborales vinculados directamente a la tabla madre subjects'
+}
+
+Table contract_rates {
+  id integer [primary key, increment]
+  contract_id integer [ref: > contracts.id, not null]
+  start_date date [not null, note: 'Fecha inicio de validez de la tarifa']
+  end_date date [note: 'Fecha fin de validez (NULL indica la tarifa activa actual)']
+  hourly_rate "decimal(10, 2)" [default: 0.00, not null, note: 'Coste base hora (€/h)']
+  day_bonus "decimal(10, 2)" [default: 0.00, note: 'Plus Día (€/h)']
+  month_bonus "decimal(10, 2)" [default: 0.00, note: 'Plus Mes (€/h)']
+  car_bonus "decimal(10, 2)" [default: 0.00, note: 'Plus Coche (€/h)']
+  overtime_rate "decimal(10, 2)" [default: 0.00, note: 'Hora Extra (€/h)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    contract_id [name: 'idx_cr_contract']
+    (contract_id, start_date) [name: 'idx_cr_contract_start']
+  }
+  note: 'Histórico de tarifas y pluses por período de vigencia para cada contrato'
+}
+
+// --- JOB POSITIONS (catálogo oficial de puestos) ---
+
+Enum SocialSecurityRegime {
+  SETA
+  GENERAL
+}
+
+Table job_positions {
+  id integer [primary key, increment]
+  cno_code varchar(4) [unique, not null, note: 'Código oficial CNO-11 (4 dígitos)']
+  job_title varchar(150) [not null, note: 'Denominación oficial del puesto']
+  contribution_group integer [not null, note: 'Grupo de cotización a la Seguridad Social (1-11)']
+  professional_category varchar(50) [not null, note: 'Clasificación o categoría funcional habitual']
+  requires_phytosanitary_license boolean [default: false, note: 'Requerido carnet de aplicador o asesor fitosanitario']
+  social_security_regime SocialSecurityRegime [default: 'SETA', note: 'Régimen: SETA (Sistema Especial Agrario) o General']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    cno_code [name: 'idx_job_position_cno', unique]
+    job_title [name: 'idx_job_position_title']
+    contribution_group [name: 'idx_job_position_group']
+    is_active [name: 'idx_job_position_status']
+  }
+  note: 'Catálogo unificado de puestos CNO-11 para gestión de contratación agraria y técnica'
+}
+
+// --- SECURITY TABLES ---
+
+Table refresh_tokens {
+  id integer [primary key, increment]
+  user_id integer [ref: > users.id]
+  token varchar [unique, not null]
+  expires_at timestamp [not null]
+  revoked_at timestamp
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    user_id [name: 'idx_token_user']
+    expires_at [name: 'idx_token_expiry']
+  }
+  note: 'Control de sesiones activas y renovación de JWT'
+}
+
+Table password_resets {
+  id integer [primary key, increment]
+  email varchar [not null]
+  code varchar [not null, note: 'Código de 8 dígitos']
+  expires_at timestamp [not null]
+  consumed_at timestamp
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    email [name: 'idx_reset_email']
+    expires_at [name: 'idx_reset_expiry']
+  }
+  note: 'Gestión de recuperación de contraseñas con vencimiento'
+}
+
+Table files {
+  id uuid [primary key]
+  owner_type varchar [not null, note: 'Referencia a la tabla origen: user, project, client, etc.']
+  owner_id integer [not null]
+  name varchar [not null, note: 'Nombre original del archivo para mostrar al usuario']
+  extension varchar [not null, note: 'jpg, pdf, docs, etc.']
+  custom_type FileCustomType [note: 'Categoría específica (DNI, CIF, NIE, 036, TA6, TA2, RLC, RNT, CONTRACT, CONTRACT_WORKER, LOGO, PHOTO, AVATAR, DELIVERY_NOTE, TECHNICAL_SHEET)']
+  mime_type varchar [note: 'Mime type para manejo en navegador']
+  size integer [note: 'Tamaño en bytes']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (owner_type, owner_id, custom_type) [name: 'idx_file_owner_type']
+    created_at [name: 'idx_file_created']
+  }
+  note: 'Gestión polimórfica de archivos con almacenamiento físico vía UUID'
+}
+
+Table task_types {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, note: 'Código ISO del país asignado en Fase I (ej: es, pt)']
+  name varchar [not null, note: 'Nombre del tipo de tarea (ej: Poda Olivo)']
+  is_harvest boolean [default: false, note: 'Parámetro: Recolección campo (Si/No)']
+  is_pruning boolean [default: false, note: 'Parámetro: Poda (Si/No)']
+  is_accounting boolean [default: false, note: 'Parámetro: Contabilidad (Si/No)']
+  is_active boolean [default: true, note: 'Parámetro: Activo (Si/No)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    country_code [name: 'idx_task_type_country']
+    is_active [name: 'idx_task_type_status']
+  }
+  note: 'Tipos de tareas parametrizados dinámicamente'
+}
+
+Table crop_types {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Código ISO del país (es, pt, fr...)']
+  code varchar(50) [not null, note: 'Código oficial del cultivo/especie (ej: "1")']
+  name varchar [not null, note: 'Nombre oficial del cultivo (ej: "TRIGO BLANDO")']
+  scientific_name varchar [note: 'Nombre científico en latín (ej: "Triticum aestivum")']
+  eppo_code varchar(20) [note: 'Código internacional EPPO']
+  upov_code varchar(50) [note: 'Código internacional UPOV']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, code) [name: 'idx_crop_type_country_code', unique]
+    (country_code, is_active, name) [name: 'idx_crop_type_search']
+    name [name: 'idx_crop_type_name']
+    is_active [name: 'idx_crop_type_status']
+    country_code [name: 'idx_crop_type_country']
+  }
+  note: 'Catálogo maestro oficial de tipos y especies de cultivo (FEGA/MAPA y multi-país)'
+}
+
+Table crop_varieties {
+  id integer [primary key, increment]
+  crop_type_id integer [ref: > crop_types.id, not null, note: 'Tipo/Especie al que pertenece']
+  code varchar(50) [not null, note: 'Código oficial de la variedad']
+  name varchar [not null, note: 'Nombre oficial de la variedad']
+  is_associated_aid_eligible boolean [default: false, note: 'Admisible para ayudas asociadas PAC']
+  is_vinifiable boolean [default: false, note: 'Apta para vinificación']
+  is_integrated boolean [default: false, note: 'Producción integrada']
+  registered_at date [note: 'Fecha de alta oficial en el registro']
+  deregistered_at date [note: 'Fecha de baja oficial']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    crop_type_id [name: 'idx_variety_crop_type']
+    (crop_type_id, code) [name: 'idx_variety_crop_code']
+    (crop_type_id, is_active, name) [name: 'idx_variety_crop_active_name']
+    name [name: 'idx_variety_name']
+    is_active [name: 'idx_variety_status']
+  }
+  note: 'Catálogo oficial de variedades agrícolas vinculadas al tipo de cultivo'
+}
+
+Table tasks {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, note: 'Asociación regional de país (es / pt)']
+  code varchar [unique, not null]
+  concept varchar [not null]
+  task_type_id integer [ref: > task_types.id, not null]
+  is_unproductive boolean [default: false]
+  requires_vehicle boolean [default: false]
+  requires_implement boolean [default: false]
+  requires_fuel boolean [default: false]
+  
+  // Flags booleanos configurados desde el pop-up de Figma:
+  is_treatment boolean [default: false, note: 'Tratamiento (Si/No)']
+  is_external boolean [default: false, note: 'Externos (Si/No)']
+  generates_delivery_note boolean [default: false, note: 'Genera albarán (Si/No)']
+  requires_crew boolean [default: false, note: 'Cuadrilla (Si/No)']
+  split_by_crews boolean [default: false, note: 'Repartir en cuadrillas existentes en el día']
+  next_campaign boolean [default: false, note: 'Tarea que se ejecutará en campaña siguiente']
+  split_by_plots boolean [default: false, note: 'Requiere reparto por parcelas']
+  
+  cost_units json [note: 'Array JSON de unidades de coste aplicables basadas en el Enum CostUnit: ["HOUR", "KG"]']
+  notes varchar
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    code [name: 'idx_task_code']
+    task_type_id [name: 'idx_task_type_id']
+    is_active [name: 'idx_task_status']
+    country_code [name: 'idx_task_country']
+  }
+  note: 'Catálogo maestro de tareas agrícolas globales'
+}
+
+// ================================================================
+// CAMPAÑAS, FINCAS, SIGPAC, CAPAS DE CULTIVO Y RIEGO
+// ================================================================
+
+Table campaigns {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, not null]
+  name varchar [not null, note: 'Nombre descriptivo (Ej: Campaña Olivar 2026/2027)']
+  campaign_base varchar [not null, note: 'Agrupador de campañas para informes agregados (Ej: 2026)']
+  start_date date [not null]
+  end_date date [not null]
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_id [name: 'idx_campaign_project']
+    (project_id, campaign_base) [name: 'idx_campaign_project_base']
+    start_date [name: 'idx_campaign_start_date']
+    end_date [name: 'idx_campaign_end_date']
+    is_active [name: 'idx_campaign_status']
+  }
+  note: 'Entidad central agrupadora de la estructura técnica-agrícola por ejercicio/temporada'
+}
+
+// --- CUADRILLAS Y DIARIO DE TRABAJO (CREW MANAGEMENT) ---
+
+Table crews {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en la app móvil para inserciones offline']
+  project_id integer [ref: > projects.id, not null, note: 'Proyecto propietario de la cuadrilla (entidad permanente)']
+  code varchar(20) [not null, note: 'Código visible de la cuadrilla (ej: CUA-01)']
+  name varchar(100) [not null, note: 'Nombre descriptivo de la cuadrilla']
+  description text [null, note: 'Observaciones opcionales']
+  is_active boolean [default: true, note: 'Disponibilidad operativa']
+  row_version integer [not null, default: 1, note: 'Versión optimista de fila para control de concurrencia']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_crews_client_uuid', unique]
+    (project_id, code) [name: 'idx_crews_project_code', unique]
+    (project_id, is_active) [name: 'idx_crews_project_active']
+  }
+  note: 'Maestro de cuadrillas permanentes a nivel de proyecto. Sin encargado fijo por defecto.'
+}
+
+Table crew_daily {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en la app móvil para conciliación offline']
+  crew_id bigint [ref: > crews.id, not null, note: 'Cuadrilla asociada']
+  campaign_id integer [ref: > campaigns.id, not null, note: 'Campaña agrícola activa seleccionada para la jornada']
+  date date [not null, note: 'Fecha de la jornada laboral (YYYY-MM-DD)']
+  foreman_subject_id integer [ref: > subjects.id, null, note: 'Encargado/Capataz que pasa lista ese día']
+  status CrewDailyStatus [not null, default: 'OPEN', note: 'Estado de la jornada (OPEN, CLOSED, VALIDATED)']
+  notes text [null, note: 'Incidencias generales de la jornada']
+  row_version integer [not null, default: 1, note: 'Versión optimista de fila para control de concurrencia']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_crew_daily_client_uuid', unique]
+    (crew_id, campaign_id, date) [name: 'idx_crew_daily_unique', unique]
+    (campaign_id, date) [name: 'idx_crew_daily_campaign_date']
+    foreman_subject_id [name: 'idx_crew_daily_foreman']
+  }
+  note: 'Cabecera de la jornada diaria de cuadrilla para pase de lista y asignación en campo.'
+}
+
+Table crew_daily_workers {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en la app móvil para conciliación offline']
+  crew_daily_id bigint [ref: > crew_daily.id, not null, note: 'Jornada diaria de cuadrilla']
+  subject_id integer [ref: > subjects.id, not null, note: 'Operario asignado a la cuadrilla']
+  contract_id integer [ref: > contracts.id, null, note: 'Contrato laboral activo vinculado (resuelve entidad y ETT)']
+  worker_type ContractType [not null, default: 'EVENTUAL', note: 'Tipo de trabajador (FIXED, EVENTUAL, EXTERNAL)']
+  attendance_status AttendanceStatus [not null, default: 'PRESENT', note: 'Estado de presencia (PRESENT, ABSENT, JUSTIFIED, LATE)']
+  standard_hours decimal(4,2) [not null, default: 8.00, note: 'Horas pactadas de jornada']
+  actual_hours decimal(4,2) [not null, default: 8.00, note: 'Horas reales de trabajo efectivo']
+  extra_hours decimal(4,2) [not null, default: 0.00, note: 'Horas extraordinarias realizadas']
+  notes varchar(255) [null, note: 'Justificación o nota individual']
+  row_version integer [not null, default: 1, note: 'Versión optimista de fila para control de concurrencia']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_crew_daily_workers_client_uuid', unique]
+    (crew_daily_id, subject_id) [name: 'idx_crew_daily_workers_unique', unique]
+    subject_id [name: 'idx_crew_daily_workers_subject']
+    contract_id [name: 'idx_crew_daily_workers_contract']
+    attendance_status [name: 'idx_crew_daily_workers_status']
+  }
+  note: 'Líneas de asistencia y composición diaria de operarios en la cuadrilla.'
+}
+
+Table farms {
+  id integer [primary key, increment]
+  campaign_id integer [ref: > campaigns.id, not null, note: 'Las fincas pertenecen dinámicamente a una campaña concreta']
+  name varchar [not null]
+  address varchar
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    campaign_id [name: 'idx_farm_campaign']
+  }
+  note: 'Fincas delimitadas por campaña'
+}
+
+Table sigpac_plots {
+  id integer [primary key, increment]
+  farm_id integer [ref: > farms.id, not null, note: 'Finca de la campaña a la que pertenece la parcela SIGPAC/IFAP']
+  code varchar(100) [not null, note: 'Código SIGPAC o IFAP de la parcela']
+  name varchar [not null]
+  sigpac_type "varchar(2)" [not null, note: 'ES | PT']
+  area_ha "decimal(10, 4)"
+  geometry json [not null, note: 'Polígono GeoJSON procesado']
+  source_data json [note: 'JSON completo original de la respuesta SIGPAC/IFAP']
+  entity_id integer [ref: > administrative_entities.id, note: 'Entidad administrativa titular catastral']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    farm_id [name: 'idx_sp_farm']
+    entity_id [name: 'idx_sp_entity']
+    code [name: 'idx_sp_code']
+  }
+  note: 'Recintos catastrales SIGPAC/IFAP asociados a la finca en la campaña'
+}
+
+Table layer_parcel_crops {
+  id integer [primary key, increment]
+  farm_id integer [ref: > farms.id, not null]
+  geometry json [not null]
+  area_ha "decimal(10, 4)"
+  cost_center_name varchar [not null]
+  variety_id integer [ref: > crop_varieties.id, not null, note: 'Variedad del cultivo (el tipo de cultivo se deduce a través de crop_varieties.crop_type_id)']
+  nature varchar [default: 'PRODUCTIVE', note: 'PRODUCTIVE | UNPRODUCTIVE']
+  system varchar [default: 'INTENSIVE', note: 'TRADITIONAL | INTENSIVE | SUPERINTENSIVE']
+  irrigation_type varchar [default: 'IRRIGATED', note: 'IRRIGATED | RAINFED']
+  num_trees integer
+  planting_framework varchar
+  planting_year integer
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    farm_id [name: 'idx_lpc_farm']
+    variety_id [name: 'idx_lpc_variety']
+  }
+  note: 'Parcela de cultivo que actúa como Centro de Coste en la campaña'
+}
+
+
+// M:N pivot — asignación de tareas específicas a una parcela de cultivo (Centro de Coste) en la campaña
+Table layer_parcel_crop_tasks {
+  layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, not null]
+  task_id integer [ref: > tasks.id, not null]
+  is_enabled boolean [default: true]
+
+  indexes {
+    (layer_parcel_crop_id, task_id) [pk]
+  }
+  note: 'Selección de tareas aplicables a cada Parcela de Cultivo / Centro de Coste'
+}
+
+// M:N pivot — cada parcela de cultivo abarca o intersecta recintos SIGPAC especificando las hectáreas de solape
+Table layer_parcel_crop_sigpac_plots {
+  layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, not null]
+  sigpac_plot_id integer [ref: > sigpac_plots.id, not null]
+  area_ha "decimal(10, 4)" [not null, note: 'Hectáreas de solape que ocupa la parcela de cultivo sobre el recinto SIGPAC']
+
+  indexes {
+    (layer_parcel_crop_id, sigpac_plot_id) [pk]
+    sigpac_plot_id [name: 'idx_lpcsp_sigpac']
+  }
+  note: 'Solapes catastrales de la parcela de cultivo registrando la superficie ocupada por recinto'
+}
+
+Table layer_parcel_irrigations {
+  id integer [primary key, increment]
+  farm_id integer [ref: > farms.id, not null]
+  geometry json [not null]
+  area_ha "decimal(10, 4)"
+  name varchar [not null]
+  cost_center_name varchar [note: 'Nombre opcional del Centro de Coste asociado a este sector de riego']
+  flow_rate_m3h "decimal(10, 2)"
+  injection_speed "decimal(10, 2)"
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    farm_id [name: 'idx_lpi_farm']
+  }
+  note: 'Sectores/Capas de riego de la campaña (pueden actuar como centro de coste opcional)'
+}
+
+// M:N pivot — asignación de tareas específicas a una parcela de riego en la campaña
+Table layer_parcel_irrigation_tasks {
+  layer_parcel_irrigation_id integer [ref: > layer_parcel_irrigations.id, not null]
+  task_id integer [ref: > tasks.id, not null]
+  is_enabled boolean [default: true]
+
+  indexes {
+    (layer_parcel_irrigation_id, task_id) [pk]
+  }
+  note: 'Selección de tareas aplicables a cada Parcela / Sector de Riego'
+}
+
+// M:N pivot — cada parcela de riego abarca o intersecta recintos SIGPAC especificando las hectáreas de solape
+Table layer_parcel_irrigation_sigpac_plots {
+  layer_parcel_irrigation_id integer [ref: > layer_parcel_irrigations.id, not null]
+  sigpac_plot_id integer [ref: > sigpac_plots.id, not null]
+  area_ha "decimal(10, 4)" [not null, note: 'Hectáreas de solape que ocupa la zona de riego sobre el recinto SIGPAC']
+
+  indexes {
+    (layer_parcel_irrigation_id, sigpac_plot_id) [pk]
+    sigpac_plot_id [name: 'idx_lpis_sigpac']
+  }
+  note: 'Solapes catastrales del sector de riego registrando la superficie ocupada por recinto'
+}
+
+// ================================================================
+// MÓDULO DE ACTIVOS Y MAQUINARIA (ASSETS & AMORTIZATIONS)
+// ================================================================
+
+Enum AssetNature {
+  FIXED     // Activo fijo patrimonial (propiedad de Ente Administrativo)
+  EVENTUAL  // Activo temporal/alquilado (propiedad de Proveedor)
+}
+
+Enum AssetActivity {
+  PRODUCTION         // Producción / Explotación agrícola (Gastos a cuentas de cultivo 60x/62x)
+  SALES              // Logística / Comercialización (Gastos a cuentas de ventas 70x/71x)
+  GENERAL            // Gastos generales / Estructura corporativa
+  PRODUCTION_GENERAL // Imputación mixta (Producción y Gastos Generales)
+  NOT_APPLICABLE     // No procede / No aplicable
+}
+
+Enum InsurancePaymentFrequency {
+  ANNUAL      // Pago anual único
+  SEMIANNUAL  // Pago semestral (2 recibos)
+  QUARTERLY   // Pago trimestral (4 recibos)
+  MONTHLY     // Pago mensual (12 recibos)
+}
+
+Enum AmortizationPeriodType {
+  ANNUAL    // Cierre anual fiscal
+  MONTHLY   // Cierre mensual
+  CAMPAIGN  // Cierre por campaña agrícola
+  QUARTERLY // Cierre trimestral
+  CUSTOM    // Periodo personalizado
+}
+
+Table assets {
+  id integer [primary key, increment]
+  code varchar(50) [unique, not null, note: 'Código único identificativo de flota global (ej: V.01, TRAC-02)']
+  name varchar(150) [not null, note: 'Nombre descriptivo (ej: Tractor John Deere 6120M)']
+  technical_id varchar(100) [note: 'Matrícula, número de bastidor o serial']
+  activity AssetActivity [not null, default: 'PRODUCTION', note: 'Actividad de imputación en PyG']
+  nature AssetNature [not null, note: 'Naturaleza jurídica: FIXED o EVENTUAL']
+  
+  // Titularidad unificada:
+  subject_id integer [ref: > subjects.id, not null, note: 'Sujeto titular (Ente Administrativo si FIXED, Proveedor si EVENTUAL)']
+  
+  // Parámetros contables y de reparto (solo para FIXED):
+  start_date date [note: 'Fecha de alta o adquisición']
+  end_date date [note: 'Fecha de baja o fin de vida útil']
+  amortization_years integer [note: 'Años de amortización contable (ej: 10)']
+  acquisition_value "decimal(12, 2)" [note: 'Valor de compra o adquisición (€)']
+  residual_value "decimal(12, 2)" [default: 0.00, note: 'Valor residual estimado (€)']
+  estimated_annual_hours integer [default: 800, note: 'Horas estándar de trabajo estimadas al año']
+  hourly_amortization_rate "decimal(10, 2)" [note: 'Tarifa horaria estándar de amortización imputable a labores (€/h)']
+  pyg_account varchar(50) [note: 'Código analítico de cuenta contable en PyG']
+  
+  // Estado y auditoría:
+  notes text [note: 'Observaciones técnicas o de mantenimiento']
+  is_active boolean [default: true, note: 'Estado operativo (baja lógica)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    code [name: 'idx_asset_code_unique', unique]
+    subject_id [name: 'idx_asset_subject']
+    nature [name: 'idx_asset_nature']
+    activity [name: 'idx_asset_activity']
+    is_active [name: 'idx_asset_status']
+  }
+  note: 'Catálogo maestro global de activos fijos y eventuales'
+}
+
+Table project_assets {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, not null, note: 'Proyecto al que se asigna el activo']
+  asset_id integer [ref: > assets.id, not null, note: 'Activo asignado']
+  is_active boolean [default: true, note: 'Estado operativo de la asignación en el proyecto']
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`, note: 'Fecha de vinculación al proyecto']
+  unassigned_at timestamp [null, note: 'Fecha de desvinculación del proyecto']
+  notes text [note: 'Observaciones de uso en el proyecto']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, asset_id) [name: 'idx_proj_asset_unique', unique]
+    project_id [name: 'idx_proj_asset_project']
+    asset_id [name: 'idx_proj_asset_asset']
+    is_active [name: 'idx_proj_asset_status']
+  }
+  note: 'Asignación M:N de Activos a Proyectos (con regla de pertenencia por Ente/Proveedor)'
+}
+
+Table asset_insurance_policies {
+  id integer [primary key, increment]
+  asset_id integer [ref: > assets.id, not null, note: 'Activo asegurado']
+  fiscal_year integer [not null, note: 'Ejercicio fiscal de la póliza (ej: 2026)']
+  insurance_company varchar(150) [not null, note: 'Compañía aseguradora (ej: Mapfre, Allianz)']
+  policy_number varchar(100) [not null, note: 'Número identificativo de póliza']
+  start_date date [not null, note: 'Fecha de efecto']
+  expiration_date date [not null, note: 'Fecha de vencimiento']
+  premium_amount "decimal(10, 2)" [not null, note: 'Importe de la prima para este ejercicio/anualidad (€)']
+  payment_frequency InsurancePaymentFrequency [not null, default: 'ANNUAL', note: 'Frecuencia de pago del seguro']
+  is_current boolean [default: true, note: 'Indica si es la póliza en vigor actual (las anteriores pasan a false)']
+  notes text [note: 'Coberturas, franquicias o notas adicionales de la renovación']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    asset_id [name: 'idx_aip_asset']
+    (asset_id, fiscal_year) [name: 'idx_aip_asset_fiscal_year']
+    (asset_id, is_current) [name: 'idx_aip_asset_current']
+    expiration_date [name: 'idx_aip_expiration']
+  }
+  note: 'Historial anual de pólizas y primas de seguro para activos fijos'
+}
+
+Table asset_amortizations {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, null, note: 'Proyecto contable (null si es activo de flota global)']
+  asset_id integer [ref: > assets.id, not null, note: 'Activo fijo amortizado']
+  fiscal_year integer [not null, note: 'Ejercicio fiscal (ej: 2026)']
+  period_type AmortizationPeriodType [not null, default: 'ANNUAL', note: 'Tipo de periodo de amortización']
+  period_number integer [default: 1, note: '1..12 para mensual, 1..4 para trimestral, 1 para anual o campaña']
+  campaign_id integer [ref: > campaigns.id, null, note: 'Campaña agrícola asociada si el cierre es por campaña']
+  
+  // Rango de fechas del periodo liquidado:
+  period_start_date date [not null, note: 'Fecha de inicio del periodo a liquidar']
+  period_end_date date [not null, note: 'Fecha de fin del periodo a liquidar']
+  
+  // Importes del periodo:
+  period_depreciation_quota "decimal(12, 2)" [not null, note: 'Cuota contable amortizable en este periodo específico (€)']
+  operational_absorbed_amount "decimal(12, 2)" [default: 0.00, note: 'Importe absorbido por partes de trabajo en los cultivos en este periodo (€)']
+  idle_capacity_amount "decimal(12, 2)" [default: 0.00, note: 'Coste de subactividad/inactividad no absorbido en el periodo -> Gastos Estructura (€)']
+  
+  // Saldos acumulados:
+  accumulated_amount "decimal(12, 2)" [not null, note: 'Amortización acumulada histórica a la fecha de cierre (€)']
+  net_book_value "decimal(12, 2)" [not null, note: 'Valor Neto Contable (VNC) residual tras este periodo (€)']
+  
+  // Cierre y estado contable:
+  is_posted boolean [default: false, note: 'Indica si el periodo está cerrado y asentado en PyG']
+  posted_at timestamp [note: 'Fecha de cierre contable en PyG']
+  notes text [note: 'Notas contables, ajustes o desglose de la liquidación']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_id [name: 'idx_amort_project']
+    asset_id [name: 'idx_amort_asset']
+    campaign_id [name: 'idx_amort_campaign']
+    (asset_id, fiscal_year, period_type, period_number) [name: 'idx_amort_unique_period', unique]
+    is_posted [name: 'idx_amort_posted']
+  }
+  note: 'Histórico y cuadro de amortizaciones flexibles (mensual, trimestral, campaña, anual)'
+}
+
+// ================================================================
+// CATÁLOGOS MAESTROS DE INSUMOS Y OFICIALES (NIVEL UNIVERSO)
+// ================================================================
+
+Table phytosanitary_lookups {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Código de país']
+  lookup_type PhytosanitaryLookupType [not null, note: 'PRODUCT_TYPE, ACTION_JUSTIFICATION, TREATMENT_EFFICACY, MEASURE_TYPE, PHENOLOGICAL_STAGE, PREVENTIVE_MEASURE, AUXILIARY_TYPE']
+  lookup_code varchar(50) [not null, note: 'Código ministerial (ej: "1", "JUS_01")']
+  description varchar(255) [not null, note: 'Descripción oficial en castellano']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, lookup_type, lookup_code) [name: 'idx_ps_lookups_code', unique]
+    (country_code, lookup_type, is_active) [name: 'idx_ps_lookups_active']
+  }
+  note: 'Lookups consolidados para catálogos auxiliares fitosanitarios/SIEX'
+}
+
+Table pests_and_diseases {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Código de país']
+  pest_type PestType [not null, note: 'DISEASE (Enfermedades), ARTHROPOD (Insectos/Ácaros), WEED (Malas hierbas)']
+  code varchar(50) [note: 'Código ministerial nacional si aplica']
+  scientific_name varchar(150) [not null, note: 'Nombre científico en latín']
+  common_name varchar(150) [not null, note: 'Nombre común en el idioma nacional']
+  eppo_code varchar(20) [note: 'Código EPPO internacional']
+  is_quarantine boolean [default: false, note: 'Organismo de cuarentena oficial']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, pest_type, scientific_name) [name: 'idx_pest_type_scientific']
+    (country_code, common_name) [name: 'idx_pest_common_name']
+    eppo_code [name: 'idx_pest_eppo']
+    (country_code, is_active) [name: 'idx_pest_status']
+  }
+  note: 'Catálogo unificado de plagas, enfermedades y malas hierbas con códigos EPPO'
+}
+
+Table phytosanitary_products {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Código de país (es, pt, fr...)']
+  official_register_number varchar(50) [not null, note: 'Número de Registro Oficial del Ministerio']
+  commercial_name varchar(255) [not null, note: 'Nombre comercial del producto']
+  product_type_id integer [ref: > phytosanitary_lookups.id, note: 'Tipo de producto fitosanitario (lookup PRODUCT_TYPE: Fungicida, Insecticida, Herbicida...)']
+  holder varchar(255) [note: 'Titular / Empresa que comercializa']
+  active_substances text [note: 'Sustancias activas y sus porcentajes']
+  formulation_type varchar(100) [note: 'Tipo de formulado (ej: Concentrado emulsionable EC)']
+  base_unit BaseUnit [not null, default: 'L', note: 'Unidad base de dosificación: L o KG']
+  is_official boolean [not null, default: true, note: 'TRUE si proviene del registro oficial MAPA/SIEX']
+  is_active boolean [default: true, note: 'Vigencia en el registro oficial']
+  registration_expiry_date date [note: 'Fecha límite de autorización']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, official_register_number) [name: 'idx_ps_product_reg_unique', unique]
+    (country_code, is_active, commercial_name) [name: 'idx_ps_product_search']
+    (country_code, holder) [name: 'idx_ps_product_holder']
+    product_type_id [name: 'idx_ps_product_type']
+    is_official [name: 'idx_ps_product_official']
+  }
+  note: 'Catálogo maestro de productos fitosanitarios comerciales oficiales'
+}
+
+Table phytosanitary_authorizations {
+  id integer [primary key, increment]
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, not null, note: 'Producto fitosanitario']
+  crop_type_id integer [ref: > crop_types.id, not null, note: 'Cultivo sobre el que está oficialmente autorizado']
+  pest_id integer [ref: > pests_and_diseases.id, null, note: 'Plaga o enfermedad autorizada (null si es de amplio espectro)']
+  max_dose "decimal(10, 4)" [note: 'Dosis máxima autorizada por MAPA']
+  dose_unit varchar(20) [default: 'L/ha', note: 'L/ha, kg/ha, %']
+  withdrawal_period_days integer [default: 0, note: 'Plazo de seguridad oficial en días']
+  max_applications integer [default: 1, note: 'Número máximo de aplicaciones autorizadas por campaña']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (phytosanitary_product_id, crop_type_id) [name: 'idx_ps_auth_prod_crop']
+    pest_id [name: 'idx_ps_auth_pest']
+  }
+  note: 'Autorizaciones oficiales MAPA/SIEX vinculando producto fitosanitario, cultivo y plaga'
+}
+
+Table fertilizer_products {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Código de país (es, pt, fr...)']
+  is_official boolean [not null, default: false, note: 'TRUE si viene de SIEX; FALSE si es formulación propia']
+  siex_code varchar(50) [note: 'Código oficial SIEX (solo si is_official = true)']
+  commercial_name varchar(255) [not null, note: 'Nombre del abono o enmienda orgánica']
+  manufacturer varchar(255) [note: 'Fabricante comercial o "Producción propia / Local"']
+  fertilizer_type FertilizerType [note: 'MINERAL, ORGANIC, ORGANOMINERAL, AMENDMENT, PURIN, COMPOST, OTHER']
+  physical_state PhysicalState [note: 'SOLID, LIQUID, GRANULAR, WATER_SOLUBLE']
+  base_unit BaseUnit [not null, default: 'KG', note: 'KG o L']
+  
+  // Riqueza Nutricional para el Plan de Abonado y Cuaderno Digital:
+  nitrogen_pct "decimal(5, 2)" [default: 0.00, note: '% Nitrógeno total (N)']
+  phosphorus_pct "decimal(5, 2)" [default: 0.00, note: '% Fósforo (P2O5)']
+  potassium_pct "decimal(5, 2)" [default: 0.00, note: '% Potasio (K2O)']
+  organic_matter_pct "decimal(5, 2)" [default: 0.00, note: '% Materia Orgánica']
+  
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, is_official, siex_code) [name: 'idx_fert_siex_code']
+    (country_code, is_active, commercial_name) [name: 'idx_fert_search']
+    fertilizer_type [name: 'idx_fert_type']
+  }
+  note: 'Catálogo maestro de fertilizantes y enmiendas (oficiales SIEX y propios)'
+}
+
+Table general_products {
+  id integer [primary key, increment]
+  category GeneralProductCategory [not null]
+  code varchar(50) [note: 'Código interno o referencia de proveedor']
+  name varchar(255) [not null, note: 'Nombre descriptivo (ej: Tijera de poda Felco 2, Grasa Krafft 5kg)']
+  brand varchar(150) [note: 'Marca o fabricante']
+  base_unit BaseUnit [not null, default: 'UD', note: 'UD, L, KG, M']
+  description text
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    category [name: 'idx_gen_prod_category']
+    (category, is_active, name) [name: 'idx_gen_prod_search']
+    code [name: 'idx_gen_prod_code']
+  }
+  note: 'Catálogo de repuestos, herramientas, consumibles, combustibles y EPIs'
+}
+
+Table treatment_recipes {
+  id integer [primary key, increment]
+  task_id integer [ref: > tasks.id, not null, note: 'Tarea agrícola de tratamiento a la que pertenece la receta (tasks.is_treatment = true)']
+  crop_type_id integer [ref: > crop_types.id, null, note: 'Cultivo sobre el que se prescribe la aplicación']
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, null, note: 'Producto fitosanitario prescrito']
+  fertilizer_product_id integer [ref: > fertilizer_products.id, null, note: 'Fertilizante o abono foliar prescrito']
+  pest_id integer [ref: > pests_and_diseases.id, null, note: 'Plaga o enfermedad diana']
+  action_justification_id integer [ref: > phytosanitary_lookups.id, null, note: 'Justificación agronómica reglamentaria (lookup ACTION_JUSTIFICATION)']
+  treatment_efficacy_id integer [ref: > phytosanitary_lookups.id, null, note: 'Eficacia del tratamiento (lookup TREATMENT_EFFICACY)']
+  phenological_stage_id integer [ref: > phytosanitary_lookups.id, null, note: 'Estado fenológico del cultivo (lookup PHENOLOGICAL_STAGE)']
+  dose "decimal(10, 4)" [not null, note: 'Dosis prescrita por hectárea o volumen de caldo']
+  dose_unit varchar(20) [not null, default: 'L/ha', note: 'L/ha, kg/ha, % caldo']
+  water_volume_per_ha "decimal(10, 2)" [note: 'Volumen de agua/caldo estimado (L/ha)']
+  withdrawal_period_days integer [default: 0, note: 'Plazo de seguridad a respetar (días)']
+  notes text [note: 'Instrucciones técnicas de mezcla y aplicación']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    task_id [name: 'idx_recipe_task']
+    phytosanitary_product_id [name: 'idx_recipe_phytosanitary']
+    fertilizer_product_id [name: 'idx_recipe_fertilizer']
+    pest_id [name: 'idx_recipe_pest']
+  }
+  note: 'Recetas técnicas y prescripciones de fitosanitarios y fertilizantes vinculadas a tareas'
+}
+
+// ================================================================
+// ALMACENES, DEPÓSITOS, ALBARANES Y STOCK (NIVEL PROYECTO / FINCA)
+// ================================================================
+
+Table warehouses {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, not null, note: 'Proyecto al que pertenece el almacén']
+  address_id integer [ref: - addresses.id, not null, note: 'Ubicación física permanente (dirección y coordenadas GPS)']
+  farm_id integer [ref: > farms.id, null, note: 'Puntero a la finca de la campaña activa actual (actualizado al clonar campaña)']
+  name varchar(150) [not null, note: 'Nombre descriptivo (ej: Almacén Principal Sector Norte)']
+  capacity_m2 "decimal(8, 2)" [note: 'Superficie en metros cuadrados']
+  is_active boolean [default: true, note: 'Estado operativo']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_id [name: 'idx_warehouse_project']
+    address_id [name: 'idx_warehouse_address']
+    farm_id [name: 'idx_warehouse_farm']
+    (project_id, is_active) [name: 'idx_warehouse_active']
+  }
+  note: 'Instalaciones físicas de almacenamiento en cada proyecto'
+}
+
+Table warehouse_stocks {
+  id integer [primary key, increment]
+  warehouse_id integer [ref: > warehouses.id, not null]
+  product_type StockProductType [not null, note: 'Tipo de catálogo al que pertenece']
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, null, note: 'Producto fitosanitario (si product_type = PHYTOSANITARY)']
+  fertilizer_product_id integer [ref: > fertilizer_products.id, null, note: 'Fertilizante o abono (si product_type = FERTILIZER)']
+  general_product_id integer [ref: > general_products.id, null, note: 'Insumo/herramienta/combustible (si product_type = GENERAL)']
+  custom_name varchar(255) [note: 'Nombre comercial o alias visible en el almacén']
+  
+  // Control de Envase y Conversión Matemática:
+  package_type PackageType [not null, default: 'GARRAFA', note: 'BOTE, GARRAFA, BIDON, SACO, IBC, CAJA, PALLET, UNIT']
+  package_format varchar(100) [note: 'Etiqueta informativa UI (ej: "Garrafa 5L", "Saco 25kg")']
+  unit_capacity "decimal(10, 4)" [not null, default: 1.0000, note: 'Contenido neto por envase (ej: 5.0000 para garrafa 5L)']
+  base_unit BaseUnit [not null, default: 'L', note: 'Unidad base de medida: L, ML, KG, G, UD, M, M2, M3']
+  
+  // Cantidades de Stock:
+  units_available "decimal(10, 2)" [not null, default: 0.00, note: 'Envases físicos disponibles (ej: 8.5 garrafas)']
+  total_stock_net "decimal(12, 4)" [not null, default: 0.0000, note: 'Stock neto real: units_available * unit_capacity (ej: 42.5 L)']
+  
+  // Trazabilidad Sanitaria y Costes:
+  batch_number varchar(100) [note: 'Número de lote del fabricante (trazabilidad)']
+  expiry_date date [note: 'Fecha de caducidad del producto']
+  average_unit_cost "decimal(10, 4)" [default: 0.0000, note: 'Coste medio ponderado por envase (€)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (warehouse_id, product_type) [name: 'idx_stock_warehouse_type']
+    warehouse_id [name: 'idx_stock_warehouse']
+    phytosanitary_product_id [name: 'idx_stock_phytosanitary']
+    fertilizer_product_id [name: 'idx_stock_fertilizer']
+    general_product_id [name: 'idx_stock_general']
+    (warehouse_id, expiry_date) [name: 'idx_stock_expiry']
+    batch_number [name: 'idx_stock_batch']
+  }
+  note: 'Existencias físicas reales en almacén con doble control de envase y volumen neto'
+}
+
+Table tanks {
+  id integer [primary key, increment]
+  project_id integer [ref: > projects.id, not null, note: 'Proyecto al que pertenece el tanque']
+  address_id integer [ref: - addresses.id, not null, note: 'Ubicación física permanente (dirección y coordenadas GPS)']
+  farm_id integer [ref: > farms.id, null, note: 'Puntero a la finca de la campaña activa actual (actualizado al clonar campaña)']
+  name varchar(150) [not null, note: 'Nombre (ej: Depósito Gasoil B - Nave Central)']
+  product_type TankProductType [not null, note: 'Tipo de líquido o granel almacenado']
+  capacity_liters "decimal(12, 2)" [not null, note: 'Capacidad máxima total del tanque']
+  current_stock_liters "decimal(12, 2)" [not null, default: 0.00, note: 'Litros / Kg actuales en stock']
+  average_unit_cost "decimal(10, 4)" [default: 0.0000, note: 'Coste medio por litro/kg (€/L)']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_id [name: 'idx_tank_project']
+    address_id [name: 'idx_tank_address']
+    (project_id, product_type) [name: 'idx_tank_product_type']
+    farm_id [name: 'idx_tank_farm']
+    is_active [name: 'idx_tank_status']
+  }
+  note: 'Depósitos y tanques de fluidos a granel'
+}
+
+Table delivery_notes {
+  id integer [primary key, increment]
+  client_uuid char(36) [null, unique, note: 'UUID v4 generado en app móvil para idempotencia en recepción']
+  project_id integer [ref: > projects.id, not null]
+  supplier_id integer [ref: > subjects.id, not null, note: 'Proveedor que suministra (Sujeto con rol PROVIDER)']
+  delivery_note_number varchar(100) [not null, note: 'Número de albarán del proveedor']
+  reception_date date [not null, note: 'Fecha de recepción de la mercancía']
+  billing_date date [note: 'Fecha prevista o real de facturación']
+  status DeliveryNoteStatus [not null, default: 'DRAFT']
+  total_amount "decimal(12, 2)" [default: 0.00, note: 'Importe total estimado']
+  notes text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    project_id [name: 'idx_deliv_note_project']
+    supplier_id [name: 'idx_deliv_note_supplier']
+    (project_id, status) [name: 'idx_deliv_note_proj_status']
+    (project_id, reception_date) [name: 'idx_deliv_note_proj_date']
+    delivery_note_number [name: 'idx_deliv_note_number']
+    client_uuid [name: 'idx_deliv_note_client_uuid', unique]
+  }
+  note: 'Albaranes técnicos de entrada de mercancía (documentación adjunta en tabla files)'
+}
+
+Table delivery_note_items {
+  id integer [primary key, increment]
+  delivery_note_id integer [ref: > delivery_notes.id, not null]
+  target_type StockTargetType [not null, note: 'WAREHOUSE o TANK']
+  target_id integer [not null, note: 'ID de warehouse o tank destino']
+  product_type StockProductType [not null]
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, null, note: 'Producto fitosanitario recibido']
+  fertilizer_product_id integer [ref: > fertilizer_products.id, null, note: 'Fertilizante recibido']
+  general_product_id integer [ref: > general_products.id, null, note: 'Producto general / repuesto recibido']
+  product_name varchar(255) [not null]
+  package_type PackageType [not null, default: 'GARRAFA']
+  package_format varchar(100) [note: 'Etiqueta informativa (ej: "Garrafa 5L")']
+  unit_capacity "decimal(10, 4)" [not null, default: 1.0000, note: 'Capacidad por envase (ej: 5.0)']
+  base_unit BaseUnit [not null, default: 'L', note: 'L, KG, UD...']
+  quantity "decimal(12, 2)" [not null, note: 'Cantidad de envases recibidos']
+  total_net_quantity "decimal(12, 4)" [note: 'quantity * unit_capacity (ej: 50.0 L)']
+  unit_price "decimal(10, 4)" [note: 'Precio unitario por envase (€)']
+  subtotal "decimal(12, 2)" [note: 'quantity * unit_price']
+  batch_number varchar(100)
+  expiry_date date
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    delivery_note_id [name: 'idx_dni_delivery_note']
+    (target_type, target_id) [name: 'idx_dni_target']
+    phytosanitary_product_id [name: 'idx_dni_phytosanitary']
+    fertilizer_product_id [name: 'idx_dni_fertilizer']
+    general_product_id [name: 'idx_dni_general']
+    batch_number [name: 'idx_dni_batch']
+  }
+  note: 'Líneas de producto recibidas en el albarán técnico'
+}
+
+Table stock_movements {
+  id integer [primary key, increment]
+  client_uuid char(36) [null, unique, note: 'UUID v4 generado en app móvil para idempotencia en consumos']
+  project_id integer [ref: > projects.id, not null]
+  target_type StockTargetType [not null, note: 'WAREHOUSE o TANK']
+  target_id integer [not null, note: 'ID de warehouse o tank']
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, null, note: 'Producto fitosanitario afectado']
+  fertilizer_product_id integer [ref: > fertilizer_products.id, null, note: 'Fertilizante afectado']
+  general_product_id integer [ref: > general_products.id, null, note: 'Insumo/herramienta/combustible afectado']
+  product_name varchar(255) [not null]
+  movement_type StockMovementType [not null]
+  quantity "decimal(12, 4)" [not null, note: 'Cantidad modificada en unidad base (+/-)']
+  unit_measure BaseUnit [not null, note: 'L, KG, UD']
+  previous_stock "decimal(12, 4)" [note: 'Stock neto antes del movimiento']
+  resulting_stock "decimal(12, 4)" [note: 'Stock neto tras el movimiento']
+  origin_type StockOriginType [not null]
+  origin_id integer [note: 'ID del albarán, parte de trabajo o tarea']
+  user_id integer [ref: > users.id, not null, note: 'Usuario responsable que opera']
+  reason text [note: 'Motivo obligatorio en caso de ajuste']
+  is_validated boolean [default: true, note: 'Los ajustes pueden requerir validación de Admin']
+  validated_by_user_id integer [ref: > users.id, null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, target_type, target_id) [name: 'idx_mov_target']
+    (project_id, movement_type) [name: 'idx_mov_project_type']
+    phytosanitary_product_id [name: 'idx_mov_phytosanitary']
+    fertilizer_product_id [name: 'idx_mov_fertilizer']
+    general_product_id [name: 'idx_mov_general']
+    (origin_type, origin_id) [name: 'idx_mov_origin']
+    (project_id, created_at) [name: 'idx_mov_project_date']
+    user_id [name: 'idx_mov_user']
+    client_uuid [name: 'idx_stock_mov_client_uuid', unique]
+  }
+  note: 'Registro inmutable de auditoría de todos los movimientos de stock'
+}
+
+// ================================================================
+// TABLAS DE INFRAESTRUCTURA DE SINCRONIZACIÓN Y AUDITORÍA (SYNC ENGINE)
+// ================================================================
+
+Table sync_changelog {
+  id bigint [primary key, increment, note: 'Cursor secuencial High Watermark (since_id)']
+  project_id integer [ref: > projects.id, not null]
+  campaign_id integer [ref: > campaigns.id, null]
+  entity_type varchar(50) [not null, note: 'Entidad maestra mutada: contracts, subjects, farms, etc.']
+  record_id bigint [not null, note: 'ID canónico del registro en MySQL']
+  action SyncActionType [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, id) [name: 'idx_sync_changelog_cursor']
+    (campaign_id, id) [name: 'idx_sync_changelog_campaign_cursor']
+    (entity_type, record_id) [name: 'idx_sync_changelog_entity']
+    created_at [name: 'idx_sync_changelog_created']
+  }
+  note: 'Historial atómico e inmutable de mutaciones para Delta Pull incremental'
+}
+
+Table sync_audit_logs {
+  id bigint [primary key, increment]
+  user_id integer [ref: > users.id, not null]
+  project_id integer [ref: > projects.id, not null]
+  device_id varchar(100) [not null, note: 'Identificador único del hardware/terminal móvil']
+  app_version varchar(20) [not null, note: 'Versión de la app instalada']
+  client_uuid char(36) [null, note: 'UUID de la mutación si aplica']
+  entity_type varchar(50) [not null]
+  action varchar(20) [not null, note: 'PULL_BOOTSTRAP, PULL_DELTA, PUSH_MUTATION, VALIDATE']
+  status varchar(20) [not null, note: 'SUCCESS, NETWORK_RETRY, VALIDATION_ERROR, CONFLICT, SERVER_ERROR']
+  http_code smallint [not null]
+  latency_ms integer [not null, note: 'Tiempo de procesamiento en ms']
+  error_details json [null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (user_id, created_at) [name: 'idx_sync_audit_user']
+    (project_id, created_at) [name: 'idx_sync_audit_project']
+    device_id [name: 'idx_sync_audit_device']
+    client_uuid [name: 'idx_sync_audit_client_uuid']
+    (status, http_code) [name: 'idx_sync_audit_status']
+  }
+  note: 'Telemetría, tiempos de respuesta, reintentos y auditoría de sincronización móvil'
+}
+
+Table sync_conflicts {
+  id bigint [primary key, increment]
+  project_id integer [ref: > projects.id, not null]
+  user_id integer [ref: > users.id, not null, note: 'Operario/Encargado que envió la mutación']
+  entity_type varchar(50) [not null]
+  server_id bigint [null, note: 'ID canónico del registro en MySQL']
+  client_uuid char(36) [null, note: 'UUID cliente de origen']
+  server_payload json [null, note: 'Snapshot JSON del estado actual en el servidor']
+  client_payload json [not null, note: 'Payload JSON intentado por el móvil']
+  conflict_reason varchar(255) [not null, note: 'Motivo del conflicto (ej: INSUFFICIENT_STOCK)']
+  status SyncConflictStatus [not null, default: 'PENDING']
+  resolved_by integer [ref: > users.id, null, note: 'Administrador que resolvió la discrepancia']
+  resolved_at timestamp [null]
+  resolution_notes text [null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, status) [name: 'idx_sync_conflicts_pending']
+    user_id [name: 'idx_sync_conflicts_user']
+    (entity_type, server_id) [name: 'idx_sync_conflicts_entity']
+    client_uuid [name: 'idx_sync_conflicts_uuid']
+  }
+  note: 'Bandeja de resolución asistida de discrepancias y colisiones de concurrencia'
+}
+
+
+
+
+
+

@@ -1,0 +1,2384 @@
+openapi: 3.0.0
+info:
+  title: LABOREBOX API
+  description: API REST documentation for LaboreBox CRM, establishing the communication contract between Frontend and Backend.
+  version: 1.0.0
+servers:
+  - url: https://api.laborebox.com
+    description: Production Server
+
+# --- GLOBAL SECURITY & HEADERS ---
+# Se define el Bearer Token y el LANG, aunque en el Login estarán exceptuados.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    LangHeader:
+      name: LANG
+      in: header
+      required: false
+      schema:
+        type: string
+        example: "es"
+      description: User language code for localization (e.g., "es", "pt", "en").
+
+
+  responses:
+    UnauthorizedError:
+      description: Access token is missing or invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationError:
+      description: Validation failed for the request data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+
+    # ---------------------------------------------------------
+    # 1. ENUMS (Business Logic & Access)
+    # ---------------------------------------------------------
+    RoleType:
+      type: string
+      enum:
+        - TOTAL_ADMIN
+        - PARTIAL_ADMIN
+        - TECHNICIAN
+        - MANAGER
+        - LIMITED_MANAGER
+        - WORKER
+        - MANAGEMENT
+        - TEMP_AGENCY
+    
+    Environment:
+      type: string
+      enum:
+        - CMS
+        - APP
+        - CMS_APP
+
+    AppModule:
+      type: string
+      enum:
+        - SUBJECTS
+        - EMPLOYEES
+        - PROVIDERS
+        - CUSTOMERS
+        - ADMINISTRATIVE_ENTITIES
+        - PROJECTS
+        - CAMPAIGNS
+        - TASKS
+        - ASSETS
+        - WORKERS
+        - CREWS
+        - WAREHOUSES
+        - TANKS
+        - INCIDENTS
+        - DELIVERY_NOTES
+        - INVOICES
+        - FIELD_NOTEBOOK
+        - TICKETS
+        - SETTLEMENTS
+        - PNL
+        - TASK_CONFIGURATION
+        - ROLES
+        - USERS
+        - EMPLOYEE_ONBOARDING
+        - ANALYTICS
+
+    ActionType:
+      type: string
+      enum:
+        - READ
+        - WRITE
+        - CREATE
+        - DELETE
+        - EXPORT
+
+    CountryCode:
+      type: string
+      example: "es"
+      description: "ISO country code in lowercase (e.g., 'es', 'pt', 'en')."
+
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 501
+        address:
+          type: string
+          example: "Ctra. de Sevilla, km 12"
+        postal_code:
+          type: string
+          example: "41700"
+        city:
+          type: string
+          example: "Dos Hermanas"
+        region:
+          type: string
+          example: "Sevilla"
+        country:
+          $ref: '#/components/schemas/CountryCode'
+        lat:
+          type: number
+          format: double
+          example: 37.28312548
+        lng:
+          type: number
+          format: double
+          example: -5.92421456
+
+
+
+    # ---------------------------------------------------------
+    # 2. MODELS (Entities)
+    # ---------------------------------------------------------
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "carlos.lopez@ejemplo.com"
+        password:
+          type: string
+          format: password
+          example: "Secret123!"
+
+    RefreshTokenRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          example: "def5020055ba25efdb4eb95f68a40498..."
+
+    Permission:
+      type: object
+      properties:
+        module:
+          $ref: '#/components/schemas/AppModule'
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActionType'
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        name:
+          type: string
+          example: "Administrador Parcial"
+        role_type:
+          $ref: '#/components/schemas/RoleType'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+
+    ProjectStub:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Proyecto Olivo 2023"
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Proyecto Olivo 2023"
+        address:
+          $ref: '#/components/schemas/Address'
+        timezone:
+          type: string
+          example: "Europe/Madrid"
+        logo:
+          type: string
+          format: uri
+          example: "https://storage.laborebox.com/projects/1/logo.png"
+        is_active:
+          type: boolean
+          example: true
+
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - name
+        - timezone
+      properties:
+        name:
+          type: string
+          example: "Proyecto Olivo 2023"
+        address:
+          $ref: '#/components/schemas/Address'
+        timezone:
+          type: string
+          example: "Europe/Madrid"
+        is_active:
+          type: boolean
+          default: true
+
+
+    UpdateProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        timezone:
+          type: string
+        logo:
+          type: string
+          description: "Base64 or URI for updating the logo"
+        is_active:
+          type: boolean
+
+
+
+    LoginData:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        refresh_token:
+          type: string
+          example: "def5020055ba25efdb4eb95f68a40498..."
+        user:
+          $ref: '#/components/schemas/User'
+
+    # ---------------------------------------------------------
+    # 3. RESPONSE STANDARDS (The agreed Backend <-> Frontend contract)
+    # ---------------------------------------------------------
+    LoginSuccessResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/LoginData'
+
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: boolean
+          example: true
+        message:
+          oneOf:
+            - type: string
+              description: "Enum error identifier"
+              example: "AUTH_INVALID_CREDENTIALS"
+            - type: array
+              description: "Array of validation errors for POST/PATCH"
+              items:
+                type: object
+                additionalProperties:
+                  type: string
+              example: [{"email": "El formato del documento es inválido"}, {"password": "Este campo es obligatorio"}]
+        data:
+          type: object
+          nullable: true
+          example: null
+    
+    # ---------------------------------------------------------
+    # 3. RESPONSE STANDARDS (Base structures)
+    # ---------------------------------------------------------
+    BaseResponse:
+      type: object
+      properties:
+        error:
+          type: boolean
+          example: false
+        message:
+          oneOf:
+            - type: string
+              example: "SUCCESS"
+            - type: array
+              items:
+                type: object
+                additionalProperties:
+                  type: string
+          nullable: true
+        totalRegs:
+          type: integer
+          nullable: true
+          example: 125
+          description: Total records matching filters (only for paginated lists).
+
+
+    # ---------------------------------------------------------
+    # 3.1 LIST REQUEST STANDARD (Body for List POSTs)
+    # ---------------------------------------------------------
+    FilterItem:
+      type: object
+      properties:
+        value:
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+            - type: array
+              items:
+                type: string
+        full:
+          type: boolean
+          default: false
+          description: (Opcional) If true, matches the exact value. If false, partial matches (LIKE).
+
+      example:
+        value: "admin"
+        full: false
+
+    ListRequest:
+      type: object
+      properties:
+        page:
+          type: integer
+          default: 0
+        rows:
+          type: integer
+          default: 10
+        search:
+          type: string
+          description: Global search query.
+        order:
+          type: string
+          description: Column name (prefix with '-' for descending order).
+        withTotals:
+          type: boolean
+          default: false
+          description: (Opcional) If true, returns totalRegs in response to handle pagination.
+
+        filters:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FilterItem'
+          description: Map of column names to filter values.
+      example:
+        page: 0
+        rows: 5
+        search: ""
+        order: "-id"
+        withTotals: true
+        filters:
+          role_type:
+            value: "MANAGER"
+            full: true
+
+    # ---------------------------------------------------------
+    # 4. ROLES: Requests & Responses
+    # ---------------------------------------------------------
+    CreateRoleRequest:
+      type: object
+      required:
+        - name
+        - role_type
+        - permissions
+      properties:
+        name:
+          type: string
+          example: "Nuevo Rol Técnico"
+        role_type:
+          $ref: '#/components/schemas/RoleType'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+
+    UpdateRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Administrador Parcial Modificado"
+        role_type:
+          $ref: '#/components/schemas/RoleType'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+
+
+    # ---------------------------------------------------------
+    # MODELS: Password Recovery
+    # ---------------------------------------------------------
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        name:
+          type: string
+          example: "Carlos"
+        last_names:
+          type: string
+          example: "López Rodriguez"
+        email:
+          type: string
+          format: email
+          example: "carlos.lopez@ejemplo.com"
+        language:
+          type: string
+          example: "es"
+        profile_image_url:
+          type: string
+          format: uri
+          example: "https://storage.laborebox.com/users/101/avatar.jpg"
+        is_active:
+          type: boolean
+          example: true
+        environment_access:
+          $ref: '#/components/schemas/Environment'
+        role:
+          $ref: '#/components/schemas/Role'
+        address:
+          $ref: '#/components/schemas/Address'
+        assigned_projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectStub'
+        created_at:
+          type: string
+          format: date-time
+
+    # ---------------------------------------------------------
+    # MODELS: File Management
+    # ---------------------------------------------------------
+    File:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        owner_type:
+          type: string
+          example: "user"
+        owner_id:
+          type: integer
+          example: 101
+        name:
+          type: string
+          example: "documento.pdf"
+        extension:
+          type: string
+          example: "pdf"
+        custom_type:
+          type: string
+          example: "avatar"
+        mime_type:
+          type: string
+          example: "application/pdf"
+        size:
+          type: integer
+          example: 1024576
+        created_at:
+          type: string
+          format: date-time
+
+    FileUploadRequest:
+      type: object
+      required:
+        - owner_type
+        - owner_id
+        - name
+        - file
+      properties:
+        owner_type:
+          type: string
+          enum: ["user", "client", "provider", "project", "crew", "asset", "incident"]
+          example: "user"
+        owner_id:
+          type: integer
+          example: 101
+        name:
+          type: string
+          example: "perfil.jpg"
+        custom_type:
+          type: string
+          example: "avatar"
+        file:
+          type: string
+          description: "Base64 encoded file content"
+
+    FileResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/File'
+
+    # ---------------------------------------------------------
+    # MODELS: Password Recovery
+    # ---------------------------------------------------------
+    ForgotPasswordRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          example: "carlos.lopez@ejemplo.com"
+
+    ResetPasswordRequest:
+      type: object
+      required:
+        - email
+        - code
+        - new_password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "carlos.lopez@ejemplo.com"
+        code:
+          type: string
+          example: "49281057"
+          description: "8-digit recovery code received via email"
+        new_password:
+          type: string
+          format: password
+          example: "NewSecret123!"
+
+    CreateUserRequest:
+      type: object
+      required:
+        - name
+        - last_names
+        - email
+        - password
+        - role_id
+      properties:
+        name:
+          type: string
+          example: "Juan"
+        last_names:
+          type: string
+          example: "Pérez García"
+        email:
+          type: string
+          format: email
+          example: "juan.perez@ejemplo.com"
+        password:
+          type: string
+          format: password
+          example: "Secret123!"
+        language:
+          type: string
+          example: "es"
+          default: "es"
+        profile_image:
+          type: string
+          description: "Base64 encoded image string"
+          example: "data:image/jpeg;base64,/9j/4AAQSkZJR..."
+        address:
+          $ref: '#/components/schemas/Address'
+        role_id:
+          type: integer
+          example: 2
+        assigned_projects:
+          type: array
+          items:
+            type: integer
+          example: [1, 5]
+        is_active:
+          type: boolean
+          default: true
+        environment_access:
+          $ref: '#/components/schemas/Environment'
+
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        last_names:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        language:
+          type: string
+        profile_image:
+          type: string
+          description: "Base64 encoded image string for update"
+        address:
+          $ref: '#/components/schemas/Address'
+        role_id:
+          type: integer
+        assigned_projects:
+          type: array
+          items:
+            type: integer
+        is_active:
+          type: boolean
+        environment_access:
+          $ref: '#/components/schemas/Environment'
+
+
+    VerifyCodeRequest:
+
+      type: object
+      required:
+        - email
+        - code
+      properties:
+        email:
+          type: string
+          format: email
+          example: "carlos.lopez@ejemplo.com"
+        code:
+          type: string
+          example: "49281057"
+          description: "8-digit recovery code to be validated before showing the new password field"
+
+    # ---------------------------------------------------------
+    # 8. TASKS & PROJECT TASKS (Catálogo maestro y tarifas)
+    # ---------------------------------------------------------
+    TaskTypeDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        name:
+          type: string
+          example: "Recolección"
+        is_harvest:
+          type: boolean
+          example: true
+        is_pruning:
+          type: boolean
+          example: false
+        is_accounting:
+          type: boolean
+          example: true
+        is_active:
+          type: boolean
+          example: true
+
+    CreateTaskTypeRequest:
+      type: object
+      required:
+        - country_code
+        - name
+      properties:
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        name:
+          type: string
+          example: "Recolección"
+        is_harvest:
+          type: boolean
+          default: false
+        is_pruning:
+          type: boolean
+          default: false
+        is_accounting:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+
+    UpdateTaskTypeRequest:
+      type: object
+      properties:
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        name:
+          type: string
+          example: "Recolección Modificado"
+        is_harvest:
+          type: boolean
+        is_pruning:
+          type: boolean
+        is_accounting:
+          type: boolean
+        is_active:
+          type: boolean
+
+    # CAMBIO POSTERIOR (Mayo 2026): Renombrado de TaskUnit a CostUnit.
+    # Valores anteriores: HOURS, KG, TREES, UNITS. Añadidos HECTARE, METER.
+    # Ver cambio_tareas.md para detalle completo.
+    CostUnit:
+      type: string
+      enum:
+        - HOUR
+        - KG
+        - UNIT
+        - TREES
+        - HECTARE
+        - METER
+      description: "Unidad base de medición sobre la que se tarifa la tarea."
+
+    SimpleListItemDto:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: "101 - Recolección con Vibrador"
+        type:
+          type: string
+          example: "Recolección"
+          description: "(Opcional) Categoría o nombre del tipo de tarea asociado."
+
+    # CAMBIO POSTERIOR (Mayo 2026): unit_of_measure reemplazado por cost_units[].
+    # Ver cambio_tareas.md para detalle completo.
+    TaskDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        code:
+          type: string
+          example: "101"
+        concept:
+          type: string
+          example: "Recolección con Vibrador"
+        task_type_id:
+          type: integer
+          example: 1
+          description: "ID del tipo de tarea asociado."
+        cost_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostUnit'
+          example: ["HOUR", "HECTARE"]
+          description: "Unidades de coste aplicables a esta tarea (1..N)"
+        is_unproductive:
+          type: boolean
+          example: false
+        requires_vehicle:
+          type: boolean
+          example: true
+        requires_implement:
+          type: boolean
+          example: true
+        requires_fuel:
+          type: boolean
+          example: false
+        is_treatment:
+          type: boolean
+          example: false
+        is_external:
+          type: boolean
+          example: false
+        generates_delivery_note:
+          type: boolean
+          example: true
+        requires_crew:
+          type: boolean
+          example: true
+        split_by_crews:
+          type: boolean
+          example: false
+        next_campaign:
+          type: boolean
+          example: false
+        split_by_plots:
+          type: boolean
+          example: true
+        notes:
+          type: string
+          nullable: true
+          example: "Uso recomendado con vibrador telescópico."
+        is_active:
+          type: boolean
+          example: true
+
+    # CAMBIO POSTERIOR (Mayo 2026): unit_of_measure reemplazado por cost_units[].
+    # Ver cambio_tareas.md para detalle completo.
+    CreateTaskRequest:
+      type: object
+      required:
+        - country_code
+        - code
+        - concept
+        - task_type_id
+        - cost_units
+      properties:
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        code:
+          type: string
+          example: "101"
+        concept:
+          type: string
+          example: "Recolección manual de aceituna"
+        task_type_id:
+          type: integer
+          example: 1
+          description: "ID del tipo de tarea asociado."
+        cost_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostUnit'
+          minItems: 1
+          example: ["HOUR", "KG"]
+          description: "Unidades de coste aplicables (mínimo 1)"
+        is_unproductive:
+          type: boolean
+          default: false
+        requires_vehicle:
+          type: boolean
+          default: false
+        requires_implement:
+          type: boolean
+          default: false
+        requires_fuel:
+          type: boolean
+          default: false
+        is_treatment:
+          type: boolean
+          default: false
+        is_external:
+          type: boolean
+          default: false
+        generates_delivery_note:
+          type: boolean
+          default: false
+        requires_crew:
+          type: boolean
+          default: false
+        split_by_crews:
+          type: boolean
+          default: false
+        next_campaign:
+          type: boolean
+          default: false
+        split_by_plots:
+          type: boolean
+          default: false
+        notes:
+          type: string
+        is_active:
+          type: boolean
+          default: true
+
+    # CAMBIO POSTERIOR (Mayo 2026): unit_of_measure reemplazado por cost_units[].
+    # Ver cambio_tareas.md para detalle completo.
+    UpdateTaskRequest:
+      type: object
+      properties:
+        country_code:
+          $ref: '#/components/schemas/CountryCode'
+        concept:
+          type: string
+        task_type_id:
+          type: integer
+          example: 1
+        cost_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostUnit'
+          minItems: 1
+          example: ["HOUR", "HECTARE"]
+          description: "Reemplaza todas las unidades de coste de la tarea"
+        is_unproductive:
+          type: boolean
+        requires_vehicle:
+          type: boolean
+        requires_implement:
+          type: boolean
+        requires_fuel:
+          type: boolean
+        is_treatment:
+          type: boolean
+        is_external:
+          type: boolean
+        generates_delivery_note:
+          type: boolean
+        requires_crew:
+          type: boolean
+        split_by_crews:
+          type: boolean
+        next_campaign:
+          type: boolean
+        split_by_plots:
+          type: boolean
+        notes:
+          type: string
+        is_active:
+          type: boolean
+
+    # CAMBIO POSTERIOR (Mayo 2026): rate reemplazado por rates[].
+    # Ver cambio_tareas.md para detalle completo.
+    ProjectCostUnitRateDto:
+      type: object
+      required:
+        - cost_unit
+      properties:
+        cost_unit:
+          $ref: '#/components/schemas/CostUnit'
+        rate:
+          type: number
+          format: double
+          nullable: true
+          example: 15.00
+          description: "Tarifa para esta unidad. Null si la unidad está habilitada sin tarifa."
+        is_enabled:
+          type: boolean
+          default: true
+          description: "Si la unidad está activa en el proyecto."
+
+    ProjectTaskDto:
+      type: object
+      properties:
+        project_id:
+          type: integer
+          example: 1
+        task:
+          $ref: '#/components/schemas/TaskDto'
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectCostUnitRateDto'
+          description: "Tarifas por unidad de coste para esta tarea en el proyecto"
+        is_enabled:
+          type: boolean
+          example: true
+
+    SetProjectTaskRatesRequest:
+      type: object
+      required:
+        - task_id
+        - rates
+      properties:
+        task_id:
+          type: integer
+          example: 10
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectCostUnitRateDto'
+          minItems: 1
+          description: "Configuración de tarifas por unidad de coste"
+        is_enabled:
+          type: boolean
+          default: true
+
+# ---------------------------------------------------------
+# 4. PATHS (Endpoints)
+# ---------------------------------------------------------
+paths:
+  /api/auth/login:
+    post:
+      summary: User Login
+      description: Authenticates a user and returns session tokens along with user profile and permissions. (This endpoint is excluded from needing the Bearer Token and LANG header).
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginSuccessResponse'
+
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized (Invalid credentials)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/refresh-token:
+    post:
+      summary: Refresh Access Token
+      description: Receives a valid refresh token and returns a new access token along with a new refresh token and user profile. (Excluded from Bearer Token).
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Token successfully refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginSuccessResponse'
+        '401':
+          description: Unauthorized (Invalid or expired refresh token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/auth/forgot-password:
+    post:
+      summary: Request password recovery code
+      description: Receives an email and, if it exists in the database, sends an 8-digit verification code. Always returns a success response to prevent email enumeration attacks. (Excluded from Bearer Token).
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+
+        '400':
+          description: Validation error (e.g., invalid email format)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+                
+
+  /api/auth/reset-password:
+    post:
+      summary: Reset password with verification code
+      description: Validates the 8-digit code for the specified email. If correct, updates the user's password. (Excluded from Bearer Token).
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password successfully changed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+
+        '400':
+          description: Validation error (e.g., missing fields, invalid code format)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized (Invalid or expired code)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'          
+  /api/auth/verify-code:
+    post:
+      summary: Verify recovery code
+      description: Validates the 8-digit code for the specified email. Used by the frontend to check if the code is correct before showing the new password input field. Returns 401 if invalid to prevent guessing. (Excluded from Bearer Token).
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+      responses:
+        '200':
+          description: Code is valid and active
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+
+        '400':
+          description: Validation error (e.g., missing fields, invalid email format)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized (Invalid or expired code/email combination)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/roles/list:
+    post:
+      summary: List roles
+      description: Returns a paginated list of roles with filtering and sorting capabilities via POST (Body JSON).
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+            example:
+              page: 0
+              rows: 10
+              search: "admin"
+              order: "name"
+              withTotals: true
+              filters:
+                role_type:
+                  value: "MANAGER"
+                  full: true
+      responses:
+        '200':
+          description: List of roles retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Role'
+
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/roles:
+    post:
+      summary: Create a new role
+      description: Creates a new role with a name, type, and specific permissions per module.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoleRequest'
+            example:
+              name: "Supervisor de Campo"
+              role_type: "MANAGER"
+              permissions:
+                - module: "PROJECTS"
+                  actions: ["READ", "WRITE"]
+                - module: "TASKS"
+                  actions: ["READ", "CREATE"]
+      responses:
+        '200':
+          description: Role created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Role'
+
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+
+  /api/roles/{id}:
+    get:
+      summary: Get role details
+      description: Retrieves the full definition of a role, including its associated permissions and actions.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Role details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Role'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      summary: Update an existing role
+      description: Updates the name, type, or permissions of an existing role (partial update).
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Unique identifier of the role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRoleRequest'
+            example:
+              name: "Administrador Parcial de Ventas"
+              permissions:
+                - module: "INVOICES"
+                  actions: ["READ", "WRITE", "EXPORT"]
+      responses:
+        '200':
+          description: Role updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Role'
+
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/list:
+    post:
+      summary: List users
+      description: Returns a paginated list of users with filtering and sorting capabilities.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+            example:
+              page: 0
+              rows: 10
+              search: "juan"
+              order: "last_names"
+              withTotals: true
+      responses:
+        '200':
+          description: List of users retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/users:
+    post:
+      summary: Create a new user
+      description: Creates a new user with basic data, password, role assignment, and projects. Supports base64 profile image.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/users/{id}:
+    get:
+      summary: Get user profile
+      description: Retrieves the complete profile of a user, including address, assigned projects, and role.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      summary: Update an existing user
+      description: Partially updates user data, including projects, role, or status. Supports base64 profile image update.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Unique identifier of the user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/projects/list:
+    post:
+      summary: List projects
+      description: Returns a paginated list of projects with filtering by country, state, etc.
+      tags:
+        - Projects
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+      responses:
+        '200':
+          description: List of projects retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/projects:
+    post:
+      summary: Create a new project
+      description: Initializes a new project (Stage 1 & 2 of creation flow). Returns the ID to continue with subsequent stages.
+      tags:
+        - Projects
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '200':
+          description: Project created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/projects/{id}:
+    get:
+      summary: Get project details
+      description: Retrieves the full technical record of a project, including localization (Address) and coordinates.
+      tags:
+        - Projects
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Project details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      summary: Update project data
+
+      description: Updates project details (Localization, Stages 3-7). Supports partial updates.
+      tags:
+        - Projects
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectRequest'
+      responses:
+        '200':
+          description: Project updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------
+  # 5. FILES (File Management)
+  # ---------------------------------------------------------
+  /api/files/upload:
+    post:
+      summary: Upload a file
+      description: Receives a file in base64 and associates it with an owner. Returns the file metadata and ID.
+      tags:
+        - Files
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileUploadRequest'
+      responses:
+        '200':
+          description: File uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/files/{id}:
+    get:
+      summary: Get file metadata
+      description: Returns the metadata of a specific file by its UUID.
+      tags:
+        - Files
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: File metadata retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a file
+      description: Removes the file record from the database and the physical file from storage.
+      tags:
+        - Files
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: File deleted successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------
+  # 6. TASKS (Task Master Catalogue & Project Rates)
+  # ---------------------------------------------------------
+  /api/tasks/simple-list:
+    get:
+      summary: Get generic task simple list
+      description: Returns a simplified list of active tasks for selectors.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      responses:
+        '200':
+          description: List of tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SimpleListItemDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/tasks/simple-list/{type}:
+    get:
+      summary: Get generic task simple list filtered by group
+      description: Returns a simplified list of tasks for selectors, filtered by global group.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: type
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/GlobalTaskGroup'
+      responses:
+        '200':
+          description: List of tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SimpleListItemDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/tasks/simple-list/project/{project}:
+    get:
+      summary: Get project-specific task simple list
+      description: Returns a simplified list of active tasks for a specific project.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: project
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of project tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SimpleListItemDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/tasks/simple-list/project/{project}/{taskTypeId}:
+    get:
+      summary: Get project-specific task simple list filtered by task type
+      description: Returns a simplified list of active tasks for a specific project, filtered by task type.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: project
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: taskTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of project tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SimpleListItemDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/task-types/simple-list:
+    get:
+      summary: Get simple list of task types
+      description: Returns an unpaginated simple list of all active task types (id, name) for selectors.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      responses:
+        '200':
+          description: Simple list of task types retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TaskTypeDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/task-types/list:
+    post:
+      summary: List task types paginated
+      description: Returns a paginated list of task types with filtering and search.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+      responses:
+        '200':
+          description: Paginated list of task types retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TaskTypeDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/task-types:
+    post:
+      summary: Create new task type
+      description: Registers a new custom task type with its parameters.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskTypeRequest'
+      responses:
+        '200':
+          description: Task type created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskTypeDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/task-types/{id}:
+    get:
+      summary: Get task type details
+      description: Returns details of a specific task type.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task type details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskTypeDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      summary: Update task type
+      description: Partially updates parameters or name of a task type.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskTypeRequest'
+      responses:
+        '200':
+          description: Task type updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskTypeDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete task type
+      description: Soft deletes or deactivates a task type.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task type deactivated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/tasks/list:
+    post:
+      summary: List tasks paginated
+      description: Returns a paginated list of tasks from the global catalog.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+      responses:
+        '200':
+          description: Tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TaskDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/tasks:
+    post:
+      summary: Create global task
+      description: Creates a new task in the global catalog.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '200':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/tasks/{id}:
+    get:
+      summary: Get task details
+      description: Returns specific details of a global task by its ID.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      summary: Update global task
+      description: Updates specific fields of a global task by its ID.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Soft delete global task
+      description: Deactivates a task in the global catalog.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task deactivated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/projects/{projectId}/tasks:
+    get:
+      summary: Get tasks active in a project
+      description: Returns tasks with rates for a specific project.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Active tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProjectTaskDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+    # CAMBIO POSTERIOR (Mayo 2026): SetProjectTaskRateRequest renombrado a SetProjectTaskRatesRequest.
+    # Ahora soporta múltiples tarifas por unidad de coste.
+    # Ver cambio_tareas.md para detalle completo.
+    post:
+      summary: Set/update tasks and rates for a project
+      description: Re-assigns tasks and sets rates per cost unit dynamically in the project.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SetProjectTaskRatesRequest'
+      responses:
+        '200':
+          description: Tasks configured successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProjectTaskDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/projects/{projectId}/tasks/{taskId}:
+    delete:
+      summary: Remove task from a project
+      description: Unlinks a task from a project.
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task unlinked successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: boolean
+                        example: true
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Relation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+
+

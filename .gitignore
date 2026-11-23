@@ -1,0 +1,8 @@
+# Subproyectos con su propio repositorio Git
+agrogenil-app/
+api_2026/
+laborebox-crm/
+
+# Temporales e índices locales
+.agents/tmp/
+.codegraph/

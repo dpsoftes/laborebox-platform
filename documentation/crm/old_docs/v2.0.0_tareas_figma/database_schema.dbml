@@ -1,0 +1,293 @@
+// ---------------------------------------------------------
+// LABOREBOX - DATABASE SCHEMA (DBML)
+// Refinado con Índices para Optimización de Filtros
+// ---------------------------------------------------------
+
+// --- ENUMS ---
+
+Enum RoleType {
+  TOTAL_ADMIN
+  PARTIAL_ADMIN
+  TECHNICIAN
+  MANAGER
+  LIMITED_MANAGER
+  WORKER
+  MANAGEMENT
+  TEMP_AGENCY
+}
+
+Enum Environment {
+  CMS
+  APP
+  CMS_APP
+}
+
+Enum ActionType {
+  READ
+  WRITE
+  CREATE
+  DELETE
+  EXPORT
+}
+
+// CAMBIO POSTERIOR (Mayo 2026): Renombrado de TaskUnit a CostUnit.
+// TaskUnit mezclaba concepto de dominio (TREES) con unidad de medida.
+// CostUnit representa la dimensión base de medición (hora, kg, unidad, hectárea, metro).
+// Ver cambio_tareas.md para detalle completo.
+Enum CostUnit {
+  HOUR    // Tarifa por horas trabajadas (€/h)
+  KG      // Tarifa por peso recolectado (€/kg)
+  UNIT    // Tarifa por unidad física genérica a destajo (€/unidad)
+  TREES   // Tarifa por árbol/planta trabajada (€/árbol)
+  HECTARE // Tarifa por superficie trabajada (€/ha)
+  METER   // Tarifa por longitud lineal (€/m)
+}
+
+// --- TABLES ---
+
+Table users {
+  id integer [primary key, increment]
+  name varchar [not null]
+  last_names varchar [not null]
+  email varchar [unique, not null]
+  password_hash varchar [not null]
+  language varchar [default: 'es']
+  profile_image_url varchar [note: 'Almacena la URL final del storage']
+  is_active boolean [default: true]
+  email_verified boolean [default: false]
+  environment_access Environment [default: 'CMS']
+  role_id integer [ref: > roles.id]
+  address_id integer [ref: - addresses.id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP` ]
+
+  indexes {
+    (name, last_names) [name: 'idx_user_full_name']
+    role_id [name: 'idx_user_role']
+    is_active [name: 'idx_user_status']
+    address_id [name: 'idx_user_address']
+    created_at [name: 'idx_user_created']
+  }
+  note: 'Entidad central de acceso al sistema'
+}
+
+Table roles {
+  id integer [primary key, increment]
+  name varchar [not null]
+  role_type RoleType [not null]
+  
+  indexes {
+    role_type [name: 'idx_role_type']
+  }
+  note: 'Definición de perfiles jerárquicos U1-U7'
+}
+
+Table permissions {
+  id integer [primary key, increment]
+  role_id integer [ref: > roles.id]
+  module varchar [note: 'Nombre del módulo del AppModule enum']
+  
+  note: 'Vinculación de Roles con Módulos funcionales'
+}
+
+Table permission_actions {
+  id integer [primary key, increment]
+  permission_id integer [ref: > permissions.id]
+  action ActionType [not null]
+
+  note: 'Acciones granulares permitidas por cada permiso'
+}
+
+Table projects {
+  id integer [primary key, increment]
+  name varchar [not null]
+  address_id integer [ref: - addresses.id]
+  timezone varchar [default: 'Europe/Madrid']
+  logo varchar [note: 'URL de la imagen del proyecto']
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    address_id [name: 'idx_project_address']
+    is_active [name: 'idx_project_status']
+  }
+  note: 'Tabla base de Proyectos (Estructura AF 04)'
+}
+
+Table addresses {
+  id integer [primary key, increment]
+  address varchar [not null]
+  postal_code varchar
+  city varchar
+  region varchar
+  country varchar [default: 'es']
+  lat "decimal(10, 8)"
+  lng "decimal(11, 8)"
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    country [name: 'idx_address_country']
+    (lat, lng) [name: 'idx_address_geo']
+  }
+  note: 'Tabla centralizada de localizaciones y geoposicionamiento (Precisión SIGPAC)'
+}
+
+Table user_projects {
+  user_id integer [ref: > users.id]
+  project_id integer [ref: > projects.id]
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (user_id, project_id) [pk]
+  }
+  note: 'Relación Opcional: Define en qué proyectos puede trabajar un usuario'
+}
+
+// --- SECURITY TABLES ---
+
+Table refresh_tokens {
+  id integer [primary key, increment]
+  user_id integer [ref: > users.id]
+  token varchar [unique, not null]
+  expires_at timestamp [not null]
+  revoked_at timestamp
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    user_id [name: 'idx_token_user']
+    expires_at [name: 'idx_token_expiry']
+  }
+  note: 'Control de sesiones activas y renovación de JWT'
+}
+
+Table password_resets {
+  id integer [primary key, increment]
+  email varchar [not null]
+  code varchar [not null, note: 'Código de 8 dígitos']
+  expires_at timestamp [not null]
+  consumed_at timestamp
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    email [name: 'idx_reset_email']
+    expires_at [name: 'idx_reset_expiry']
+  }
+  note: 'Gestión de recuperación de contraseñas con vencimiento'
+}
+
+Table files {
+  id uuid [primary key]
+  owner_type varchar [not null, note: 'Referencia a la tabla origen: user, project, client, etc.']
+  owner_id integer [not null]
+  name varchar [not null, note: 'Nombre original del archivo para mostrar al usuario']
+  extension varchar [not null, note: 'jpg, pdf, docs, etc.']
+  custom_type varchar [note: 'Categoría específica: avatar, gallery, certificate, etc.']
+  mime_type varchar [note: 'Mime type para manejo en navegador']
+  size integer [note: 'Tamaño en bytes']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (owner_type, owner_id, custom_type) [name: 'idx_file_owner_type']
+    created_at [name: 'idx_file_created']
+  }
+  note: 'Gestión polimórfica de archivos con almacenamiento físico vía UUID'
+}
+
+Table task_types {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, note: 'Código ISO del país asignado en Fase I (ej: es, pt)']
+  name varchar [not null, note: 'Nombre del tipo de tarea (ej: Poda Olivo)']
+  is_harvest boolean [default: false, note: 'Parámetro: Recolección campo (Si/No)']
+  is_pruning boolean [default: false, note: 'Parámetro: Poda (Si/No)']
+  is_accounting boolean [default: false, note: 'Parámetro: Contabilidad (Si/No)']
+  is_active boolean [default: true, note: 'Parámetro: Activo (Si/No)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    country_code [name: 'idx_task_type_country']
+    is_active [name: 'idx_task_type_status']
+  }
+  note: 'Tipos de tareas parametrizados dinámicamente'
+}
+
+// CAMBIO POSTERIOR (Mayo 2026): Eliminado unit_of_measure.
+// Las unidades de coste asociadas a una tarea se gestionan via M:N en task_cost_units.
+// Ver cambio_tareas.md para detalle completo.
+Table tasks {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, note: 'Asociación regional de país (es / pt)']
+  code varchar [unique, not null]
+  concept varchar [not null]
+  task_type_id integer [ref: > task_types.id, not null]
+  is_unproductive boolean [default: false]
+  requires_vehicle boolean [default: false]
+  requires_implement boolean [default: false]
+  requires_fuel boolean [default: false]
+  
+  // Flags booleanos configurados desde el pop-up de Figma:
+  is_treatment boolean [default: false, note: 'Tratamiento (Si/No)']
+  is_external boolean [default: false, note: 'Externos (Si/No)']
+  generates_delivery_note boolean [default: false, note: 'Genera albarán (Si/No)']
+  requires_crew boolean [default: false, note: 'Cuadrilla (Si/No)']
+  split_by_crews boolean [default: false, note: 'Repartir en cuadrillas existentes en el día']
+  next_campaign boolean [default: false, note: 'Tarea que se ejecutará en campaña siguiente']
+  split_by_plots boolean [default: false, note: 'Requiere reparto por parcelas']
+  
+  notes varchar
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    code [name: 'idx_task_code']
+    task_type_id [name: 'idx_task_type_id']
+    is_active [name: 'idx_task_status']
+    country_code [name: 'idx_task_country']
+  }
+  note: 'Catálogo maestro de tareas agrícolas globales'
+}
+
+// CAMBIO POSTERIOR (Mayo 2026): Eliminado rate de project_tasks.
+// Las tarifas ahora se asignan por unidad de coste via project_task_rates.
+// Ver cambio_tareas.md para detalle completo.
+Table project_tasks {
+  project_id integer [ref: > projects.id]
+  task_id integer [ref: > tasks.id]
+  is_enabled boolean [default: true]
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (project_id, task_id) [pk]
+    is_enabled [name: 'idx_proj_task_status']
+  }
+  note: 'Tareas habilitadas en un proyecto (Etapa 7)'
+}
+
+// --- CAMBIO POSTERIOR (Mayo 2026): NUEVAS TABLAS ---
+// Ver cambio_tareas.md para detalle completo.
+
+Table task_cost_units {
+  task_id integer [ref: > tasks.id]
+  cost_unit CostUnit [not null]
+
+  indexes {
+    (task_id, cost_unit) [pk]
+    cost_unit [name: 'idx_tcu_unit']
+  }
+  note: 'Unidades de coste aplicables a cada tarea del catálogo global (M:N)'
+}
+
+Table project_task_rates {
+  project_id integer [ref: > projects.id]
+  task_id integer [ref: > tasks.id]
+  cost_unit CostUnit [not null]
+  rate "decimal(10, 2)" [note: 'Tarifa monetaria para esta unidad en este proyecto. Null = habilitada sin tarifa']
+
+  indexes {
+    (project_id, task_id, cost_unit) [pk]
+    (project_id, task_id) [name: 'idx_ptr_project_task']
+  }
+  note: 'Tarifas por unidad de coste de cada tarea asignada a un proyecto'
+}
+
