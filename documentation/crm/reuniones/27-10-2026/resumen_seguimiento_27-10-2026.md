@@ -111,8 +111,6 @@ Balance global: los pendientes de la reunión anterior están resueltos en su ma
 7. **Solapamiento conceptual entre tickets y notificaciones** <small style="color: #6b7280;">[47:21 – 48:24]</small>:
    * Mezcla en la terminología entre los tickets de incidencias generados por trabajadores en campo y las notificaciones automáticas del sistema.
 
-
-
 ---
 
 ## 5. Plan para la Siguiente Reunión (Fijada para el Martes 24 de noviembre a las 11:00 h)

@@ -1290,6 +1290,7 @@ components:
         code:
           type: string
           example: "101"
+          description: "Código único por país (country_code, code)."
           description: "Código identificativo de la tarea (incluido si withCosts=true)."
         type:
           type: string
@@ -1316,6 +1317,7 @@ components:
         code:
           type: string
           example: "101"
+          description: "Código único por país (country_code, code)."
         concept:
           type: string
           example: "Recolección con Vibrador"
@@ -1362,6 +1364,10 @@ components:
         split_by_plots:
           type: boolean
           example: true
+        is_fillings:
+          type: boolean
+          example: false
+          description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
         notes:
           type: string
           nullable: true
@@ -1386,6 +1392,7 @@ components:
         code:
           type: string
           example: "101"
+          description: "Código único por país (country_code, code)."
         concept:
           type: string
           example: "Recolección manual de aceituna"
@@ -1433,6 +1440,10 @@ components:
         split_by_plots:
           type: boolean
           default: false
+        is_fillings:
+          type: boolean
+          default: false
+          description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
         notes:
           type: string
         is_active:
@@ -1480,6 +1491,9 @@ components:
           type: boolean
         split_by_plots:
           type: boolean
+        is_fillings:
+          type: boolean
+          description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
         notes:
           type: string
         is_active:
@@ -1963,6 +1977,21 @@ components:
     # -----------------------------------------------------------
     # 10. LAYER PARCEL IRRIGATIONS (Capa de riegos)
     # -----------------------------------------------------------
+    IrrigationCropOverlapDto:
+      type: object
+      properties:
+        layer_parcel_crop_id:
+          type: integer
+          example: 18
+        overlap_area_ha:
+          type: number
+          format: float
+          example: 1.28
+        percentage:
+          type: number
+          format: float
+          example: 40.0
+
     LayerParcelIrrigationDto:
       type: object
       properties:
@@ -1976,6 +2005,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SigpacPlotOverlapDto'
+        crop_overlaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/IrrigationCropOverlapDto'
+          description: "Reparto precalculado por solape geométrico hacia parcelas de cultivo (layer_parcel_crop_irrigations)"
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
         area_ha:
@@ -2026,6 +2060,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SigpacPlotOverlapDto'
+        crop_overlaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/IrrigationCropOverlapDto'
+          description: "Reparto precalculado por solape geométrico hacia parcelas de cultivo (layer_parcel_crop_irrigations)"
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
         area_ha:
@@ -2063,6 +2102,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SigpacPlotOverlapDto'
+        crop_overlaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/IrrigationCropOverlapDto'
+          description: "Reparto precalculado por solape geométrico hacia parcelas de cultivo (layer_parcel_crop_irrigations)"
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
         area_ha:
@@ -3164,6 +3208,12 @@ components:
           nullable: true
           example: "Cierre definitivo ejercicio fiscal 2026 asentado en PyG"
 
+    AssetCategory:
+      type: string
+      enum: [VEHICLE, IMPLEMENT, OTHER]
+      example: "IMPLEMENT"
+      description: "Clasificación operativa del activo (vehículo, apero/cuba/remolque u otro)"
+
     AssetSimpleDto:
       type: object
       properties:
@@ -3178,6 +3228,13 @@ components:
           example: "101 - Tractor John Deere 6120M"
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3000.0
         activity:
           $ref: '#/components/schemas/AssetActivity'
 
@@ -3201,6 +3258,13 @@ components:
           $ref: '#/components/schemas/AssetActivity'
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3500.0
         subject:
           type: object
           properties:
@@ -3299,6 +3363,13 @@ components:
           $ref: '#/components/schemas/AssetActivity'
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3500.0
         subject_id:
           type: integer
           example: 1
@@ -3428,6 +3499,13 @@ components:
           example: "9988-KZZ"
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3000.0
         activity:
           $ref: '#/components/schemas/AssetActivity'
         owner_id:
@@ -3477,6 +3555,12 @@ components:
           type: string
           nullable: true
           example: "Asignado a labores de poda y transporte"
+        task_ids:
+          type: array
+          items:
+            type: integer
+          example: [12, 13, 14]
+          description: "IDs de tareas habilitadas para este activo en el proyecto (project_asset_tasks)"
         asset:
           $ref: '#/components/schemas/AssetListItemDto'
 
@@ -3499,6 +3583,12 @@ components:
           type: string
           nullable: true
           example: "Asignado para la campaña de atomizado"
+        task_ids:
+          type: array
+          items:
+            type: integer
+          example: [12, 13, 14]
+          description: "IDs de tareas habilitadas para este activo en el proyecto"
 
     AssignProjectAssetResponseDto:
       type: object
@@ -3523,6 +3613,11 @@ components:
           type: string
           nullable: true
           example: "Asignado para la campaña de atomizado"
+        task_ids:
+          type: array
+          items:
+            type: integer
+          example: [12, 13, 14]
         created_at:
           type: string
           format: date-time
@@ -3551,6 +3646,13 @@ components:
           $ref: '#/components/schemas/AssetActivity'
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3500.0
         subject_id:
           type: integer
           example: 1
@@ -3616,6 +3718,13 @@ components:
           $ref: '#/components/schemas/AssetActivity'
         nature:
           $ref: '#/components/schemas/AssetNature'
+        category:
+          $ref: '#/components/schemas/AssetCategory'
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 4000.0
         subject_id:
           type: integer
           example: 1
@@ -5492,31 +5601,52 @@ components:
 
     SyncAssetItem:
       type: object
-      required: [id, subject_id, code, name, activity, nature, is_active]
+      required: [id, subject_id, code, name, activity, nature, category, is_active]
       properties:
         id:
           type: integer
+          example: 1
         project_id:
           type: integer
           nullable: true
           description: "NULL para activos universales sin asignación a proyecto"
         subject_id:
           type: integer
+          example: 1
         code:
           type: string
+          example: "A-1"
         name:
           type: string
+          example: "Atomizador Mañez y Lozano 3500 L"
         technical_id:
           type: string
           nullable: true
+          example: "054109155"
         activity:
           type: string
           enum: [PRODUCTION, SALES, GENERAL, PRODUCTION_GENERAL, NOT_APPLICABLE]
+          example: "PRODUCTION"
         nature:
           type: string
           enum: [FIXED, EVENTUAL]
+          example: "FIXED"
+        category:
+          $ref: "#/components/schemas/AssetCategory"
+        capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3500.0
+        task_ids:
+          type: array
+          items:
+            type: integer
+          example: [12, 13, 14]
+          description: "IDs de tareas habilitadas para este activo en el proyecto (project_asset_tasks)"
         is_active:
           type: boolean
+          example: true
 
     SyncTaskTypeItem:
       type: object
@@ -5556,6 +5686,7 @@ components:
         - split_by_crews
         - next_campaign
         - split_by_plots
+        - is_fillings
         - cost_units
         - is_active
       properties:
@@ -5591,6 +5722,9 @@ components:
           type: boolean
         split_by_plots:
           type: boolean
+        is_fillings:
+          type: boolean
+          description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
         cost_units:
           type: array
           items:
@@ -5601,6 +5735,330 @@ components:
           nullable: true
         is_active:
           type: boolean
+
+    # -----------------------------------------------------------
+    # TASK LOGS (Imputación de tareas en campo)
+    # -----------------------------------------------------------
+    TaskLogStatus:
+      type: string
+      enum: [DRAFT, PENDING_VALIDATION, VALIDATED, REJECTED]
+      example: "DRAFT"
+
+    TaskLogPlotInputDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+          example: null
+        client_uuid:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440001"
+        layer_parcel_crop_id:
+          type: integer
+          nullable: true
+          example: 18
+        layer_parcel_crop_name:
+          type: string
+          readOnly: true
+          nullable: true
+          example: "PARCELA A"
+        layer_parcel_irrigation_id:
+          type: integer
+          nullable: true
+          example: null
+        crew_daily_id:
+          type: integer
+          nullable: true
+          example: 7
+          description: "Obligatorio en líneas de origen is_fillings"
+        crew_name:
+          type: string
+          readOnly: true
+          nullable: true
+          example: "AL1/RAFAEL"
+        worked_area_ha:
+          type: number
+          format: float
+          nullable: true
+          example: null
+        allocated_percentage:
+          type: number
+          format: float
+          nullable: true
+          example: 50.0
+
+    TaskLogTreatmentProductDto:
+      type: object
+      required: [source_type, source_id, total_quantity, unit_measure]
+      properties:
+        id:
+          type: integer
+          nullable: true
+          example: 88
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          example: "550e8400-e29b-41d4-a716-446655440011"
+        phytosanitary_product_id:
+          type: integer
+          nullable: true
+          example: 14
+        fertilizer_product_id:
+          type: integer
+          nullable: true
+          example: null
+        general_product_id:
+          type: integer
+          nullable: true
+          example: null
+        product_name:
+          type: string
+          readOnly: true
+          example: "Metano"
+        source_type:
+          type: string
+          enum: [WAREHOUSE, TANK]
+          example: "WAREHOUSE"
+        source_id:
+          type: integer
+          example: 2
+        dose_per_tank:
+          type: number
+          format: float
+          nullable: true
+          example: 300.0
+        total_quantity:
+          type: number
+          format: float
+          example: 900.0
+        unit_measure:
+          type: string
+          enum: [L, ML, KG, G, UD, M, M2, M3]
+          example: "ML"
+
+    TaskLogTreatmentDto:
+      type: object
+      required: [tanks_count, products]
+      properties:
+        id:
+          type: integer
+          nullable: true
+          example: 45
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          example: "550e8400-e29b-41d4-a716-446655440010"
+        treatment_recipe_id:
+          type: integer
+          nullable: true
+          example: 12
+        tanks_count:
+          type: integer
+          example: 3
+        tank_capacity_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 3500.0
+        last_tank_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 1200.0
+        total_broth_liters:
+          type: number
+          format: float
+          nullable: true
+          example: 8200.0
+        observations:
+          type: string
+          nullable: true
+          example: null
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaskLogTreatmentProductDto"
+
+    UpsertTaskLogRequest:
+      type: object
+      required: [campaign_id, work_date, subject_id, task_id, regular_hours, extra_hours]
+      properties:
+        id:
+          type: integer
+          nullable: true
+          example: null
+          description: "NULL para alta; ID existente para modificación"
+        client_uuid:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        row_version:
+          type: integer
+          example: 1
+        campaign_id:
+          type: integer
+          example: 3
+        target_campaign_id:
+          type: integer
+          nullable: true
+          example: null
+        work_date:
+          type: string
+          format: date
+          example: "2026-08-17"
+        subject_id:
+          type: integer
+          example: 42
+        contract_id:
+          type: integer
+          nullable: true
+          example: 15
+        task_id:
+          type: integer
+          example: 10
+        vehicle_asset_id:
+          type: integer
+          nullable: true
+          example: 4
+        implement_asset_id:
+          type: integer
+          nullable: true
+          example: 1
+        fuel_tank_id:
+          type: integer
+          nullable: true
+          example: null
+        fuel_liters:
+          type: number
+          format: float
+          nullable: true
+          example: null
+        regular_hours:
+          type: number
+          format: float
+          example: 1.5
+        extra_hours:
+          type: number
+          format: float
+          example: 0.0
+        measured_quantity:
+          type: number
+          format: float
+          nullable: true
+          example: null
+        measured_unit:
+          $ref: "#/components/schemas/CostUnit"
+        lot_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          example: null
+        recorded_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-08-17T10:30:00Z"
+        status:
+          $ref: "#/components/schemas/TaskLogStatus"
+        notes:
+          type: string
+          nullable: true
+          example: "Portes de recolección a tolva"
+        plots:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaskLogPlotInputDto"
+        treatment:
+          $ref: "#/components/schemas/TaskLogTreatmentDto"
+          nullable: true
+
+    TaskLogDetailDto:
+      allOf:
+        - $ref: "#/components/schemas/UpsertTaskLogRequest"
+        - type: object
+          properties:
+            task:
+              $ref: "#/components/schemas/TaskDto"
+
+    TaskLogPendingItemDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 125
+        client_uuid:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        task_id:
+          type: integer
+          example: 10
+        task_type_name:
+          type: string
+          example: "G1. Recolección"
+        task_concept:
+          type: string
+          example: "104. CARGA DE REMOLQUES RECOLECCION"
+        plot_names:
+          type: array
+          items:
+            type: string
+          example: ["PARCELA A", "PARCELA B"]
+        regular_hours:
+          type: number
+          format: float
+          example: 1.5
+        extra_hours:
+          type: number
+          format: float
+          example: 0.0
+        total_hours:
+          type: number
+          format: float
+          example: 1.5
+        status:
+          type: string
+          enum: [DRAFT, REJECTED]
+          example: "DRAFT"
+        notes:
+          type: string
+          nullable: true
+          example: null
+        can_delete:
+          type: boolean
+          example: true
+        row_version:
+          type: integer
+          example: 1
+
+    TaskLogPendingListResponse:
+      type: object
+      properties:
+        error:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Pending task logs retrieved successfully"
+        data:
+          type: object
+          properties:
+            work_date:
+              type: string
+              format: date
+              example: "2026-08-17"
+            total_hours_day:
+              type: number
+              format: float
+              example: 5.5
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/TaskLogPendingItemDto"
 
     SyncWarehouseItem:
       type: object
@@ -14068,3 +14526,143 @@ paths:
           description: "Logs de telemetría registrados en sync_audit_logs"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app/task-logs:
+    post:
+      summary: "Crear o modificar una imputación de tarea completa (Upsert)"
+      description: "Endpoint único transaccional para alta o edición de un parte de trabajo (cabecera task_logs + plots[] + treatment opcional)."
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertTaskLogRequest"
+            example:
+              id: null
+              client_uuid: "550e8400-e29b-41d4-a716-446655440000"
+              row_version: 1
+              campaign_id: 3
+              work_date: "2026-08-17"
+              subject_id: 42
+              contract_id: 15
+              task_id: 10
+              vehicle_asset_id: 4
+              implement_asset_id: 1
+              regular_hours: 1.5
+              extra_hours: 0.0
+              recorded_at: "2026-08-17T10:30:00Z"
+              status: "DRAFT"
+              plots:
+                - client_uuid: "550e8400-e29b-41d4-a716-446655440001"
+                  layer_parcel_crop_id: 18
+                  crew_daily_id: 7
+                  allocated_percentage: 50.0
+                - client_uuid: "550e8400-e29b-41d4-a716-446655440002"
+                  layer_parcel_crop_id: 22
+                  crew_daily_id: 9
+                  allocated_percentage: 50.0
+              treatment: null
+      responses:
+        "200":
+          description: "Imputación creada o actualizada correctamente"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TaskLogDetailDto"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "409":
+          description: "Conflicto de concurrencia optimista (row_version)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/app/task-logs/pending:
+    get:
+      summary: "Listar tareas pendientes del día para el operario (TAREAS - 2)"
+      description: "Devuelve exclusivamente las tareas en estado DRAFT y REJECTED (excluyendo VALIDATED) junto con total_hours_day."
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: campaign_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 3
+        - name: work_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-08-17"
+        - name: subject_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 42
+      responses:
+        "200":
+          description: "Listado de tareas pendientes del día"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskLogPendingListResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app/task-logs/{id}:
+    get:
+      summary: "Recuperar detalle completo de una imputación para edición"
+      description: "Devuelve en una única llamada la cabecera task_logs, metadatos de task, plots[] y treatment/products[] si aplica."
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 125
+      responses:
+        "200":
+          description: "Detalle completo de la imputación"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TaskLogDetailDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: "Imputación no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

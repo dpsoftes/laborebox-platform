@@ -1,0 +1,484 @@
+---
+source: 00 CARGA DE CONFIGURACIONES.xlsx
+sheet: RRHH (PERSONAS)
+rows: 474
+---
+
+# RRHH (PERSONAS)
+
+| Nº | Nombre | NIF | Contrata | ACTIVO | COSTE APR POR FECHA | Actividad | Tipo I/G | FECHA DE ALTA | FECHA DE BAJA | email | Nº teléfono | PyG (Cuenta Contable) | COD SOCIED | EXPLOTACION | CATEGORIA PROFESIONAL |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Automático | Obligatorio | n/o | Obligatorio | Obligatorio | Obligatorio | Obligatorio | automatico | Obligatorio | automatico | n/o | n/o | n/o | n/o | automatico |  |
+| ejemplo; |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 286 | ABDELKRIM GHRISSI | X3382356E | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 255 | AGUADO GONZÁLEZ, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 253 | AGUILAR GÓMEZ, JOSE MIGUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 94 | AGUILAR HIDALGO, EVA MARIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 268 | AIRES JIMENEZ, ANTONIO | 15401085D | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 327 | ALECU, CLAUDIA FLORENTINA | X8927348J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 325 | ALECU, FLORINA MADALINA | X8927394J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 245 | ALEXANDRA MIREA, MARIA | Y1855704D | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 235 | ALINA ILEANA, PUICA | Y0694396V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 276 | ALMAJANU, CRISTINA-ADELINA | Y7254281A | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 314 | ALORS OREJUELA, DIEGO | 17475899Q | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 331 | ÁLVAREZ DEL MARMOL, DANIEL | 20862088F | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 309 | ÁLVAREZ FERNÁNDEZ, ANTONIA | 52243966H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | ALVARO BORRALHO LOBATO SERRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-11-05 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | ANA SOFIA BRAVO SOARES ALMEIDA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-10-26 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 348 | ANAYA RAMÍREZ, ANTONIO | 26302988G | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 125 | ANTEQUERA PEREZ, ENRIQUE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 230 | ARANDA MARTIN, TANIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | ARLETE DOS ANJOS PAREGO, TURÍBIO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | I | 2018-12-27 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | ARTUR MANUEL DE LEMOS PEREIRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-02 | 2019-01-10 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | ARTUR MANUEL DE LEMOS PEREIRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-11-05 | 2019-12-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 179 | ARVELOS, GUILHERME |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 24 | BAENA PEREZ, ADRIAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 122 | BARRANCO MOLINA, PEDRO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 64 | BEATRIZ MARQUES, CATARINA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 247 | BENAVENTE AVANEDA, JULIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | BERNARDO PICA GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-02 | 2019-05-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | BERNARDO PICA GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-06-14 | 2019-06-18 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | BERNARDO PICA GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-08-29 | 2019-09-16 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | BERNARDO PICA GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-01-14 | 2020-02-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 350 | BERROCAL HUAMANZANA, DARIO | 25351011C | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 54 | BLANCO FERNANDEZ, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 7 | BORJA CORRAL, FRANCISCO | 52246142D | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 72 | BORJA CORRAL, JOSE LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 44 | BORJA CORRAL, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 37 | BORJA GARCÍA FRANCISCO DE PAULA | 17477093Z | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 36 | BORJA GARCÍA, JOSE MIGUEL | 15455472R | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 18 | BRACERO UTRILLA, JOSE |  | FIJO | TICK (SI) | 9.5 | PRODUCCIÓN |  | 2016-07-01 | - |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 46 | BUDZIAK GEBALA, AGNIESZKA MALGORZATA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 279 | BUJOR, DORINA | X9693299H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 262 | BUZATU, DANIEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 62 | CABACO VALERIO, ELSA DO CARMO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 293 | CABELLO MURIEL, MANUELA | 47547628G | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 273 | CABEZAS SÁNCHEZ, ANTONIO FLORENCIO | 52564403L | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 80 | CADENAS ARANDA, JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 158 | CADENAS ARCAS, JUAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 365 | CAGAU, NELSON |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 205 | CALA ALVAREZ, ADRIAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 183 | CAMACHO FELIPE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 109 | CAMACHO, MIGUEL |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 289 | CAMARERO SOJO, FELIPE | 26826003E | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 178 | CANDEIAS, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 266 | CANO PEREZ, PEDRO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 227 | CARLOS CORRAL, ROBERTO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | CARLOS MANUEL GUERRA PEPE |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-09 | 2018-12-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | CARLOS MANUEL GUERRA PEPE |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-09 | 2019-12-16 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 284 | CARMONA DÍAZ, JESÚS | 17485247A | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 57 | CARMONA MOSTAZO, ANTONIO | 52566405C | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 214 | CARMONA MOSTAZO, EZEQUIEL | 14621596J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 213 | CARMONA MOSTAZO, MARIA CARMEN | 52563762E | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 216 | CARMONA MOSTAZO, PATRICIO | 14616908V | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 220 | CARMONA MOSTAZO, RAFAEL | 52247306T | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 221 | CARMONA MOSTAZO, SARA MARIA | 14621598S | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 215 | CARMONA RODRIGUEZ, ISAAC | 15457565R | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 30 | CARO GOMEZ, MARIANO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 290 | CARO PRIETO, JERÓNIMO | 52244564H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | CARRAÇA VELHINO, ANA PAULA |  | FIJO | TICK (SI) | 3.15 | PRODUCCIÓN |  | 2017-02-01 |  |  |  |  | IMOTWIN | LUPITOS+ROSAL | TECN ADMINISTRATIVA |
+| 84 | CASTEJON RODRIGUEZ, MARIANO | 14623867F | FIJO | TICK (SI) | 9.5 | PRODUCCIÓN |  | 2018-11-24 | - |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 249 | CATALIN CEAFAR, FLORIN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 45 | CERVERA BLANCO, DANIEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 73 | CERVERA BLANCO, JUAN ANTONIO | 52561990K | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 225 | CERVERA BLANCO, MARIA AUXILIADORA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | CHAPARRO, GONÇALO |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 114 | CHAPARRO, MIGUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | CHARRAZ LASCAS, ANTONIO JOAQUIM |  | FIJO | TICK (SI) | 3.15 | PRODUCCIÓN |  | 2007-03-26 |  |  |  |  | AGUADALTE | AGUADALTE | OPERADOR MAQUINAS |
+|  | CHARRUA BATARDO, AGOSTINHO |  | FIJO | TICK (SI) | 3.13 | PRODUCCIÓN |  | 2015-02-16 |  |  |  |  | AGUADALTE | AGUADALTE | OPERADOR MAQUINAS |
+| 13 | CHIBITO, FABIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 118 | CLERIGO, IDALINA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 60 | COELHO BATISTA, TANIA SOFIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 106 | COLDO, VERA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 40 | COLORADO CASTILLA, ANTONIO JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 113 | CONDEÇA, JOAQUIM |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 207 | CONDEÇA, JOSE |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 177 | CONDEÇA, MARIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | CONSTANÇA MARIA PINTO DA SILVA GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-12-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 319 | CONSTANTIN CRISTINEL | X7979939C | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 281 | CONSTANTIN NICOLAE | X9693434S | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 278 | CONSTANTIN, LUCIAN | X8995604M | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 280 | CONSTANTIN, MARIAN | X9693390V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 67 | COPETE MONTERO, ANIBAL DAVID |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 250 | CORDOBA RODRIGUEZ, LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 68 | CORDOBA RODRIGUEZ, RAFAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 194 | CORRAL BELMONTE, SALVADOR |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 200 | CORRAL CERVERA, FRANCISCO JAVIER |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 70 | CORRAL MARTINEZ, JOSE MARIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 81 | CORTES LEON, MARIANO |  |  |  |  |  |  |  |  |  |  |  |  |  | PEÓN |
+| 141 | CORTES UTRERA, FEDERICO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 267 | CORZO CASTEJON, FERNANDO | 14637050B | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 209 | CORZO GARRIDO, JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 275 | CURCAN, ANA | Y3394077G | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 260 | CURCAN, MILIAI |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 257 | CURCAN, REBECA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 258 | CURCAN, UILIANA IONICA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | DANIEL FILIPE MESTRE MARQUES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-03 | 2018-11-08 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | DANIEL FILIPE MESTRE MARQUES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-01-25 | 2019-02-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | DAVIDE MIGUEL GUERREIRO CARVALHO |  | FIJO | TICK (SI) | 3.75 | PRODUCCIÓN |  | 2020-10-01 |  |  |  |  | AGUADALTE | AGUADALTE | OPERADOR MAQUINAS |
+| 25 | DELGADO ORTEGA, PABLO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 130 | DELGADO, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 217 | DIAZ QUERENCIO, JOSE | 49064358E | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | DOMINGOS GONÇALO GALINHO HORTA BORGES |  | FIJO | TICK (SI) | 3.13 | PRODUCCIÓN |  | 2020-07-06 |  |  |  |  | AGRIAZINHAL | AZINHAL | OPERADOR MAQUINAS |
+| e | DOMINGUEZ GARCIA, JOSE LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 206 | DOS ANJOS, MICAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 259 | DUMITRI, FLORENTIN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 320 | DUMITRU, CAMELIA | Y3523394S | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 328 | DUMITRU, MANOLEA | Y3435011K | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 162 | DUVISON PORRAS, FERNANDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 126 | ELENA GOMEZ, JOSE LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 48 | ELIAS RODRIGUEZ, JOSE ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | EMANUEL DAVID AMADOR INVERNO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-09 | 2019-05-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 170 | EMMANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 195 | ENCINA FERNANDEZ, ESTRELLA MARIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 91 | ESCALERA PASTOR, Mª CARMEN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 77 | ESCOBAR ENCINA, JOSE CARLOS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 138 | ESCOBEDO PARARAS, JOSE RAFAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 176 | ESCOVAL, ISMAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | FÁBIO JOEL PAIAS GODINHO |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2020-12-18 |  |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | FABIO JOSE BATISTA MAURICIO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-11-16 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 204 | FERNANDEZ DELGADO, MIGUEL ANGEL | 15457611R | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 41 | FERNANDEZ FERNANDEZ, LAURA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 313 | FERNÁNDEZ FERNÁNDEZ, LAURA | 14639878X | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 82 | FERNANDEZ GARCIA, JOSE JOAQUIN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 20 | FERNANDEZ LOPEZ, PLACIDO | 28681158C | FIJO | TICK (SI) | 9.5 | PRODUCCIÓN |  | 2010-10-13 | - |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 312 | FERNÁNDEZ MARRÓN, RAFAEL | 17473936P | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 308 | FERNÁNDEZ MARTIN RAFAEL | 52247480J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 56 | FERNANDEZ MONTILLA, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 42 | FERNANDEZ PEREZ, JOSE MANUEL | 28691313D | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 164 | FERNANDEZ RODRIGUEZ, ANTONIO | 28685066H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 93 | FERNANDEZ RODRIGUEZ, RAFAEL | 28685066H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 256 | FERNANDO BUZATU, ADI |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 156 | FERREIRA RICARDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | FIGUEIRA GODINHO, ANDRÉ DO CARMO |  | FIJO | NO |  | PRODUCCIÓN |  | 2004-11-01 | 2019-08-25 |  |  |  | AGUADALTE | AGUADALTE | ENCARREGADO |
+| 153 | FIGUEIRA HELENA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | FILIPE MOITA RAMALHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-07-04 | 2019-08-16 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 160 | FILTER RUGER, JOSE LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 112 | FLOMINO, JOAQUIM |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 132 | FLORES, DOLORES |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 238 | FLORIN, RADUCANU |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 131 | FOLGOSA, DAVID |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | FRANCISCO MANUEL MESTRE OLHICOS |  | FIJO | TICK (SI) | 3.98 | PRODUCCIÓN |  | 2016-08-02 |  |  |  |  | IMOTWIN | LUPITOS+ROSAL | OPERADOR MAQUINAS |
+|  | FRANCISCO MIGUEL LOPES CANDEIAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-07 | 2019-10-10 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+| 140 | FUENTES LEON, ALVARO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 14 | GALANDUCHO, VALTER |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 226 | GALLARDO LANERI, JOAQUIN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 336 | GARCÍA CÁDIZ, MANUEL | 17476281F | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 95 | GARCIA CARMONA, JOSE LUIS | 17476656V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 335 | GARCÍA DÍAZ, JAVIER | 17479800F | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 343 | GARCÍA HIDALGO, ADRIÁN | 475659836- | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 251 | GARCIA LLANERA, ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 339 | GARCÍA MONTERO, OSCAR | 17479431Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | GARCIA PIPA, ANDRE FILIPE |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-01 | 2019-04-30 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 190 | GARCIA RAYA, JAVIER |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 71 | GARCIA RUIZ, SANDRA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 119 | GARRAO LUCIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 242 | GEORGIANA VERDES, IULIANA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 240 | GHEORGHITA, SALI |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 243 | GHEORGUE VIOREL, BUICA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 110 | GODINHO, BERNARDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 169 | GODINHO, THIAGO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 133 | GOMEZ ARROYO, PURIFICACION |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 310 | GÓMEZ ARROYO, PURIFICACIÓN | 52244046Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 85 | GOMEZ TORRES, BALDOMERO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | GONÇALO FRANCISCO SARGENTO ROMEIRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-10-29 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | GONÇALO MARIA SIMÕES SEQUEIRA GUERREIRO |  | FIJO | TICK (SI) | 4.6 | PRODUCCIÓN |  | 2019-11-07 |  |  |  |  | TECFISA | LUPITOS+ROSAL | ENG. AGRONOMO |
+|  | GONÇALO MARIA SIMÕES SEQUEIRA GUERREIRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-06-16 | 2019-11-06 |  |  |  | TECFISA | LUPITOS+ROSAL | ESTAGIO ENG AGR |
+|  | GONÇALO MIGUEL DE SOUSA CHAPARRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-15 | 2020-10-31 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | GONÇALO NUNO CATALÃO PINTO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-29 | 2020-11-30 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 187 | GONZALEZ CORRAL, ANTONIO JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 186 | GONZALEZ CORRAL, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 233 | GONZALEZ MARTIN, TOMAS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 22 | GONZALEZ ORTIZ, MARIA CARMEN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 23 | GONZALEZ ORTIZ, VANESSA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 123 | GONZALEZ REYES, AZAHARA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 171 | GRANADEIRO, RICARDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 159 | GUERRA SANTIAGO, FRANCISCO JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 28 | GUERRA VALDERRAMA, ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 353 | GUERRERO BAREA, MARIO | 14635469V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 182 | GUERRERO SANTIAGO, JOSE MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | GUILHERME FILIPE PIPA ARVELOS |  | FIJO | NO |  | PRODUCCIÓN |  | 2019-11-07 | 2020-12-13 |  |  |  | TECFISA | LUPITOS+ROSAL | OPERADOR MAQUINAS |
+|  | GUILHERME FILIPE PIPA ARVELOS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-07-23 | 2019-11-06 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 264 | GUISADO CARMONA, RAUL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 252 | GUTIERREZ, EMILIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 333 | HAMZA EL MAZANI BOUKHARI | 17479977T | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 115 | HEREDIA AMAYA, JUAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 75 | HEREDIA SIERRA, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 145 | HIDALGO MARTIN, SANCHO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 285 | HIDALGO RUIZ, MANUEL | 52569146R | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 134 | HIDALGO, JESUS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 12 | HONRADO, JOAO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | HUGO FILIPE DA ROSA ISIDORO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-24 | 2018-12-21 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | HUGO MANUEL FRANCO SOFRINO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-01-09 | 2020-02-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | HUGO MANUEL FRANCO SOFRINO |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2021-01-06 |  |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | IDALINA DA CONCEIÇAO MARTINS CLÉRIGO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-06 | 2018-11-30 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 105 | INFANTE, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 323 | IONUT ZAMFIR | Y4074189Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 239 | IONUT, BUZATU |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 282 | ISAAC DUMITRU DOBRE | Y4768661Q | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | ISMAEL FILIPE AMADOR ESCOVAL |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-04 | 2019-11-04 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | ISMAEL FILIPE AMADOR ESCOVAL |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-11-05 | 2019-12-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | ISMAEL GANCHINHO COSTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-12-31 | 2021-02-08 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | IVAN HENRIQUE AMADOR PANCADAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-09 | 2019-05-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 184 | JIMENEZ CARMONA, JUAN ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 265 | JIMENEZ CARTELO, PABLO J. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 74 | JIMENEZ MARTINEZ, MARIA JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 305 | JIMÉNEZ TRAVERSO, IVÁN | 75923199S | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | JOAO ANTONIO CARVALHO REBOCHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-15 | 2020-12-11 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAO HENRIQUE LINHAS ROXAS SOUSA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-11-03 | 2020-12-14 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOÃO MARIA LOBITO LASCAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-15 | 2019-12-16 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | JOÃO MIGUEL MENDES ALFAIATE |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-12 | 2020-12-14 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ MARQUES CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-29 | 2018-12-27 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ MARQUES CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-01-11 | 2019-03-08 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ MARQUES CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-07 | 2019-12-23 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ MARQUES CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-05-04 | DESISTIU |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ MARQUES CONDEÇA |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2020-10-06 |  |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ RAMALHO FLAMINIO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-29 | 2018-12-27 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOAQUIM JOSÉ RAMALHO FLAMINIO |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2020-10-06 |  |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOSE ALEXANDRE FARINHO PIÇARRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-11-05 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | JOSÉ ANDRÉ RODRIGUES DOS SANTOS |  | FIJO | TICK (SI) | 3.13 | PRODUCCIÓN |  | 2019-11-07 |  |  |  |  | TECFISA | LUPITOS+ROSAL | OPERADOR MAQUINAS |
+|  | JOSÉ ANDRÉ RODRIGUES DOS SANTOS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-10 | 2019-02-28 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOSÉ ANDRÉ RODRIGUES DOS SANTOS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-03-01 | 2019-03-29 |  |  |  | SA RIBEIRA PIAS | LUPITOS+ROSAL |  |
+|  | JOSÉ ANDRÉ RODRIGUES DOS SANTOS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-05 | 2019-11-06 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOSÉ ANTÓNIO BRITO CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-12 | 2020-12-18 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOSÉ MANUEL FRADE LÚCIO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2021-01-08 | 2021-01-29 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOSÉ MANUEL RAMOS MORENO |  | FIJO | NO |  | PRODUCCIÓN |  | 2006-06-17 | 2019-08-31 |  |  |  | AGUADALTE | AGUADALTE | OPERADOR MAQUINAS |
+|  | JOSÉ MANUEL RAMOS MORENO |  | FIJO | TICK (SI) | 4.6 | PRODUCCIÓN |  | 2019-09-02 |  |  |  |  | AGUADALTE | AGUADALTE | ENCARREGADO |
+|  | JOSÉ MANUEL RODRIGUES LOPES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-12 | DESISTIU |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | JOSE MARIA GARRIDO PALMA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-01-09 | 2020-02-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOSÉ PEDRO MACHADO FIALHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-03-02 | 2020-02-24 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | JOSÉ PEDRO MACHADO FIALHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2021-01-08 | 2020-06-05 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 188 | LARA CAIZ, ANTONIO JESUS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 191 | LARA CAIZ, SAMUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 175 | LEIRIA, NUNO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | LEITÃO HENRIQUES, ALEJANDRO MIGUEL |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-10 | 2019-11-04 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 347 | LÓPEZ CARRERO, MANUEL | 74914704R | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 26 | LOPEZ ESPEJO, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 76 | LOPEZ GIMBERT, RAFAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 291 | LÓPEZ ROMÁN, JUAN | 49389933D | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 287 | LOPEZ ROMERO, CARMEN | 74906273B | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 218 | LUCENA MORANO, JUAN PEDRO | 14623575Z | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 316 | LUCENA SOTILLO, JESÚS | 52246232F | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | LUCIA ALEXANDRA MARTINS GARRÃO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-16 | 2018-12-10 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 234 | LUCIAN,PUICA | X7875550M | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | LUIS MENDES LOURO |  | FIJO | TICK (SI) | 3.13 | PRODUCCIÓN |  | 2020-09-01 |  |  |  |  | AGRIAZINHAL | AZINHAL | OPERADOR MAQUINAS |
+|  | LUIS MESTRE MARTINS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-24 | 2019-12-16 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | LUIS MESTRE MARTINS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-01-08 | 2020-04-17 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | LUIS MESTRE MARTINS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-13 | 2020-12-14 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | LUIS PAULO MOUCO PAIAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-10-30 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | LUIS PAULO MOUCO PAIAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-01 | 2018-12-28 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | LUIS PAULO MOUCO PAIAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-15 | 2019-12-23 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | LUIS PAULO MOUCO PAIAS |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2020-10-12 |  |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MANUEL ANTÓNIO BARRADAS PRAZERES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-07-05 | 2019-08-23 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MANUEL ANTÓNIO BARRADAS PRAZERES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-05-05 | 2020-05-12 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MANUEL ANTÓNIO BATISTA QUARENTA |  | FIJO | NO |  | PRODUCCIÓN |  | 2020-12-08 | 2021-02-23 |  |  |  | AGRIAZINHAL | AZINHAL | OPERADOR MAQUINAS |
+|  | MARIA ANTONIA CANDEIAS DE BRITO CONDEÇA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-07 | 2019-12-23 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MARIA DE FÁTIMA PATINHAS CARAPINHA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-12 | DESISTIU |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MARIA DE GUADALUPE LASCAS GUERREIRO PEDRAS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-12-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | MARIA HELENA FERREIRA VIEIRA FIGUEIRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-12-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | MÁRIO DE JESUS TURIBIO CONDEÇA |  | FIJO | TICK (SI) | 4.72 | PRODUCCIÓN |  | 2010-01-01 |  |  |  |  | VALE CARVAO | VALE CARVAO | ENCARREGADO |
+|  | MÁRIO HORTA |  | FIJO | TICK (SI) | 3.13 | PRODUCCIÓN |  | 2019-11-07 |  |  |  |  | TECFISA | LUPITOS+ROSAL | OPERADOR MAQUINAS |
+|  | MÁRIO HORTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-12-06 | 2018-12-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | MÁRIO HORTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-01-15 | 2019-02-27 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | MÁRIO HORTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-03-26 | 2019-03-29 |  |  |  | SA RIBEIRA PIAS | LUPITOS+ROSAL |  |
+|  | MÁRIO HORTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-05 | 2019-05-29 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MÁRIO HORTA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-06-03 | 2019-11-06 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 241 | MARIUS, CURCAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 274 | MARIUS-DORIAN MIHAI | Y4277945M | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 8 | MARQUES SALGUEIRO, DAVID MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 108 | MARQUES, DANIEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 254 | MARQUEZ RUIZ, ANTONIO JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 210 | MARRON BELMONTE, ROCIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 193 | MARRON BELMONTE, TATIANA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 202 | MARRON FERNANDEZ, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 198 | MARRON REYES, FRANCISCO ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 83 | MARRON REYES, MARIA JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 197 | MARRON REYES, ROCIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 52 | MARTIN FERNANDEZ, JOSE |  | EVENTUAL |  | 9.65 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 295 | MARTIN GARCIA, MIGUEL ANGEL | 15470063X | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 121 | MARTIN LEON, GONZALO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 19 | MARTIN MARTOS, JOSE ANTONIO |  | FIJO | NO |  | PRODUCCIÓN |  | 2014-10-07 | 2019-06-30 |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 35 | MARTIN MARTOS, LORENZA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 165 | MARTIN NAVARRO,FELIX |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 27 | MARTIN PEREZ, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 196 | MARTIN PRISCO, DANIEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 51 | MARTIN ROMERO, ANTONIO |  |  |  |  | GENERAL |  |  |  |  |  |  | AGROGENIL | LOS ALGARBES | ENCARGADO |
+| 189 | MARTINEZ PARDAL, JUAN ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 368 | MARTINS CHAPARRO, MIGUEL ANGELO |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 155 | MARTINS, DANIEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 360 | MARTINS, LUIS MESTRE |  |  |  | 6.25 | PRODUCCIÓN |  |  |  |  |  |  |  | AGUADALTE |  |
+| 53 | MARTOS MARTIN, MIGUEL | 52564451K | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | MAURICIO ALEXANDRE ASPER RAMALHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-12-22 | 2020-12-29 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+| 137 | MAYORAL MONTES, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 364 | MENDES ALFAIATE, JOAO MIGUEL |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 10 | MENDEZ DIAZ, ANGEL GUMERSINDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | MICAEL DOS ANJOS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-15 | 2019-11-29 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO LIMPO MONTEIRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-12-18 | 2021-02-08 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO MADALENO ROBERTO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-03-01 | 2019-03-29 |  |  |  | SA RIBEIRA PIAS | LUPITOS+ROSAL |  |
+|  | MIGUEL ANGELO MARTINS CHAPARRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-12 | CANCELADO |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO MARTINS CHAPARRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-29 | 2018-12-27 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+|  | MIGUEL ANGELO MOSCAO CAMACHO |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2020-10-12 | 2020-12-31 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MIGUEL ANGELO MOSCAO CAMACHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2021-01-06 | 2021-02-17 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO MOSCÃO CAMACHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-02 | 2018-02-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO MOSCÃO CAMACHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-07-04 | 2020-02-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MIGUEL ÂNGELO MOSCÃO CAMACHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-05-04 | 2020-05-12 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+| 261 | MIOARA BUZATE, GHEORGHITA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 237 | MIRELA PUICA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 366 | MOITA RAPOSO, RICARDO MIGUEL |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 92 | MOLERO LOPEZ, ANGEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 229 | MOLINA FABRA, JUAN MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | MONTEIRO VALENTE, AGOSTINHA DE JESUS MATEUS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-10-30 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | MONTEIRO VALENTE, AGOSTINHA DE JESUS MATEUS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-11-01 | 2018-12-31 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MONTEIRO VALENTE, AGOSTINHA DE JESUS MATEUS |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-15 | 2019-12-13 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | MONTEIRO VALENTE, AGOSTINHA DE JESUS MATEUS |  | EVENTUAL | NO | 6.8 | PRODUCCIÓN |  | 2020-10-12 | 2020-12-14 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 65 | MONTEÑO VOLENTE, VOLTER JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 351 | MONTIEL NUÑEZ, ALEXI JONAS | 08114028L | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 246 | MONTOYA MARTIN, DAVID |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 311 | MONTOYA MARTÍN, DAVID | 14634160L | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 211 | MONTOYA MOTA, RICARDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 201 | MONTOYA SANTOS, ANTONIO IGNACIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 228 | MORENO FLORES, JAVIER |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 139 | MORENO HERNANDEZ, MARIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 232 | MORENO MARTIN, VLADIMIRO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 329 | MORENO PÉREZ, CARMEN MARÍA | 17474529A | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 337 | MORENO PÉREZ, MANUEL | 17479361M | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 124 | MOSCOSO ELIAS, TAMARA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 127 | MOSCOSO PEREZ, ANDRES |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | MOUCO PAIAS, LUIS PAIAS |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 151 | MOUIAO, FABIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 334 | MUÑOZ ÁLVAREZ, INMACULADA | 52566232P | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 180 | MUÑOZ GONZALEZ MIGUEL | 52243114V | FIJO | TICK (SI) | 9.5 | PRODUCCIÓN |  | 2019-10-01 | - |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 296 | MUÑOZ SÁNCHEZ, PEDRO JAVIER | 47501348T | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 356 | NARANJO RODRÍGUEZ, JAIME | 31718693Z | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 355 | NATARE GÓMEZ, CARMEN ROSARIO | 29488170P | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 49 | NAVARRO AIRES, JOSE ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 142 | NAVARRO MONTERO, JUAN JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | NELSON JOSÉ INÁCIO DE HORTA BORGES |  | EVENTUAL | TICK (SI) |  | PRODUCCIÓN |  | 2021-01-12 |  |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | NELSON MANUEL RATO CAGAU |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-15 | 2020-12-22 |  |  |  | VALE CARVAO | VALE CARVAO | TRAB AGRICOLA |
+| 322 | NICOLAE , VIORICA | Y4074223V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 318 | NICOLAE GENI NICOLAE | Y5792578L | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 321 | NICOLAE, VICTOR | Y4074146D | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 222 | NOGUERA FERNANDEZ, JOSE ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | NUNO PAULO INÁCIO LEIRIA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-07 | 2019-11-25 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 16 | OLEIRINHA MOLHO, JOAQUIM MIGUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 231 | ORDOÑEZ COSANO, JOSE MARIA | 15403200P | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 69 | ORTEGA FERRERO, PEDRO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 219 | ORTEGA GOMEZ, ARTURO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 78 | ORTEGA MARTINEZ, PABLO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 199 | OTERINO MARTIN, PEDRO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 181 | PADILLA LEON, MARIA JOSE | 52564482Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 58 | PADILLA PALACIOS, JESUS FRANCISCO | 17473929R | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 21 | PADILLA PALACIOS, JUAN MANUEL | 15402630J | FIJO | TICK (SI) | 9.5 | PRODUCCIÓN |  | 2017-08-16 | - |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 173 | PAJARES, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 172 | PANCADAS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 15 | PANCADAS, IVAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 324 | PATRI IONUT CRISTIAN | Y5791881N | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | PAULA MARIA GODINHO PRATA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-26 | 2018-10-31 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | PAULO ALEXANDRE CACHOPO RAFACHINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-05 | 2020-11-06 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 100 | PAULO, LUIS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 103 | PEDROS, MORIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 55 | PELAEZ PASOS, ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 152 | PEPE, CARLOS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 149 | PEREIRA, ARTUR |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 59 | PEREZ AGUILERA, LUIS MIGUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 270 | PEREZ MARTIN, FRANCISCO | 15402544L | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 34 | PEREZ MARTIN, MIGUEL ANGEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 39 | PEREZ ROJANO, MIGUEL ANGEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 32 | PEREZ RUEDA, ALVARO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 29 | PEREZ RUEDA, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 117 | PEREZ RUIZ, MANUEL FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 332 | PÉREZ SERRATO, FRANCISCO J. | 17479172T | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | PERFEITO MARTINS, ANA DO CARMO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-26 | 2018-12-31 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | PERFEITO MARTINS, ANA DO CARMO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-10-08 | 2019-12-17 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | PERFEITO MARTINS, ANA DO CARMO |  | EVENTUAL | NO | 6.8 | PRODUCCIÓN |  | 2020-09-07 | 2020-12-14 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 98 | PICANA JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 294 | PINO MUÑOZ, MARIA BELÉN | 25608510B | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 61 | PINTO DA SILVA GODINHO, CONSTANCA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 5 | PINTO FIGUEIRA, JOSE ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 362 | PINTO, GONÇALO |  |  |  | 6.25 | PRODUCCIÓN |  |  |  |  |  |  |  | AGUADALTE |  |
+| 298 | PITIGOI, DAN | Y3317362V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 277 | PITIGOI, MARIAN | Y1915449T | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 299 | PITIGOI, NICOLETA | X8422826L | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 300 | PITIGOI, SORINA ADELINA | Y0100173E | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 301 | PITIGOI, VASILE | X4315158J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 223 | PLAZA DIAZ, ADRIAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 96 | POMPEYANO MARTIN, FRANCISCO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 144 | POSTIGO RABANAL, JESUS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 185 | POSTIGO TORNAY, DAVID |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 157 | PRADAS RAMOS, OLIVER | 15403802N | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 269 | PRIETO  MONTERO, MANUEL | 15404499L | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 349 | PRIETO MONTERO, EVA | 15404498H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 86 | PRISCO DIAZ, PABLO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 87 | PRISCO MOSCOSO, JOSUE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 102 | PROTA, POULA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 288 | QUIJADA LÓPEZ, CRISTOBAL | 25352377Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 358 | QUIJADA LÓPEZ, FRANCISCA | 25609280E | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 244 | RADUCANU, SONIA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | RAMALHO FLAMINIO, JOAQUIM JOSE |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | VALE CARVAO |  |
+| 31 | RAMOS SUAREZ, EUGENIO | 15455418Q | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 363 | REBOCHO, JOAO |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 361 | REFACHINHO, PAULO |  |  |  | 6.25 | PRODUCCIÓN |  |  |  |  |  |  |  | AGUADALTE |  |
+| 352 | REINA JIMÉNEZ, CONSUELO | 17478720P | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 167 | REINALDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | REINALDO MANUEL MARTINS CAPA CHIBELES CANANÃO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-03-01 | 2019-03-29 |  |  |  | SA RIBEIRA PIAS | LUPITOS+ROSAL |  |
+| 89 | REYES CARMONA, Mª ANGELES |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 340 | REYES GARCÍA, YUMARA | 17480915H | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 292 | REYES HEREDIA, MANUEL ANGEL | 25350042V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 97 | REYES MOLINA, FRANCISCO JAVIER |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 88 | REYES VILLALON, ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | RICARDO JORGE LOPES GRANADEIRO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-11 | 2019-05-20 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | RICARDO LUCAS BEIRÃO FERREIRA |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-12-07 | 2018-12-10 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+|  | RICARDO MIGUEL MOITA RAPOSO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2020-10-07 | 2020-12-31 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+|  | RICARDO MIGUEL MOITA RAPOSO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2021-01-06 | 2021-01-29 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 166 | ROBERTO MIGUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 283 | RODRIGUEZ BAENA, ADRIAN | 15457903V | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 90 | RODRIGUEZ JIMENEZ, PABLO J. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 79 | RODRIGUEZ MARTIN, MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 146 | RODRIGUEZ MOREJON, JUAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 50 | RODRIGUEZ PEREZ, JOSE ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 326 | RODRIGUEZ PRADOS, RAFAEL | 75429197F | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 17 | RODRIGUEZ SIERRA, JESUS DAVID | 14622632Z | FIJO | TICK (SI) |  | GENERAL |  | 2020-02-01 | - |  |  |  | AGROGENIL | LOS ALGARBES | ENCARGADO |
+| 17 | RODRIGUEZ SIERRA, JESUS DAVID | 14622632Z | FIJO | NO |  | PRODUCCIÓN |  | 2015-10-01 | 2020-01-31 |  |  |  | AGROGENIL | LOS ALGARBES | TRACTORISTA |
+| 128 | RODRIGUEZ TORRES, ISMAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 135 | RODRIGUEZ TORRES, RAUL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 174 | ROMALHO, FELIPE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 33 | ROMERO CABELLO, JESUS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 330 | ROMERO PÉREZ, CRISTIAN | 17476391W | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | RUI MANUEL GODINHO BRANQUINHO |  | FIJO | TICK (SI) | 4.6 | PRODUCCIÓN |  | 2020-08-03 |  |  |  |  | AGRIAZINHAL | AZINHAL | ENCARREGADO |
+|  | RUI MIGUEL TELES AMEIXA |  | FIJO | TICK (SI) | 5.41 | PRODUCCIÓN |  | 2015-01-01 |  |  |  |  | IMOTWIN | LUPITOS+ROSAL | ENCARREGADO |
+| 272 | RUIZ ROMAN, RAUL | 52565851H | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 263 | RUIZ ROMERO, PABLO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | SAMUEL MACHADO TORRES |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-01-10 | 2019-03-29 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 129 | SANCHEZ MILLAN, VICTOR |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 47 | SARABIA ORDOÑEZ, BERNARDO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 248 | SAVELA ELENA SALTA, ROSALINDA |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 99 | SENA, ALVARO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 212 | SEOANE GOMEZ, DAVID |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 345 | SEVILLANO GUERRRERO, CLARA | 25617804J | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 11 | SILVA, ANGELO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 104 | SILVA, CARLOS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 120 | SILVA, HUGO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 317 | SIMA, FLORIN | Y1861287A | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 163 | SOJO CONEJO, DIEGO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 66 | SONTAS JOSE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 357 | SORIA BARRERA, DOLORES | 31728570R | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 136 | SOTILLO LAGUNA, JUAN ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 116 | SOTILLO LAPENA, JUAN ANTONIO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 367 | SOUSA, JOAO |  |  |  | 6.8 | PRODUCCIÓN |  |  |  |  |  |  |  | LUPITOS+ROSAL |  |
+| 236 | STANCU MARIUS |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+|  | TIAGO MIGUEL GONÇALVES GODINHO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2019-04-09 | 2019-04-10 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 150 | TORRES, SAMUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 302 | TRANCA, CARMEN-SABINA | X9490810K | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 303 | TRANCA, ROLI | Y2955087S | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 304 | TRANCA, SUPREM | X9490706D | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 43 | VALDERRAMA CASTILLA, ISMAEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 341 | VALENCIA MORILLO, CHRISTIAN | 47566022K | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | VALTER JOSÉ MONTEIRO VALENTE |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-11 | 2018-12-31 |  |  |  | TECFISA | LUPITOS+ROSAL | TRAB AGRICOLA |
+| 315 | VÁZQUEZ GAJETE, JOSE M. | 15403631W | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 224 | VAZQUEZ GAJETE, JOSE MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 338 | VEGA ESCOBAR, MODESTO | 14480709L | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 346 | VELASCO QUERINO, ANDRÉS | 25327652Y | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+|  | VERA LUCIA MARUJO COLAÇO |  | EVENTUAL | NO |  | PRODUCCIÓN |  | 2018-10-25 | 2018-12-17 |  |  |  | AGUADALTE | AGUADALTE | TRAB AGRICOLA |
+| 271 | VERA PRIETO, SERGIO | 17473775P | EVENTUAL | TICK (SI) | 9.93 | PRODUCCIÓN |  | 2020-10-01 | PODA |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 297 | VILLALBA MARÍN, SAMUEL | 77228783G | EVENTUAL | NO | 9.93 | PRODUCCIÓN |  | 2020-10-01 | 2021-01-05 |  |  |  | AGROGENIL | LOS ALGARBES | PEÓN |
+| 143 | VILLASANTA FRANCO, JOSE MANUEL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |

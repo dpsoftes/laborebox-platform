@@ -117,7 +117,7 @@ class MasterState {
   - `db.cropParcels` filtrando `farmId.isIn(farmIds)` (o `projectId`).
   - `db.layerParcelIrrigations` filtrando `farmId.isIn(farmIds)`.
   - `db.suppliers` (activos) y `db.workers` filtrando `projectId` + `isActive`.
-  - `db.assets` filtrando `(t.projectId.equals(projectId) | t.projectId.isNull()) & t.isActive.equals(true)` *(incluye activos asignados + universales)*.
+  - `db.assets` filtrando `(t.projectId.equals(projectId) | t.projectId.isNull()) & t.isActive.equals(true)` *(incluye activos asignados + universales)* + helper `assetsForTask(int projectId, int taskId, {String? category})` cruzando `db.projectAssetTasks` y filtrando por `category` (`VEHICLE` | `IMPLEMENT` | `OTHER`).
   - `db.taskTypes`, `db.tasks`, `db.jobPositions` *(catálogos globales activos)*.
   - `db.warehouses` y `db.tanks` filtrando `projectId` + `isActive`.
   - `db.phytosanitaryProducts`, `db.fertilizerProducts`, `db.generalProducts` *(activos)*.

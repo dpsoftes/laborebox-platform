@@ -204,6 +204,13 @@ Enum HrValidationStatus {
   REJECTED
 }
 
+Enum TaskLogStatus {
+  DRAFT
+  PENDING_VALIDATION
+  VALIDATED
+  REJECTED
+}
+
 // --- TABLES ---
 
 Table users {
@@ -683,7 +690,7 @@ Table crop_varieties {
 Table tasks {
   id integer [primary key, increment]
   country_code varchar(2) [not null, note: 'Asociación regional de país (es / pt)']
-  code varchar [unique, not null]
+  code varchar [not null]
   concept varchar [not null]
   task_type_id integer [ref: > task_types.id, not null]
   is_unproductive boolean [default: false]
@@ -699,6 +706,7 @@ Table tasks {
   split_by_crews boolean [default: false, note: 'Repartir en cuadrillas existentes en el día']
   next_campaign boolean [default: false, note: 'Tarea que se ejecutará en campaña siguiente']
   split_by_plots boolean [default: false, note: 'Requiere reparto por parcelas']
+  is_fillings boolean [default: false, note: 'Requiere bucle de llenado/portes con % y prorrateo de horas (Si/No)']
   
   cost_units json [note: 'Array JSON de unidades de coste aplicables basadas en el Enum CostUnit: ["HOUR", "KG"]']
   notes varchar
@@ -707,7 +715,7 @@ Table tasks {
   updated_at timestamp [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    code [name: 'idx_task_code']
+    (country_code, code) [name: 'idx_task_country_code', unique]
     task_type_id [name: 'idx_task_type_id']
     is_active [name: 'idx_task_status']
     country_code [name: 'idx_task_country']
@@ -935,6 +943,20 @@ Table layer_parcel_irrigation_sigpac_plots {
   note: 'Solapes catastrales del sector de riego registrando la superficie ocupada por recinto'
 }
 
+// M:N pivot — reparto precalculado por solape geométrico entre sectores de riego y parcelas de cultivo
+Table layer_parcel_crop_irrigations {
+  layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, not null]
+  layer_parcel_irrigation_id integer [ref: > layer_parcel_irrigations.id, not null]
+  overlap_area_ha "decimal(10, 4)" [not null, note: 'Superficie de intersección geométrica (ha)']
+  percentage "decimal(5, 2)" [not null, note: 'Porcentaje de reparto precalculado (%)']
+
+  indexes {
+    (layer_parcel_crop_id, layer_parcel_irrigation_id) [pk]
+    layer_parcel_irrigation_id [name: 'idx_lpci_irrigation']
+  }
+  note: 'Reparto precalculado por solape geométrico entre sectores de riego y parcelas de cultivo'
+}
+
 // ================================================================
 // MÓDULO DE ACTIVOS Y MAQUINARIA (ASSETS & AMORTIZATIONS)
 // ================================================================
@@ -942,6 +964,12 @@ Table layer_parcel_irrigation_sigpac_plots {
 Enum AssetNature {
   FIXED     // Activo fijo patrimonial (propiedad de Ente Administrativo)
   EVENTUAL  // Activo temporal/alquilado (propiedad de Proveedor)
+}
+
+Enum AssetCategory {
+  VEHICLE   // Vehículo autopropulsado (tractor, camión, buggy...)
+  IMPLEMENT // Apero / remolque / cuba acoplable (atomizador, desbrozadora, remolque...)
+  OTHER     // Otros equipos o maquinaria
 }
 
 Enum AssetActivity {
@@ -974,6 +1002,8 @@ Table assets {
   technical_id varchar(100) [note: 'Matrícula, número de bastidor o serial']
   activity AssetActivity [not null, default: 'PRODUCTION', note: 'Actividad de imputación en PyG']
   nature AssetNature [not null, note: 'Naturaleza jurídica: FIXED o EVENTUAL']
+  category AssetCategory [not null, default: 'VEHICLE', note: 'Clasificación operativa: VEHICLE, IMPLEMENT u OTHER']
+  capacity_liters "decimal(10, 2)" [null, note: 'Capacidad del apero/cuba/remolque en litros (ej. 3500.00)']
   
   // Titularidad unificada:
   subject_id integer [ref: > subjects.id, not null, note: 'Sujeto titular (Ente Administrativo si FIXED, Proveedor si EVENTUAL)']
@@ -998,6 +1028,7 @@ Table assets {
     code [name: 'idx_asset_code_unique', unique]
     subject_id [name: 'idx_asset_subject']
     nature [name: 'idx_asset_nature']
+    category [name: 'idx_asset_category']
     activity [name: 'idx_asset_activity']
     is_active [name: 'idx_asset_status']
   }
@@ -1022,6 +1053,18 @@ Table project_assets {
     is_active [name: 'idx_proj_asset_status']
   }
   note: 'Asignación M:N de Activos a Proyectos (con regla de pertenencia por Ente/Proveedor)'
+}
+
+// M:N pivot — tareas habilitadas para cada activo asignado a un proyecto
+Table project_asset_tasks {
+  project_asset_id integer [ref: > project_assets.id, not null]
+  task_id integer [ref: > tasks.id, not null]
+
+  indexes {
+    (project_asset_id, task_id) [pk]
+    task_id [name: 'idx_pat_task']
+  }
+  note: 'Tareas habilitadas para cada activo asignado a un proyecto'
 }
 
 Table asset_insurance_policies {
@@ -1246,6 +1289,115 @@ Table treatment_recipes {
     pest_id [name: 'idx_recipe_pest']
   }
   note: 'Recetas técnicas y prescripciones de fitosanitarios y fertilizantes vinculadas a tareas'
+}
+
+// ================================================================
+// IMPUTACIÓN DE TAREAS EN CAMPO Y APLICACIÓN DE TRATAMIENTOS
+// ================================================================
+
+Table task_logs {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en app móvil para idempotencia offline']
+  campaign_id integer [ref: > campaigns.id, not null, note: 'Campaña agrícola activa']
+  target_campaign_id integer [ref: > campaigns.id, null, note: 'Campaña destino si tasks.next_campaign = true']
+  work_date date [not null, note: 'Fecha de imputación de la labor (YYYY-MM-DD)']
+  subject_id integer [ref: > subjects.id, not null, note: 'Trabajador/operario que ejecuta la tarea']
+  contract_id integer [ref: > contracts.id, null, note: 'Contrato laboral vigente asociado']
+  task_id integer [ref: > tasks.id, not null, note: 'Tarea del catálogo maestro']
+  provider_subject_id integer [ref: > subjects.id, null, note: 'Proveedor externo si tasks.is_external = true']
+  delivery_note_id integer [ref: > delivery_notes.id, null, note: 'Albarán asociado si tasks.generates_delivery_note = true']
+  vehicle_asset_id integer [ref: > assets.id, null, note: 'Vehículo utilizado (si tasks.requires_vehicle = true)']
+  implement_asset_id integer [ref: > assets.id, null, note: 'Apero/remolque utilizado (si tasks.requires_implement = true)']
+  fuel_tank_id integer [ref: > tanks.id, null, note: 'Depósito origen del combustible (opcional)']
+  fuel_liters "decimal(8, 2)" [null, note: 'Litros de combustible reportados (si tasks.requires_fuel = true)']
+  regular_hours "decimal(5, 2)" [not null, default: 0.00, note: 'Horas normales trabajadas']
+  extra_hours "decimal(5, 2)" [not null, default: 0.00, note: 'Horas extraordinarias trabajadas']
+  measured_quantity "decimal(12, 4)" [null, note: 'Cantidad medida para unidades distintas de HOUR (KG, UNIT, TREES, METER...)']
+  measured_unit CostUnit [null, note: 'Unidad de medición correspondiente a measured_quantity']
+  lot_uuid char(36) [null, note: 'Agrupador opcional de portes/lote en tareas is_fillings']
+  recorded_at timestamp [null, note: 'Fecha/hora exacta del dispositivo en el momento de captura']
+  status TaskLogStatus [not null, default: 'DRAFT', note: 'Ciclo de validación del parte']
+  submitted_at timestamp [null, note: 'Fecha de envío a validación por el operario']
+  validated_by_user_id integer [ref: > users.id, null, note: 'Usuario encargado que valida/rechaza']
+  validated_at timestamp [null, note: 'Fecha de validación']
+  notes text [null, note: 'Observaciones del operario o del encargado']
+  row_version integer [not null, default: 1, note: 'Versión optimista de fila para control de concurrencia']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_task_logs_client_uuid', unique]
+    (campaign_id, work_date) [name: 'idx_task_logs_campaign_date']
+    (subject_id, work_date) [name: 'idx_task_logs_subject_date']
+    task_id [name: 'idx_task_logs_task']
+    status [name: 'idx_task_logs_status']
+    lot_uuid [name: 'idx_task_logs_lot_uuid']
+  }
+  note: 'Cabecera única de imputación de tareas diarias en campo'
+}
+
+Table task_log_plots {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en app móvil']
+  task_log_id bigint [ref: > task_logs.id, not null]
+  layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, null, note: 'Parcela de cultivo / Centro de Coste']
+  layer_parcel_irrigation_id integer [ref: > layer_parcel_irrigations.id, null, note: 'Sector de riego (si aplica a capa de riego)']
+  crew_daily_id bigint [ref: > crew_daily.id, null, note: 'Cuadrilla de origen (obligatorio en líneas is_fillings)']
+  worked_area_ha "decimal(10, 4)" [null, note: 'Superficie trabajada (ha), clave en tratamientos']
+  allocated_percentage "decimal(5, 2)" [null, note: 'Porcentaje de reparto o llenado (en is_fillings suma <= 100%)']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_tlp_client_uuid', unique]
+    task_log_id [name: 'idx_tlp_task_log']
+    layer_parcel_crop_id [name: 'idx_tlp_crop_parcel']
+    layer_parcel_irrigation_id [name: 'idx_tlp_irrigation_parcel']
+    crew_daily_id [name: 'idx_tlp_crew_daily']
+  }
+  note: 'Reparto espacial 1:N de cada parte a parcelas de cultivo, sectores de riego o fracciones is_fillings'
+}
+
+Table task_log_treatments {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en app móvil']
+  task_log_id bigint [ref: - task_logs.id, unique, not null, note: 'Relación 1:1 con la tarea imputada']
+  treatment_recipe_id integer [ref: > treatment_recipes.id, null, note: 'Receta técnica asociada (si procede)']
+  tanks_count integer [not null, default: 1, note: 'Número total de cubas/tanques aplicados']
+  tank_capacity_liters "decimal(10, 2)" [null, note: 'Capacidad de cada cuba (L)']
+  last_tank_liters "decimal(10, 2)" [null, note: 'Volumen de caldo del último tanque (L)']
+  total_broth_liters "decimal(12, 2)" [null, note: 'Caldo total aplicado (L)']
+  observations text [null, note: 'Observaciones obligatorias si se regularizan cantidades respecto a receta']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_tlt_client_uuid', unique]
+    treatment_recipe_id [name: 'idx_tlt_recipe']
+  }
+  note: 'Extensión 1:1 de task_logs para partes de aplicación de tratamientos (tasks.is_treatment = true)'
+}
+
+Table task_log_treatment_products {
+  id bigint [primary key, increment]
+  client_uuid char(36) [unique, null, note: 'UUID v4 generado en app móvil']
+  task_log_treatment_id bigint [ref: > task_log_treatments.id, not null]
+  phytosanitary_product_id integer [ref: > phytosanitary_products.id, null]
+  fertilizer_product_id integer [ref: > fertilizer_products.id, null]
+  general_product_id integer [ref: > general_products.id, null, note: 'Ej. agua o coadyuvante']
+  source_type StockTargetType [not null, note: 'WAREHOUSE o TANK']
+  source_id integer [not null, note: 'ID de warehouse o tank origen']
+  dose_per_tank "decimal(10, 4)" [null, note: 'Dosis aplicada por cuba']
+  total_quantity "decimal(12, 4)" [not null, note: 'Cantidad total consumida (genera OUT_TASK en stock_movements)']
+  unit_measure BaseUnit [not null, note: 'L, ML, KG, G, UD...']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    client_uuid [name: 'idx_tltp_client_uuid', unique]
+    task_log_treatment_id [name: 'idx_tltp_treatment']
+    (source_type, source_id) [name: 'idx_tltp_source']
+  }
+  note: 'Detalle 1:N de productos y agua consumidos en un tratamiento aplicado'
 }
 
 // ================================================================

@@ -99,6 +99,13 @@ flowchart TD
      - **Cereal y Oleaginosas:** Humedad, impurezas y peso específico.
   3. **Frontend CRM & App Móvil:** Interfaz de expedición de tickets de báscula con generación de documento de transporte.
 
+> [!IMPORTANT]
+> **Trazabilidad obligatoria Ticket ↔ Portes de Campo (`is_fillings` / `104`) para PYG por Entidad Administrativa:**
+> En el AF original los Tickets solo llegan a nivel de `Finca + Cultivo + Variedad`, mientras que una misma finca puede agrupar varias `layer_parcel_crops` y recintos `sigpac_plots` pertenecientes a **distintas Entidades Administrativas** (`entity_id`). Al diseñar `harvest_tickets` y su formulario en CRM:
+> 1. **Incluir selector de portes `is_fillings` pendientes de ticket** (`task_logs` de tipo `104` / carga de remolques filtrados por Finca/Variedad, vía tabla pivote `ticket_task_logs`).
+> 2. **Reparto determinista:** Al vincular 1 o N portes al Ticket, los kilos e ingresos liquidados se reparten proporcionalmente según el `allocated_percentage` de `task_log_plots` hasta cada `layer_parcel_crop`, bajando automáticamente por solape (`layer_parcel_crop_sigpac_plots`) a `sigpac_plots` y `administrative_entities` (`entity_id`), y marcando los portes como ya asignados a ticket.
+> 3. **Respaldo:** Permitir crear el Ticket pendiente de vincular portes o con reparto manual a `layer_parcel_crops` si el Ticket llega antes que el parte de campo. *(Ver estudio en [`documentation/app/tasks/flujo_y_modelo_imputacion_tareas.md`](../../app/tasks/flujo_y_modelo_imputacion_tareas.md)).*
+
 #### 8. Motor de Liquidaciones de Cosecha ([AF 10](./../../.agents/workflows/af/10_tickets_cereal_otros_liquidaciones.md))
 - **Objetivo:** Proceso completo de cálculo económico y fijación de precios sobre los tickets emitidos.
 - **Tareas Pendientes:**

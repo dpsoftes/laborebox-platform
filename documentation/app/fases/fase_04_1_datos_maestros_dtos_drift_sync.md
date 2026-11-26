@@ -120,9 +120,9 @@ enum TankProductType {
 - `supplier_dto.dart` (`SupplierDto`: `id`, `name`, `commercialName`, `taxId`, `supplierType` (`SupplierType?`), `isActive`)
 - `job_position_dto.dart` (`JobPositionDto`: `id`, `cnoCode`, `jobTitle`, `contributionGroup`, `professionalCategory`, `requiresPhytosanitaryLicense`, `socialSecurityRegime` (`SocialSecurityRegime`), `isActive`)
 - `worker_dto.dart` (`WorkerDto`: `id`, `subjectId`, `entitySubjectId`, `projectId`, `supplierId`, `positionId`, `layerParcelCropId`, `contractType` (`ContractType?`), `relationshipType` (`ProviderRelationType?`), `name`, `surname`, `nationalId`, `avatarUrl`, `positionName`, `supplierName`, `contractStartDate`, `contractEndDate`, `isActive`)
-- `asset_dto.dart` (`AssetDto`: `id`, `projectId` nullable, `subjectId`, `code`, `name`, `technicalId`, `activity` (`AssetActivity`), `nature` (`AssetNature`), `isActive`)
+- `asset_dto.dart` (`AssetDto`: `id`, `projectId` nullable, `subjectId`, `code`, `name`, `technicalId`, `activity` (`AssetActivity`), `nature` (`AssetNature`), `category` (`AssetCategory`: `VEHICLE` | `IMPLEMENT` | `OTHER`), `capacityLiters` (`double?`), `taskIds` (`List<int>`), `isActive`)
 - `task_type_dto.dart` (`TaskTypeDto`: `id`, `countryCode`, `name`, `isHarvest`, `isPruning`, `isAccounting`, `isActive`)
-- `task_dto.dart` (`TaskDto`: `id`, `countryCode`, `code`, `concept`, `taskTypeId`, `isUnproductive`, `requiresVehicle`, `requiresImplement`, `requiresFuel`, `isTreatment`, `isExternal`, `generatesDeliveryNote`, `requiresCrew`, `splitByCrews`, `nextCampaign`, `splitByPlots`, `costUnits` (`List<CostUnit>`), `notes`, `isActive`)
+- `task_dto.dart` (`TaskDto`: `id`, `countryCode`, `code`, `concept`, `taskTypeId`, `isUnproductive`, `requiresVehicle`, `requiresImplement`, `requiresFuel`, `isTreatment`, `isExternal`, `generatesDeliveryNote`, `requiresCrew`, `splitByCrews`, `nextCampaign`, `splitByPlots`, `isFillings`, `costUnits` (`List<CostUnit>`), `notes`, `isActive`)
 - `warehouse_dto.dart` (`WarehouseDto`: `id`, `projectId`, `addressId`, `farmId`, `name`, `capacityM2`, `address`, `lat`, `lng`, `isActive`)
 - `tank_dto.dart` (`TankDto`: `id`, `projectId`, `addressId`, `farmId`, `name`, `productType` (`TankProductType`), `capacityLiters`, `currentStockLiters`, `averageUnitCost`, `address`, `lat`, `lng`, `isActive`)
 - `phytosanitary_product_dto.dart`, `fertilizer_product_dto.dart`, `general_product_dto.dart`
@@ -186,6 +186,7 @@ class JobPositions extends Table {
 
 @TableIndex(name: 'idx_assets_project', columns: {#projectId})
 @TableIndex(name: 'idx_assets_subject', columns: {#subjectId})
+@TableIndex(name: 'idx_assets_category', columns: {#category})
 class Assets extends Table {
   IntColumn get id => integer()();
   IntColumn get projectId => integer().nullable()(); // NULL para activos universales
@@ -195,10 +196,22 @@ class Assets extends Table {
   TextColumn get technicalId => text().nullable()();
   TextColumn get activity => text().withDefault(const Constant('PRODUCTION'))();
   TextColumn get nature => text().withDefault(const Constant('FIXED'))();
+  TextColumn get category => text().withDefault(const Constant('VEHICLE'))(); // VEHICLE | IMPLEMENT | OTHER
+  RealColumn get capacityLiters => real().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+@TableIndex(name: 'idx_pat_task', columns: {#taskId})
+class ProjectAssetTasks extends Table {
+  IntColumn get projectId => integer()();
+  IntColumn get assetId => integer().references(Assets, #id)();
+  IntColumn get taskId => integer().references(Tasks, #id)();
+
+  @override
+  Set<Column> get primaryKey => {projectId, assetId, taskId};
 }
 
 class TaskTypes extends Table {
@@ -215,6 +228,7 @@ class TaskTypes extends Table {
 }
 
 @TableIndex(name: 'idx_tasks_task_type', columns: {#taskTypeId})
+@TableIndex(name: 'idx_tasks_country_code', columns: {#countryCode, #code}, unique: true)
 class Tasks extends Table {
   IntColumn get id => integer()();
   TextColumn get countryCode => text()();
@@ -232,6 +246,7 @@ class Tasks extends Table {
   BoolColumn get splitByCrews => boolean().withDefault(const Constant(false))();
   BoolColumn get nextCampaign => boolean().withDefault(const Constant(false))();
   BoolColumn get splitByPlots => boolean().withDefault(const Constant(false))();
+  BoolColumn get isFillings => boolean().withDefault(const Constant(false))();
   TextColumn get costUnits => text().withDefault(const Constant('[]'))();
   TextColumn get notes => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
@@ -330,7 +345,7 @@ class GeneralProducts extends Table {
 }
 ```
 
-*(Registrar las 11 tablas nuevas en `@DriftDatabase(tables: [...])` en `app_database.dart`, subir `schemaVersion => 3` con su `onUpgrade`, y ejecutar `dart run build_runner build --delete-conflicting-outputs`.)*
+*(Registrar las 12 tablas nuevas en `@DriftDatabase(tables: [...])` en `app_database.dart`, subir `schemaVersion => 3` con su `onUpgrade`, y ejecutar `dart run build_runner build --delete-conflicting-outputs`.)*
 
 ---
 
@@ -344,7 +359,7 @@ class GeneralProducts extends Table {
   4. `Suppliers` (con `supplierType`, `commercialName`, `active`).
   5. `JobPositions` y `Workers` (con `subjectId`, `contractType`, `relationshipType`, `positionId`, `isActive`).
   6. `CrewsTable` (upsert por `serverId` / `clientUuid`, respetando registros pendientes locales).
-  7. `Assets` (asignados al proyecto + universales `projectId == null`).
-  8. `TaskTypes` y `Tasks` (todos los 12 booleanos + `cost_units`).
+  7. `Assets` (asignados al proyecto + universales `projectId == null`, con `category` y `capacityLiters`) y `ProjectAssetTasks` (`projectId`, `assetId`, `taskId`).
+  8. `TaskTypes` y `Tasks` (todos los 13 booleanos incluyendo `isFillings` + `cost_units` + índice único `(countryCode, code)`).
   9. `Warehouses` y `Tanks` (con `address`, `lat`, `lng`).
   10. `PhytosanitaryProducts`, `FertilizerProducts` y `GeneralProducts`.

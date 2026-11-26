@@ -2,6 +2,8 @@
 
 Punto de entrada único de documentación y orquestación para **Contratos**, **Backend (`api_2026`)**, **App Móvil (`agrogenil-app`)** y **CRM (`laborebox-crm`)**.
 
+> 🗺️ **Mapa Unificado por Fases y Pasos:** [`00_MAPA_MAESTRO_FASES.md`](00_MAPA_MAESTRO_FASES.md) — Secuencia causal completa (`Contratos/Backend → CRM → App`) con estado de ejecución verificado.
+
 > **Leyenda:** ✅ Completado | 📐 Contrato / Arq. lista | ⚠️ Parcial | ⏳ Pendiente | ❌ Faltante
 
 ---
