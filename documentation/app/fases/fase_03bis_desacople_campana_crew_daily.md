@@ -16,11 +16,13 @@
 | **BD Local** | `lib/core/database/app_database.dart` | `schemaVersion`, `migration.onUpgrade` (`from < 6`) |
 | **DTO** | `lib/core/models/crews/crew_daily_dto.dart` | `CrewDailyDto` (`campaignId`, `copyWith`, `fromJson`) |
 | **DTO** | `lib/core/models/crews/worker_quick_create_dto.dart` | `WorkerQuickCreateRequestDto.withContext` |
-| **Repositorio** | `lib/core/repositories/crews_repository.dart` | `dailyRow`, `daily`, `dailyDto`, `putDaily`, `parseDaily` |
+| **Repositorio** | `lib/core/repositories/crews_repository.dart` | `dailyRow`, `daily`, `dailyDto`, `putDaily`, `parseDaily`, `watchCrewWorkerCount` |
 | **Sync** | `lib/core/sync/crews_sync_handler.dart` | `prepare`, `confirmResponse`, helper `_projectIdForCrew` |
-| **Cubit** | `lib/core/store_cubits/crews_diary/crews_diary_cubit.dart` | `_refresh`, `loadCrews`, `openCrew`, `loadDaily`, `registerAssistance`, `_saveDaily`, `quickCreateWorker`, `useServerDaily` |
-| **Vista** | `lib/screens/pages/manager/roll_call_crew_diary_main/widgets/crew_summary_card.dart` | `CrewSummaryCard.build` |
-| **Vista** | `lib/views/components/tabs/assistance_report_tabs/assistance_report_component.dart` | `_load`, `_register`, `build` |
+| **Estado** | `lib/core/store_cubits/crews_diary/crews_diary_state.dart` | `CrewsDiaryState` (eliminar `campaigns` y `campaignId`) |
+| **Cubit** | `lib/core/store_cubits/crews_diary/crews_diary_cubit.dart` | `loadContext`, `_refresh`, eliminar `selectCampaign`, `loadCrews`, `openCrew`, `loadDaily`, `registerAssistance`, `_saveDaily`, `quickCreateWorker`, `useServerDaily`, `watchCrewWorkerCount` |
+| **Vista** | `lib/screens/pages/manager/roll_call_crew_diary_main/roll_call/crews_list/views/crews_list_component.dart` | `CrewsListComponent.build` (eliminar selector de campaña y bloqueo en `onTap`) |
+| **Vista** | `lib/screens/pages/manager/roll_call_crew_diary_main/widgets/crew_summary_card.dart` | `CrewSummaryCard.build` (delegar contador a `cubit.watchCrewWorkerCount(crew)`) |
+| **Vista** | `lib/views/components/tabs/assistance_report_tabs/assistance_report_component.dart` | `_load`, `_register`, `build` (incluyendo botón `Continuar`) |
 
 ---
 
@@ -330,7 +332,18 @@ class WorkerQuickCreateRequestDto implements MutationDto {
 
 ## 4. Repositorio: `lib/core/repositories/crews_repository.dart`
 
-**Métodos a modificar:** `dailyRow`, `daily`, `dailyDto`, `putDaily`, `parseDaily`.
+**Métodos a modificar/añadir:** `dailyRow`, `daily`, `dailyDto`, `putDaily`, `parseDaily`, `watchCrewWorkerCount`.
+
+```dart
+  Stream<int> watchCrewWorkerCount(int crewId, String date) => db
+      .customSelect(
+        'SELECT COUNT(*) AS total FROM crew_daily_workers WHERE is_deleted = 0 AND crew_daily_local_id = (SELECT local_id FROM crew_dailies WHERE crew_id = ? AND date <= ? ORDER BY date DESC, local_id DESC LIMIT 1)',
+        variables: [Variable<int>(crewId), Variable<String>(date)],
+        readsFrom: {db.crewDailiesTable, db.crewDailyWorkersTable},
+      )
+      .watchSingle()
+      .map((row) => row.read<int>('total'));
+```
 
 ```dart
   Future<LocalCrewDaily?> dailyRow(int crewId, String date) =>
@@ -526,7 +539,6 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
         }),
       );
       if (!res.isSuccess ||
-          res.isMock ||
           res.data == null ||
           res.data!['is_cloned_suggestion'] == true) {
         throw StateError(
@@ -552,9 +564,164 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
 
 ---
 
-## 6. Cubit: `lib/core/store_cubits/crews_diary/crews_diary_cubit.dart`
+## 6. Estado y Cubit
 
-### 6.1. `_refresh()`
+### 6.0. `lib/core/store_cubits/crews_diary/crews_diary_state.dart`
+
+**Propiedades a eliminar:** `campaigns` y `campaignId` (de campos, constructor, `copyWith` y `props`).
+
+```dart
+part of 'crews_diary_cubit.dart';
+
+class CrewsDiaryState extends Equatable {
+  final int? userId;
+  final List<AssistanceTaskReference> availableTasks;
+  final List<({int id, String name})> jobPositions;
+  final List<Project> projects;
+  final bool isLoading;
+  final int? projectId;
+  final int? selectedCrewLocalId;
+  final String date;
+  final List<CrewDto> crews;
+  final CrewDailyDto? currentDaily;
+  final List<CrewDailyWorkerDto> availableWorkers;
+  final List<SyncOutboxItem> syncIssues;
+  final String? errorMessage;
+  final String? conflictErrorCode;
+
+  const CrewsDiaryState({
+    this.userId,
+    this.availableTasks = const [],
+    this.jobPositions = const [],
+    this.projects = const [],
+    this.isLoading = false,
+    this.projectId,
+    this.selectedCrewLocalId,
+    this.date = '',
+    this.crews = const [],
+    this.currentDaily,
+    this.availableWorkers = const [],
+    this.syncIssues = const [],
+    this.errorMessage,
+    this.conflictErrorCode,
+  });
+
+  CrewsDiaryState copyWith({
+    List<AssistanceTaskReference>? availableTasks,
+    List<({int id, String name})>? jobPositions,
+    List<Project>? projects,
+    bool? isLoading,
+    int? projectId,
+    int? selectedCrewLocalId,
+    String? date,
+    List<CrewDto>? crews,
+    CrewDailyDto? currentDaily,
+    bool clearDaily = false,
+    List<CrewDailyWorkerDto>? availableWorkers,
+    List<SyncOutboxItem>? syncIssues,
+    String? errorMessage,
+    String? conflictErrorCode,
+  }) => CrewsDiaryState(
+    userId: userId,
+    availableTasks: availableTasks ?? this.availableTasks,
+    jobPositions: jobPositions ?? this.jobPositions,
+    projects: projects ?? this.projects,
+    isLoading: isLoading ?? this.isLoading,
+    projectId: projectId ?? this.projectId,
+    selectedCrewLocalId:
+        clearDaily ? null : selectedCrewLocalId ?? this.selectedCrewLocalId,
+    date: date ?? this.date,
+    crews: crews ?? this.crews,
+    currentDaily: clearDaily ? null : currentDaily ?? this.currentDaily,
+    availableWorkers: availableWorkers ?? this.availableWorkers,
+    syncIssues: syncIssues ?? this.syncIssues,
+    errorMessage: errorMessage,
+    conflictErrorCode: conflictErrorCode,
+  );
+
+  @override
+  List<Object?> get props => [
+    userId,
+    availableTasks,
+    jobPositions,
+    projects,
+    isLoading,
+    projectId,
+    selectedCrewLocalId,
+    date,
+    crews,
+    currentDaily,
+    availableWorkers,
+    syncIssues,
+    errorMessage,
+    conflictErrorCode,
+  ];
+}
+```
+
+---
+
+### 6.1. `lib/core/store_cubits/crews_diary/crews_diary_cubit.dart` — `loadContext(...)` y `_refresh()`
+
+- En `loadContext`: eliminar el parámetro `int? campaignId`, la consulta a `db.campaigns` y el paso de `campaignId` a `loadCrews`.
+- En `_refresh`: eliminar la consulta a `db.campaigns`, `campaigns:` del `emit` y `state.campaignId != null` en `repository.daily(...)`.
+- Eliminar por completo el método `selectCampaign(int? campaignId)`.
+- Añadir `Stream<int> watchCrewWorkerCount(CrewDto crew) => repository.watchCrewWorkerCount(crew.id ?? -crew.localId!, state.date);`.
+
+```dart
+  Stream<int> watchCrewWorkerCount(CrewDto crew) =>
+      repository.watchCrewWorkerCount(crew.id ?? -crew.localId!, state.date);
+```
+
+```dart
+  Future<void> loadContext({
+    int? userId,
+    int? projectId,
+    required String date,
+    bool hasNet = false,
+  }) async {
+    final generation = ++_contextGeneration;
+    final projects =
+        await (db.select(db.projects)
+          ..where((t) => t.active.equals(true))).get();
+    if (isClosed || generation != _contextGeneration) return;
+    emit(
+      CrewsDiaryState(
+        userId: userId,
+        projects: List.unmodifiable(projects),
+        date: date,
+      ),
+    );
+    final selectedProjectId =
+        projectId ?? (projects.length == 1 ? projects.single.id : null);
+    if (selectedProjectId == null) return;
+    if (userId != null) {
+      final snapshot = await ContextSyncStore(
+        db,
+      ).restoreWorkers(userId, selectedProjectId);
+      if (snapshot != null) {
+        final positions = <({int id, String name})>[];
+        for (final row
+            in snapshot.entities['job_positions']?.values ??
+                <Map<String, dynamic>>[]) {
+          final id = row['id'];
+          final name = row['job_title'];
+          if (id is int &&
+              id > 0 &&
+              name is String &&
+              name.trim().isNotEmpty &&
+              row['is_active'] != false) {
+            positions.add((id: id, name: name));
+          }
+        }
+        if (isClosed || generation != _contextGeneration) return;
+        emit(state.copyWith(jobPositions: List.unmodifiable(positions)));
+      }
+      if (isClosed || generation != _contextGeneration) return;
+    }
+    await loadCrews(selectedProjectId, date: date, hasNet: hasNet);
+  }
+```
 
 ```dart
       final crews = await repository.crews(project);
@@ -566,6 +733,34 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
           state.date,
         );
       }
+      final workers =
+          state.date.isEmpty
+              ? <CrewDailyWorkerDto>[]
+              : await repository.availableWorkers(project, state.date);
+      final issues = await repository.issues(project);
+      final tasks =
+          state.userId == null
+              ? <AssistanceTaskReference>[]
+              : await repository.assistanceTasks(state.userId!, project);
+      if (isClosed || context != _contextGeneration) return;
+      final conflicts = issues.where(
+        (i) => i.status == 'CONFLICT' || i.status == 'REJECTED',
+      );
+      emit(
+        state.copyWith(
+          projects: projects,
+          availableTasks: tasks,
+          crews: List.unmodifiable(crews),
+          currentDaily: daily,
+          availableWorkers: List.unmodifiable(workers),
+          syncIssues: List.unmodifiable(issues),
+          errorMessage: state.errorMessage,
+          conflictErrorCode:
+              conflicts.isEmpty
+                  ? null
+                  : conflicts.first.errorCode ?? conflicts.first.status,
+        ),
+      );
 ```
 
 ### 6.2. `loadCrews(...)`
@@ -574,7 +769,6 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
   Future<void> loadCrews(
     int projectId, {
     bool hasNet = false,
-    int? campaignId,
     String? date,
   }) async {
     final generation = ++_contextGeneration;
@@ -584,7 +778,6 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
     emit(
       state.copyWith(
         projectId: projectId,
-        campaignId: campaignId,
         date: date ?? state.date,
         clearDaily: changed,
         isLoading: true,
@@ -680,7 +873,6 @@ En `confirmResponse(SyncOutboxItem item, Object? responseData)` (reemplazar el b
         if (isClosed || generation != _contextGeneration) return;
         final data = response.data;
         if (response.isSuccess &&
-            !response.isMock &&
             data != null &&
             data['is_cloned_suggestion'] != true) {
           final header =
@@ -914,7 +1106,7 @@ En `quickCreateWorker`, eliminar `campaignId: daily.campaignId` (solo se pasa `p
           'date': daily.date,
         }),
       );
-      if (!res.isSuccess || res.isMock || res.data == null) {
+      if (!res.isSuccess || res.data == null) {
         throw StateError('No se pudo descargar la versión del servidor.');
       }
       final server = repository.parseDaily(
@@ -934,26 +1126,77 @@ En `quickCreateWorker`, eliminar `campaignId: daily.campaignId` (solo se pasa `p
 
 ## 7. Vistas
 
-### 7.1. `lib/screens/pages/manager/roll_call_crew_diary_main/widgets/crew_summary_card.dart`
+### 7.1. `lib/screens/pages/manager/roll_call_crew_diary_main/roll_call/crews_list/views/crews_list_component.dart`
 
-**Método a modificar:** `CrewSummaryCard.build` — eliminar la condición `if (state.campaignId != null)` y el filtro `campaign_id` de la consulta SQL del contador de operarios.
+**Método a modificar:** `CrewsListComponent.build` — eliminar las variables `campaigns` y `selectedCampaign`, el `DropdownButtonFormField<int>` de `Campaña`, el parámetro `campaignId` en `loadCrews` y la condición `selectedCampaign == null` en `onTap` de `CrewSummaryCard`.
+
+```dart
+      final cubit = context.read<CrewsDiaryCubit>();
+      final hasProject = state.projectId != null;
+      return Scaffold(
+        appBar: AppBar(title: const Text('Asignar a cuadrilla')),
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              if (hasProject) {
+                await cubit.loadCrews(
+                  state.projectId!,
+                  date: state.date,
+                  hasNet: context.read<GlobalCubit>().state.hasNet,
+                );
+              }
+            },
+```
+
+En el selector de fecha (`OutlinedButton.icon` → `onPressed`):
+
+```dart
+                              if (day != state.date) {
+                                await cubit.loadCrews(
+                                  state.projectId!,
+                                  date: day,
+                                );
+                              }
+```
+
+Eliminar el bloque completo `if (hasProject) ...[ DropdownButtonFormField<int>(...), ... ]` de campaña y en `CrewSummaryCard`:
+
+```dart
+                    CrewSummaryCard(
+                      key: ValueKey(crew.localId),
+                      crew: crew,
+                      onTap:
+                          state.isLoading
+                              ? null
+                              : () async {
+                                final global =
+                                    context.read<GlobalCubit>().state;
+                                final opened = await cubit.openCrew(
+                                  crew: crew,
+                                  date: state.date,
+                                  hasNet: global.hasNet,
+                                );
+                                if (context.mounted && opened) {
+                                  Navigator.pushNamed(context, '/crew');
+                                }
+                              },
+                    ),
+```
+
+### 7.2. `lib/screens/pages/manager/roll_call_crew_diary_main/widgets/crew_summary_card.dart`
+
+**Método a modificar:** `CrewSummaryCard.build` — eliminar la consulta SQL directa de la vista y consumir `cubit.watchCrewWorkerCount(crew)` (la lógica de datos vive en `CrewsRepository`/`CrewsDiaryCubit`).
+
+```dart
+import 'package:agrogenil/core/models/crews/crew_dto.dart';
+import 'package:agrogenil/core/store_cubits.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+```
 
 ```dart
                     StreamBuilder<int>(
-                      stream: db
-                          .customSelect(
-                            'SELECT COUNT(*) AS total FROM crew_daily_workers WHERE is_deleted = 0 AND crew_daily_local_id = (SELECT local_id FROM crew_dailies WHERE crew_id = ? AND date <= ? ORDER BY date DESC, local_id DESC LIMIT 1)',
-                            variables: [
-                              Variable<int>(crew.id ?? -crew.localId!),
-                              Variable<String>(state.date),
-                            ],
-                            readsFrom: {
-                              db.crewDailiesTable,
-                              db.crewDailyWorkersTable,
-                            },
-                          )
-                          .watchSingle()
-                          .map((row) => row.read<int>('total')),
+                      stream: cubit.watchCrewWorkerCount(crew),
                       builder:
                           (context, snapshot) =>
                               snapshot.hasData
@@ -968,9 +1211,9 @@ En `quickCreateWorker`, eliminar `campaignId: daily.campaignId` (solo se pasa `p
                     ),
 ```
 
-### 7.2. `lib/views/components/tabs/assistance_report_tabs/assistance_report_component.dart`
+### 7.3. `lib/views/components/tabs/assistance_report_tabs/assistance_report_component.dart`
 
-**Métodos a modificar:** `_load`, `_register` y `build` (eliminar la exigencia de `state.campaignId != null` y el `DropdownButtonFormField` de campaña).
+**Métodos a modificar:** `_load`, `_register` y `build` (eliminar la exigencia de `state.campaignId != null` en `_register` y en el botón `Continuar`, y eliminar el `DropdownButtonFormField` de campaña).
 
 ```dart
   Future<void> _load(String date) async {
@@ -1025,9 +1268,24 @@ En `quickCreateWorker`, eliminar `campaignId: daily.campaignId` (solo se pasa `p
 ```
 
 Y dentro de `build(BuildContext context)`:
-- Eliminar las variables locales `campaigns` y `campaign` (líneas 116–119).
-- En el `onPressed` del selector de fecha (líneas 149–153), llamar a `await _load(_date(selected));` sin `campaignId`.
-- Eliminar el `DropdownButtonFormField<int>` de `Campaña` (líneas 156–175).
+- Eliminar las variables locales `campaigns` y `campaign`.
+- En el `onPressed` del selector de fecha, llamar a `await _load(_date(selected));` sin `campaignId`.
+- Eliminar el `DropdownButtonFormField<int>` de `Campaña`.
+- En el `ElevatedButton` (`Continuar`), quitar `state.campaignId == null`:
+
+```dart
+              ElevatedButton(
+                onPressed:
+                    state.isLoading || selectedWorker == null
+                        ? null
+                        : () => setState(() => _step = _Step.crew),
+                child: Text(
+                  selectedTask == null
+                      ? 'Continuar sin tarea de referencia'
+                      : 'Continuar',
+                ),
+              ),
+```
 
 ---
 
