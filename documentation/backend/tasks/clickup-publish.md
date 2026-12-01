@@ -445,7 +445,7 @@ Exponer y aceptar en la API REST y en la sincronización móvil los nuevos campo
 
 ### **3.5. Sincronización Móvil (`sync`)**
 
-**Endpoints afectados:** `GET /api/app/sync/bootstrap`, `GET /api/app/sync/delta`
+**Endpoints afectados:** `POST /api/app/sync/bootstrap`, `GET /api/app/sync/delta`
 
 **Justificación:** Asegurar que la base SQLite local de `agrogenil-app` recibe `is_fillings`, `category`, `capacity_liters` y `task_ids` en la carga inicial y en los deltas incrementales para operar 100% offline.
 

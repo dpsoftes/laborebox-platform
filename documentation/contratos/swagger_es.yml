@@ -3525,6 +3525,12 @@ components:
           type: string
           enum: [ADMINISTRATIVE_ENTITY, PROVIDER]
           example: "ADMINISTRATIVE_ENTITY"
+        task_ids:
+          type: array
+          items:
+            type: integer
+          example: [12, 13, 14]
+          description: "IDs de tareas habilitadas para este activo en el proyecto ([] si no tiene restricciones)"
 
     ProjectAssetListItemDto:
       type: object
@@ -5099,9 +5105,10 @@ components:
         crew_id:
           type: integer
           example: 1
-        campaign_id:
+        project_id:
           type: integer
-          example: 3
+          example: 12
+          description: "Proyecto al que pertenece la cuadrilla (crews.project_id)"
         date:
           type: string
           format: date
@@ -5130,6 +5137,37 @@ components:
           items:
             $ref: "#/components/schemas/CrewDailyWorkerDto"
 
+    CrewDailySavedResource:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 84
+        client_uuid:
+          type: string
+          nullable: true
+          example: "e91a2b3c-4d5e-6f7a-8b9c-0123456789ab"
+        row_version:
+          type: integer
+          example: 1
+        crew_id:
+          type: integer
+          example: 1
+        project_id:
+          type: integer
+          example: 12
+        date:
+          type: string
+          format: date
+          example: "2026-10-09"
+        workers_count:
+          type: integer
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-10-09T08:15:00Z"
+
     CrewDailyProposalResponse:
       type: object
       properties:
@@ -5149,6 +5187,11 @@ components:
           type: string
           nullable: true
           example: "e91a2b3c-4d5e-6f7a-8b9c-0123456789ab"
+        row_version:
+          type: integer
+          nullable: true
+          example: 1
+          description: "Versión optimista de fila para control de concurrencia"
         date:
           type: string
           format: date
@@ -5265,7 +5308,6 @@ components:
       type: object
       required:
         - project_id
-        - campaign_id
         - name
         - last_names
         - national_id
@@ -5277,9 +5319,6 @@ components:
         project_id:
           type: integer
           example: 12
-        campaign_id:
-          type: integer
-          example: 3
         name:
           type: string
           example: "Ahmed"
@@ -5576,6 +5615,11 @@ components:
         injection_speed:
           type: number
           nullable: true
+        crop_overlaps:
+          type: array
+          description: "Reparto geométrico precalculado hacia parcelas de cultivo (layer_parcel_crop_irrigations)"
+          items:
+            $ref: "#/components/schemas/IrrigationCropOverlapDto"
 
     SyncFarmItem:
       type: object
@@ -5920,6 +5964,16 @@ components:
         task_id:
           type: integer
           example: 10
+        provider_subject_id:
+          type: integer
+          nullable: true
+          example: null
+          description: "Proveedor externo si tasks.is_external = true"
+        delivery_note_id:
+          type: integer
+          nullable: true
+          example: null
+          description: "Albarán asociado si tasks.generates_delivery_note = true"
         vehicle_asset_id:
           type: integer
           nullable: true
@@ -11518,6 +11572,66 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 
   /api/projects/{projectId}/assets/{id}:
+    patch:
+      summary: "Actualizar tareas permitidas de un activo asignado al proyecto"
+      description: "Sincroniza las filas de project_asset_tasks para la asignación indicada."
+      tags:
+        - ProjectAssets
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: "ID del proyecto."
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: "ID de la asignación en project_assets."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task_ids:
+                  type: array
+                  items:
+                    type: integer
+                  example: [12, 13, 14]
+                  description: "Lista de IDs de tareas permitidas para este activo en el proyecto"
+      responses:
+        '200':
+          description: "Tareas del activo actualizadas exitosamente"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "PROJECT_ASSET_UPDATED"
+                  data:
+                    $ref: '#/components/schemas/ProjectAssetListItemDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: "Asignación no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
       summary: "Desvincular un activo del proyecto"
       description: "Elimina o finaliza la asignación en project_assets. No elimina el activo del catálogo global."
@@ -14096,21 +14210,21 @@ paths:
         "401":
           $ref: "#/components/responses/UnauthorizedError"
 
-  /api/campaigns/{campaignId}/crews/{crewId}/daily/{date}:
+  /api/projects/{projectId}/crews/{crewId}/daily/{date}:
     get:
       summary: "Consulta de jornada diaria de cuadrilla / Smart Clone"
-      description: "Consulta el parte de asistencia del día. Si no existe aún, devuelve is_cloned_suggestion=true con los trabajadores del último día trabajado."
+      description: "Consulta el parte de asistencia del día por proyecto y fecha. Si no existe aún, devuelve is_cloned_suggestion=true con los trabajadores del último día trabajado."
       tags:
         - Crew Daily
       parameters:
         - $ref: "#/components/parameters/LangHeader"
-        - name: campaignId
+        - name: projectId
           in: path
           required: true
           schema:
             type: integer
-            example: 3
-          description: "ID de la campaña activa."
+            example: 12
+          description: "ID del proyecto."
         - name: crewId
           in: path
           required: true
@@ -14145,13 +14259,13 @@ paths:
         "401":
           $ref: "#/components/responses/UnauthorizedError"
         "404":
-          description: "Campaña o cuadrilla no encontrada"
+          description: "Proyecto o cuadrilla no encontrada"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /api/campaigns/{campaignId}/crews/{crewId}/daily:
+  /api/projects/{projectId}/crews/{crewId}/daily:
     post:
       summary: "Guardado masivo y atómico del pase de lista"
       description: "Crea o actualiza atómicamente la jornada de cuadrilla y todas sus líneas de asistencia."
@@ -14159,13 +14273,13 @@ paths:
         - Crew Daily
       parameters:
         - $ref: "#/components/parameters/LangHeader"
-        - name: campaignId
+        - name: projectId
           in: path
           required: true
           schema:
             type: integer
-            example: 3
-          description: "ID de la campaña activa."
+            example: 12
+          description: "ID del proyecto."
         - name: crewId
           in: path
           required: true
@@ -14194,7 +14308,7 @@ paths:
                     type: string
                     example: "DAILY_CREW_SAVED"
                   data:
-                    $ref: "#/components/schemas/CrewDailyDto"
+                    $ref: "#/components/schemas/CrewDailySavedResource"
         "200":
           description: "Jornada diaria actualizada exitosamente"
           content:
@@ -14209,7 +14323,7 @@ paths:
                     type: string
                     example: "DAILY_CREW_UPDATED"
                   data:
-                    $ref: "#/components/schemas/CrewDailyDto"
+                    $ref: "#/components/schemas/CrewDailySavedResource"
         "400":
           $ref: "#/components/responses/ValidationError"
         "401":
@@ -14586,6 +14700,12 @@ paths:
           $ref: "#/components/responses/UnauthorizedError"
         "409":
           description: "Conflicto de concurrencia optimista (row_version)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: "Error de validación funcional de reglas de negocio (tasks / is_fillings / treatment)"
           content:
             application/json:
               schema:

@@ -774,7 +774,6 @@ Table crew_daily {
   id bigint [primary key, increment]
   client_uuid char(36) [unique, null, note: 'UUID v4 generado en la app móvil para conciliación offline']
   crew_id bigint [ref: > crews.id, not null, note: 'Cuadrilla asociada']
-  campaign_id integer [ref: > campaigns.id, not null, note: 'Campaña agrícola activa seleccionada para la jornada']
   date date [not null, note: 'Fecha de la jornada laboral (YYYY-MM-DD)']
   foreman_subject_id integer [ref: > subjects.id, null, note: 'Encargado/Capataz que pasa lista ese día']
   status CrewDailyStatus [not null, default: 'OPEN', note: 'Estado de la jornada (OPEN, CLOSED, VALIDATED)']
@@ -785,11 +784,11 @@ Table crew_daily {
 
   indexes {
     client_uuid [name: 'idx_crew_daily_client_uuid', unique]
-    (crew_id, campaign_id, date) [name: 'idx_crew_daily_unique', unique]
-    (campaign_id, date) [name: 'idx_crew_daily_campaign_date']
+    (crew_id, date) [name: 'idx_crew_daily_crew_date', unique]
+    date [name: 'idx_crew_daily_date']
     foreman_subject_id [name: 'idx_crew_daily_foreman']
   }
-  note: 'Cabecera de la jornada diaria de cuadrilla para pase de lista y asignación en campo.'
+  note: 'Cabecera única de jornada diaria de cuadrilla por proyecto y fecha (sin campaign_id).'
 }
 
 Table crew_daily_workers {
@@ -1587,7 +1586,7 @@ Table stock_movements {
 
 Table sync_changelog {
   id bigint [primary key, increment, note: 'Cursor secuencial High Watermark (since_id)']
-  project_id integer [ref: > projects.id, not null]
+  project_id integer [ref: > projects.id, null, note: 'Proyecto afectado (NULL para catálogos globales)']
   campaign_id integer [ref: > campaigns.id, null]
   entity_type varchar(50) [not null, note: 'Entidad maestra mutada: contracts, subjects, farms, etc.']
   record_id bigint [not null, note: 'ID canónico del registro en MySQL']
