@@ -18,6 +18,7 @@ En [`database_schema.dbml`](../../contratos/database_schema.dbml#L619-L716), la 
   - `is_harvest`: Recolección en campo.
   - `is_pruning`: Poda.
   - `is_accounting`: Contabilidad.
+  - `is_irrigation`: Riego (imputa sobre `layer_parcel_irrigations`).
   - `is_active`: Tipo activo.
 - **`tasks`**:
   - **Medios y consumos:** `requires_vehicle`, `requires_implement`, `requires_fuel`.
@@ -45,11 +46,11 @@ flowchart TD
     E1 --> F{"¿is_harvest o cost_units<br/>!= solo HOUR?"}
     F -->|Sí| F1["Capturar cantidad producida/medida<br/>(kilos, unidades, árboles, m) (TAR-05)"]
     F -->|No| G
-    F1 --> G{"¿is_unproductive<br/>== false?"}
-    G -->|Sí| G1["Selección en mapa (TAR-05 / TRA-06)<br/>layer_parcel_crops o layer_parcel_irrigations<br/>Si split_by_plots o tratamiento: reparto ha/%/h (TRA-07)"]
-    G -->|No| H
-    G1 --> H["3. Tiempos (TAR-06)<br/>Horas normales + Horas extra"]
-    H --> I["4. Guardado y Envío (TAR-07)<br/>DRAFT → Enviar a validación (PENDING_VALIDATION)"]
+    F1 --> G["3. Tiempos (TAR-06/07)<br/>Horas normales + Horas extra"]
+    G --> H{"¿is_unproductive == false<br/>y !is_fillings y !is_treatment?"}
+    H -->|Sí| H1["4. Selección en mapa (TAR-08)<br/>1 parcela (layer_parcel_crops o layer_parcel_irrigations)<br/>+ Popup confirmación"]
+    H -->|No| I
+    H1 --> I["5. Guardado incremental y Envío (TAR-07)<br/>DRAFT → Enviar a validación (PENDING_VALIDATION)"]
 ```
 
 ---
@@ -78,6 +79,7 @@ Resuelve tanto 0 parcelas (`is_unproductive = true`), como 1 parcela o múltiple
 - `crew_daily_id` (`> crew_daily.id`, nullable — obligatorio en líneas de origen de `is_fillings = true`, sin repetir la pareja `crew_daily_id + layer_parcel_crop_id` en el mismo parte)
 - `worked_area_ha` (`decimal(10, 4)`)
 - `allocated_percentage` (`decimal(5, 2)` — en `is_fillings`, cada origen usa `{25, 50, 75, 100}` y la suma de líneas del parte es $\le 100\%$; las horas por parcela se derivan multiplicando `task_logs` por este `%`)
+- `recorded_at` (`timestamp`, nullable — hora exacta del dispositivo en cada descarga/origen de `is_fillings`)
 
 ### 3.3. `task_log_treatments` (Extensión 1:1 opcional)
 Solo se crea cuando `tasks.is_treatment = true` (`TAR-04` + `TRA-01`..`TRA-05`):

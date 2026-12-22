@@ -1,0 +1,1224 @@
+{
+  "env": "app",
+  "title": "App Móvil (agrogenil-app)",
+  "subtitle": "Refactorización Offline-First (Drift + Outbox + Reverb) y Módulos de Campo",
+  "updatedAt": "2026-12-03",
+  "sourceRef": "documentation/crm/analisis_tecnico/estados/estado_app_por_flujo.md",
+  "weeks": [
+    { "id": "S01", "start": "2026-12-07", "end": "2026-12-11", "label": "07/12", "holiday": "08/12 Inmaculada" },
+    { "id": "S02", "start": "2026-12-14", "end": "2026-12-18", "label": "14/12", "holiday": null },
+    { "id": "S03", "start": "2026-12-21", "end": "2026-12-25", "label": "21/12", "holiday": "25/12 Navidad" },
+    { "id": "S04", "start": "2026-12-28", "end": "2027-01-01", "label": "28/12", "holiday": "01/01 Año Nuevo" },
+    { "id": "S05", "start": "2027-01-04", "end": "2027-01-08", "label": "04/01", "holiday": "06/01 Reyes" },
+    { "id": "S06", "start": "2027-01-11", "end": "2027-01-15", "label": "11/01", "holiday": null },
+    { "id": "S07", "start": "2027-01-18", "end": "2027-01-22", "label": "18/01", "holiday": null },
+    { "id": "S08", "start": "2027-01-25", "end": "2027-01-29", "label": "25/01", "holiday": null },
+    { "id": "S09", "start": "2027-02-01", "end": "2027-02-05", "label": "01/02", "holiday": null },
+    { "id": "S10", "start": "2027-02-08", "end": "2027-02-12", "label": "08/02", "holiday": null },
+    { "id": "S11", "start": "2027-02-15", "end": "2027-02-19", "label": "15/02", "holiday": null },
+    { "id": "S12", "start": "2027-02-22", "end": "2027-02-26", "label": "22/02", "holiday": null },
+    { "id": "S13", "start": "2027-03-01", "end": "2027-03-05", "label": "01/03", "holiday": "01/03 Pos. 28F And." },
+    { "id": "S14", "start": "2027-03-08", "end": "2027-03-12", "label": "08/03", "holiday": null },
+    { "id": "S15", "start": "2027-03-15", "end": "2027-03-19", "label": "15/03", "holiday": null }
+  ],
+  "items": [
+    {
+      "id": "app-f2-f13",
+      "phase": "Fase 2",
+      "code": "F13",
+      "domain": "Auth y Acceso",
+      "name": "Autenticación y Perfil",
+      "baseline": "Login/Recovery reales ✅ · ProfilePage aún lee legacy",
+      "statusSummary": { "views": "✅", "models": "✅", "store": "🟡", "linkeds": "✅" },
+      "cells": {
+        "S01": [
+          {
+            "id": "app-f13-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica migración ProfilePage a Drift + contrato Auth",
+            "title": "Definición de reglas de limpieza GlobalCubit, modelos Drift y contrato /api/auth/*",
+            "checklist": [
+              { "text": "Especificar reglas de migración de profile_page.dart (sustituir state.user legacy por authenticatedUser + proyecto/campaña en Drift) y retirada de métodos muertos en GlobalCubit", "done": false },
+              { "text": "Validar contrato DTO y endpoints /api/auth/* en swagger_es.yml", "done": false }
+            ],
+            "deliverable": "Especificación técnica y checklist de cierre Fase 2.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/profile_page.dart",
+              "agrogenil-app/lib/core/store_cubits/global/global_cubit.dart",
+              "swagger_es.yml: /api/auth/*"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f13-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Reconectar ProfilePage a Drift",
+            "title": "Cierre de ProfilePage y limpieza GlobalCubit",
+            "checklist": [
+              { "text": "Migrar profile_page.dart de state.user legacy a authenticatedUser", "done": false },
+              { "text": "Mostrar proyecto y campaña activos reales desde Drift (eliminar 'Sin configurar aún')", "done": false },
+              { "text": "Retirar métodos muertos recovery()/changePassword() de GlobalCubit", "done": false }
+            ],
+            "deliverable": "Fase 2 cerrada al 100% sin dependencias legacy en Perfil.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/profile_page.dart",
+              "agrogenil-app/lib/core/store_cubits/global/global_cubit.dart",
+              "swagger_es.yml: /api/auth/*"
+            ],
+            "dependencies": [],
+            "notes": "Login, refresh token y recuperación por código ya operan en real con mockLogin=false."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f3-f7",
+      "phase": "Fase 3",
+      "code": "F7",
+      "domain": "Cuadrillas y Asistencia",
+      "name": "Pasar Lista (Alta Cuadrilla / Trabajador)",
+      "baseline": "Core Drift/Cubit/Outbox ✅ · mockCrews=true en 5 endpoints",
+      "statusSummary": { "views": "⚠️", "models": "✅", "store": "✅", "linkeds": "🟡" },
+      "cells": {
+        "S01": [
+          {
+            "id": "app-f7-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review cierre real F7",
+            "title": "Validación de reconciliación Outbox real y alcance checklist",
+            "checklist": [
+              { "text": "Auditar reconciliación de IDs temporales negativos contra respuestas reales de api_2026", "done": false },
+              { "text": "Validar contrato de conflictos 409 (DIARY_LOCKED_BY_ADMIN / row_version)", "done": false }
+            ],
+            "deliverable": "Sign-off técnico de Fase 3 contra backend real.",
+            "refs": [
+              "agrogenil-app/lib/core/sync/crews_sync_handler.dart",
+              "agrogenil-app/lib/core/config/connection_config.dart"
+            ],
+            "dependencies": [],
+            "notes": "Reconocimiento facial quedó descartado en app-2025/. Los endpoints de Pasar Lista ya existen en api_2026."
+          },
+          {
+            "id": "app-f7-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "mockCrews=false + QA real + checklist/docs",
+            "title": "Activación de endpoints reales Pasar Lista y cierre UI",
+            "checklist": [
+              { "text": "Cambiar ConnectionConfig.mockCrews = false y validar /daily, /daily-workers y /workers/quick-create", "done": false },
+              { "text": "Implementar checklist del día anterior (Foto, Nombre, Puesto, Tipo, Proveedor)", "done": false },
+              { "text": "Implementar modal de consulta de documentación del trabajador", "done": false },
+              { "text": "Ejecutar tests offline/online de creación de cuadrilla, alta rápida y subida de avatar", "done": false }
+            ],
+            "deliverable": "Pasar Lista 100% conectado en real a swagger_es.yml sin mocks.",
+            "refs": [
+              "agrogenil-app/lib/core/store_cubits/crews_diary/crews_diary_cubit.dart",
+              "swagger_es.yml: /api/projects/{projectId}/crews, /daily, /workers/quick-create"
+            ],
+            "dependencies": [],
+            "notes": "Opcional QR offline queda como mejora independiente si se solicita."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f4-f11",
+      "phase": "Fase 4",
+      "code": "F11",
+      "domain": "Contexto y Maestros SIGPAC",
+      "name": "Inicio Operario (Base Fase 4.1 + MasterCubit)",
+      "baseline": "HomeTab + GlobalCubit + OfflineMap ✅ · Faltan DTOs F4.1, Drift v7 y MasterCubit",
+      "statusSummary": { "views": "✅", "models": "🟡", "store": "🟡", "linkeds": "🟡" },
+      "cells": {
+        "S01": [
+          {
+            "id": "app-f11-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review 17 DTOs F4.1",
+            "title": "Revisión de alineación de DTOs maestros contra bootstrap/delta",
+            "checklist": [
+              { "text": "Contrastar campos snake_case de los 17 DTOs frente a SyncBootstrapService y swagger_es.yml", "done": false },
+              { "text": "Validar claves foráneas e índices de migración AppDatabase schemaVersion => 7", "done": false }
+            ],
+            "deliverable": "Aprobación de modelos y esquema Drift v7.",
+            "refs": [
+              "documentation/app/fases/fase_04_1_datos_maestros_dtos_drift_sync.md"
+            ],
+            "dependencies": [],
+            "notes": "Infraestructura compartida para todas las fases 4, 5 y 6."
+          },
+          {
+            "id": "app-f11-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "17 DTOs lib/core/models/master/",
+            "title": "Creación de enums y DTOs inmutables de Fase 4.1",
+            "checklist": [
+              { "text": "Crear master_enums.dart y los 17 DTOs (farms, sigpac_plots, irrigations, assets, tasks, warehouses, tanks, productos)", "done": false },
+              { "text": "Generar serializadores dart_mappable y tests unitarios de parseo", "done": false }
+            ],
+            "deliverable": "Paquete lib/core/models/master/ completo y testeado.",
+            "refs": [
+              "documentation/app/fases/fase_04_1_datos_maestros_dtos_drift_sync.md",
+              "agrogenil-app/lib/core/models/sync/context_sync_dto.dart"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S02": [
+          {
+            "id": "app-f11-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Drift v7 (13 tablas) + MasterCubit + /catalogs",
+            "title": "Tablas Drift v7, proyección ContextSyncStore y MasterCubit",
+            "checklist": [
+              { "text": "Añadir 13 tablas nuevas en master_tables.dart (Farms, LayerParcelIrrigations, Assets, Tasks, Warehouses, Tanks, Productos) y migración schemaVersion => 7", "done": false },
+              { "text": "Proyectar colecciones en ContextSyncStore + integrar GET /api/app/sync/catalogs", "done": false },
+              { "text": "Implementar MasterCubit en lib/core/store_cubits/master/ leyendo 100% de SQLite", "done": false },
+              { "text": "Limpiar dependencias legacy ProjectLittle/AppContext en HomeTab", "done": false }
+            ],
+            "deliverable": "Base de datos maestra completa en Drift y MasterCubit operativo.",
+            "refs": [
+              "documentation/app/fases/fase_04_2_master_cubit_y_vistas.md",
+              "agrogenil-app/lib/core/database/app_database.dart",
+              "swagger_es.yml: /api/app/sync/bootstrap, /delta, /catalogs"
+            ],
+            "dependencies": [],
+            "notes": "GET /api/app/sync/catalogs ya existe implementado en api_2026 (CatalogController::index); falta añadirlo a api_endpoints.dart y ContextSyncService. De las 13 tablas nuevas se alimentan F1, F5, F6 y F15."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f4-f12",
+      "phase": "Fase 4",
+      "code": "F12",
+      "domain": "Contexto y Maestros SIGPAC",
+      "name": "Inicio Encargado",
+      "baseline": "HomeTab + HomeManagerScreen + layout.dart ✅ · Falta conectar MasterCubit y ruta layout",
+      "statusSummary": { "views": "✅", "models": "🟡", "store": "🟡", "linkeds": "🟡" },
+      "cells": {
+        "S02": [
+          {
+            "id": "app-f12-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review contexto multi-proyecto",
+            "title": "Verificación cambio de proyecto/campaña en Encargado",
+            "checklist": [
+              { "text": "Validar cambio de proyecto en vivo con re-suscripción Reverb y recarga de MasterCubit", "done": false }
+            ],
+            "deliverable": "Validación de navegación y contexto de Encargado.",
+            "refs": [
+              "agrogenil-app/lib/screens/pages/manager/home_manager_screen.dart"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f12-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Conectar MasterCubit + ruta layout",
+            "title": "Integración MasterCubit en Inicio Encargado y menú lateral",
+            "checklist": [
+              { "text": "Conectar HomeManagerScreen y crew_diary_main_page.dart a MasterCubit", "done": false },
+              { "text": "Registrar y adaptar views/pages/layout.dart en routes.dart", "done": false }
+            ],
+            "deliverable": "Inicio Encargado 100% sobre core nuevo.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/layout.dart",
+              "agrogenil-app/lib/screens/routes.dart"
+            ],
+            "dependencies": ["app-f4-f11"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f4-f16",
+      "phase": "Fase 4",
+      "code": "F16",
+      "domain": "Contexto y Maestros SIGPAC",
+      "name": "Inicio y Contexto Técnico",
+      "baseline": "Usa Google Maps + ProjectServices legacy · Reutiliza OfflineMapComponent ya hecho",
+      "statusSummary": { "views": "⚠️", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S02": [
+          {
+            "id": "app-f16-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review migración Técnico",
+            "title": "Revisión de retirada de Google Maps y ProjectServices en Técnico",
+            "checklist": [
+              { "text": "Verificar ausencia de llamadas HTTP directas en ChooseProjectPage y HomeTechniciaTab", "done": false }
+            ],
+            "deliverable": "Cierre de Fase 4 en los 3 roles.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/home_technician_page.dart"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f16-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Reemplazar Google Maps por OfflineMap + 2 tabs + selector",
+            "title": "Migración de Inicio Técnico a OfflineMapComponent y MasterCubit",
+            "checklist": [
+              { "text": "Sustituir plots_maps_component.dart (Google Maps) por el OfflineMapComponent ya existente", "done": false },
+              { "text": "Migrar choose_project_page.dart de ProjectServices legacy a GlobalCubit/MasterCubit", "done": false },
+              { "text": "Maquetar las 2 tabs placeholder (Incidencias y Muestras) en home_technician_page.dart", "done": false }
+            ],
+            "deliverable": "Fase 4 cerrada al 100% para Operario, Encargado y Técnico.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/choose_project_page.dart",
+              "agrogenil-app/lib/views/components/tabs/technician_home_tabs/home_technician_tab.dart",
+              "agrogenil-app/lib/views/components/offline_map/offline_map_component.dart"
+            ],
+            "dependencies": ["app-f4-f11"],
+            "notes": "OfflineMapComponent ya existe y funciona; solo se reutiliza."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f5-f1",
+      "phase": "Fase 5",
+      "code": "F1",
+      "domain": "Imputación y Partes Diarios",
+      "name": "Imputación Tareas y Flujo 104 (incl. Diario Trabajador)",
+      "baseline": "Vistas 8 tabs + 104_flow_page ✅ · Tasks/Assets vienen de F4.1 · Falta motor task_logs*",
+      "statusSummary": { "views": "✅", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S02": [
+          {
+            "id": "app-f1-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Ajuste Outbox / prorrateo 104",
+            "title": "Revisión técnica final de Fase 5 (task_logs* y 104)",
+            "checklist": [
+              { "text": "Confirmar payload POST /api/app/task-logs y GET /pending contra swagger_es.yml", "done": false },
+              { "text": "Fijar regla de prorrateo de horas y captura de hora del dispositivo por porte 104 (25/50/75/100%)", "done": false }
+            ],
+            "deliverable": "Especificación cerrada para ejecución inmediata en S03.",
+            "refs": [
+              "documentation/app/fases/fase_05_diario_tareas_imputacion_flujo_104.md",
+              "swagger_es.yml: /api/app/task-logs"
+            ],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          }
+        ],
+        "S03": [
+          {
+            "id": "app-f1-s03-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review Drift task_logs y Outbox",
+            "title": "Auditoría de persistencia local y cola FIFO de task_logs*",
+            "checklist": [
+              { "text": "Revisar migración Drift task_logs_tables.dart e idempotencia por client_uuid", "done": false }
+            ],
+            "deliverable": "Motor task_logs* validado.",
+            "refs": [
+              "documentation/app/fases/fase_05_diario_tareas_imputacion_flujo_104.md"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f1-s03-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Drift task_logs* + TasksCubit + Outbox",
+            "title": "Implementación de DTOs, tablas Drift, Repository, SyncHandler y TasksCubit",
+            "checklist": [
+              { "text": "Crear task_log_enums.dart, task_log_dto.dart y task_logs_tables.dart + migración Drift", "done": false },
+              { "text": "Implementar TasksRepository y TasksSyncHandler (Outbox FIFO + resolución IDs)", "done": false },
+              { "text": "Implementar TasksCubit en store_cubits/tasks/ con lógica 104 y tests unitarios", "done": false }
+            ],
+            "deliverable": "Motor Offline-First de imputación de tareas con tests en verde.",
+            "refs": [
+              "documentation/app/fases/fase_05_diario_tareas_imputacion_flujo_104.md"
+            ],
+            "dependencies": ["app-f4-f11"],
+            "notes": "Reutiliza tablas Tasks y Assets ya creadas en Fase 4.1."
+          }
+        ],
+        "S04": [
+          {
+            "id": "app-f1-s04-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Reconectar 8 tabs/104 + /app/task-logs",
+            "title": "Reconexión de vistas existentes de Imputación, 104 y Diario del Trabajador",
+            "checklist": [
+              { "text": "Reconectar impute_task_page.dart (8 tabs), 104_flow_page.dart y manager_worker_diary_screen.dart a TasksCubit", "done": false },
+              { "text": "Aplicar visibilidad exclusiva DRAFT/REJECTED en operario + diálogo confirmación envío", "done": false },
+              { "text": "Enlazar en real con POST /api/app/task-logs, GET /pending y GET /{id}", "done": false }
+            ],
+            "deliverable": "Flujo 1 (propio, tercero y 104) operativo E2E en real.",
+            "refs": [
+              "agrogenil-app/lib/screens/pages/impute_task_page.dart",
+              "agrogenil-app/lib/views/pages/104_flow_page.dart",
+              "agrogenil-app/lib/screens/pages/manager/manager_worker_diary_screen.dart"
+            ],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": "OJO: /api/app/task-logs figura en swagger_es.yml, pero su módulo y migraciones en api_2026 dependen de back-af08-tasklogs (S02–S03)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f5-f8",
+      "phase": "Fase 5",
+      "code": "F8",
+      "domain": "Imputación y Partes Diarios",
+      "name": "Validaciones (Encargado)",
+      "baseline": "Vistas calendar_page y validate_tasks_page ✅ · Falta contrato Swagger y reconexión",
+      "statusSummary": { "views": "✅", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S03": [
+          {
+            "id": "app-f8-s03-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Swagger Validaciones",
+            "title": "Definición Contract-First de validación, rechazo y edición por Encargado",
+            "checklist": [
+              { "text": "Especificar endpoints de listado calendario, validar/forzar, rechazar y editar (parcela, tarea, subtarea, tiempo, obs.) en swagger_es.yml", "done": false }
+            ],
+            "deliverable": "Contrato de Validaciones cerrado antes de implementación.",
+            "refs": [
+              "documentation/contratos/swagger_es.yml",
+              "documentation/app/historico_2024_2025/propuesta_anterior/03_encargado_diario_riego_muestras_validaciones.md"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S05": [
+          {
+            "id": "app-f8-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Extender TasksCubit + reconectar vistas",
+            "title": "Migración de Validaciones del Encargado a TasksCubit y Swagger",
+            "checklist": [
+              { "text": "Añadir DTOs y acciones validar/rechazar/editar/re-validar en TasksCubit", "done": false },
+              { "text": "Reconectar validate_tasks/calendar/calendar_page.dart y validate_tasks_page.dart", "done": false },
+              { "text": "Implementar doble confirmación, edición de campos y minimizado de operarios validados", "done": false }
+            ],
+            "deliverable": "Validaciones del Encargado operativas sobre core nuevo.",
+            "refs": [
+              "agrogenil-app/lib/screens/pages/manager/validate_tasks/validate_task/validate_tasks_page.dart"
+            ],
+            "dependencies": ["back-af08-validations"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f5-f10",
+      "phase": "Fase 5",
+      "code": "F10",
+      "domain": "Imputación y Partes Diarios",
+      "name": "Diario de Encargado",
+      "baseline": "Solo menú tasks_manager_tab ⚠️ · Slots Riego/Pluv. se conectan en S13",
+      "statusSummary": { "views": "⚠️", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S05": [
+          {
+            "id": "app-f10-s05-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Diario Encargado",
+            "title": "Definición de estados de calendario (5 colores) y reglas auto-validación",
+            "checklist": [
+              { "text": "Definir DTO de resumen diario/mensual, check rápido tarea 717 y contrato de cierre de día", "done": false }
+            ],
+            "deliverable": "Contrato de Diario de Encargado cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/03_encargado_diario_riego_muestras_validaciones.md"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f10-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI cal. 5 col./717 + slots Riego/Pluv.",
+            "title": "Implementación de vista diaria del Encargado sobre TasksCubit",
+            "checklist": [
+              { "text": "Maquetar calendario de 5 colores + cómputo mensual de horas", "done": false },
+              { "text": "Implementar vista diaria con check rápido tarea 717, otras tareas auto-validadas y slots preparados para Riego (F15) y Pluviómetro (F4)", "done": false }
+            ],
+            "deliverable": "Diario de Encargado operativo; slots de Riego/Pluv. listos para S13.",
+            "refs": [
+              "agrogenil-app/lib/screens/pages/manager/tasks_manager_tab.dart"
+            ],
+            "dependencies": ["app-f5-f1"],
+            "notes": "La conexión real de los bloques obligatorios Riego y Pluviómetro se completa en S13 (Fase 6)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f5-f9",
+      "phase": "Fase 5",
+      "code": "F9",
+      "domain": "Cuadrillas y Asistencia",
+      "name": "Diario de Cuadrillas (Gestión y Cierre)",
+      "baseline": "UI y core retirados a app-2025/ (❌ en lib/) · Incluye Evolutivo Externos v2",
+      "statusSummary": { "views": "❌", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S05": [
+          {
+            "id": "app-f9-s05-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Diario Cuadrillas + Externos v2 / 104",
+            "title": "Definición Contract-First de Diario de Cuadrillas, Externos v2, horas por país y bloqueo 104",
+            "checklist": [
+              { "text": "Diseñar endpoints de calendario 3 colores, asignación tarea/parcela global y líneas de eventuales/externos", "done": false },
+              { "text": "Especificar cálculo automático de Servicios Externos Personas desde Pasar Lista + albarán, Servicios Externos Maquinaria y Datos diarios", "done": false },
+              { "text": "Definir regla de bloqueo de validación si tarea principal es 104 hasta imputación de portes", "done": false }
+            ],
+            "deliverable": "Contrato y tablas Drift del Diario de Cuadrillas cerrados (alineado con back-af08-crewdiary S05).",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/02_pasar_lista_y_cuadrillas.md",
+              "documentation/app/historico_2024_2025/02_cuadrillas_y_evolutivo_externos.md"
+            ],
+            "dependencies": ["back-af08-crewdiary"],
+            "notes": "Módulo totalmente independiente de Pasar Lista (F7)."
+          }
+        ],
+        "S06": [
+          {
+            "id": "app-f9-s06-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva completa + Drift diario",
+            "title": "Maquetación desde cero en lib/ y persistencia Drift del Diario de Cuadrillas",
+            "checklist": [
+              { "text": "Maquetar calendario 3 colores, listado de cuadrillas y pantalla de confección diaria (sustituir wrappers de Pasar Lista)", "done": false },
+              { "text": "Maquetar modales: añadir tareas, datos diarios, Servicios Externos Personas (por proveedor + albarán) y Maquinaria", "done": false },
+              { "text": "Crear DTOs y tablas Drift propias del Diario de Cuadrillas", "done": false }
+            ],
+            "deliverable": "UI completa del Diario de Cuadrillas y capa Drift listas.",
+            "refs": [
+              "agrogenil-app/lib/screens/pages/manager/roll_call_crew_diary_main/crew_diary/"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S07": [
+          {
+            "id": "app-f9-s07-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review Diario Cuadrillas",
+            "title": "Revisión de cierre de Fase 5 y reglas Externos v2 / 104",
+            "checklist": [
+              { "text": "Validar propagación de horas estándar por país desde CRM y bloqueo 104", "done": false }
+            ],
+            "deliverable": "Sign-off completo de Fase 5.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f9-s07-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Cubit + horas país + bloqueo 104 + enlace",
+            "title": "Lógica de negocio, Outbox y enlace real del Diario de Cuadrillas",
+            "checklist": [
+              { "text": "Implementar Cubit dedicado de Diario de Cuadrillas, Repository y SyncHandler Outbox", "done": false },
+              { "text": "Implementar cálculo automático Externos Personas desde Pasar Lista, horas por país CRM y bloqueo 104", "done": false },
+              { "text": "Conectar a endpoints de guardado/validación y cierre de jornada", "done": false }
+            ],
+            "deliverable": "Fase 5 100% cerrada (Imputación, Validaciones, Diario Encargado y Diario Cuadrillas).",
+            "refs": [],
+            "dependencies": ["back-af08-crewdiary"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f5",
+      "phase": "Fase 6",
+      "code": "F5",
+      "domain": "Almacenes, Depósitos y Stock",
+      "name": "Depósitos (Operario)",
+      "baseline": "Swagger (/app/stocks/movements) + tabla Tanks (F4.1) ✅ · UI ❌",
+      "statusSummary": { "views": "❌", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S05": [
+          {
+            "id": "app-f5-s05-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Diseño Outbox repostaje + foto contador",
+            "title": "Diseño de cola Outbox de movimientos de depósito con foto obligatoria",
+            "checklist": [
+              { "text": "Definir secuencia Outbox: POST /api/files/upload (foto contador) -> POST /api/app/stocks/movements", "done": false }
+            ],
+            "deliverable": "Guía técnica de StockMovement Outbox sobre tabla Tanks de F4.1.",
+            "refs": [
+              "swagger_es.yml: /api/app/stocks/movements, /api/files/upload",
+              "documentation/app/historico_2024_2025/propuesta_anterior/05_almacenes_depositos_stock.md"
+            ],
+            "dependencies": [],
+            "notes": "Foto = fotografía obligatoria del contador del depósito al repostar."
+          }
+        ],
+        "S08": [
+          {
+            "id": "app-f5-s08-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva Depósitos/Repostar + /movements",
+            "title": "Implementación completa de Depósitos y Repostaje para Operario",
+            "checklist": [
+              { "text": "Maquetar listado de depósitos (nombre, capacidad, stock actual, localización) leyendo tabla Tanks de F4.1", "done": false },
+              { "text": "Maquetar modal Repostar (vehículo + litros + foto obligatoria del contador) e Histórico de depósito", "done": false },
+              { "text": "Implementar StocksSyncHandler Outbox y enlazar en real a POST /api/app/stocks/movements y /api/files/upload", "done": false }
+            ],
+            "deliverable": "Depósitos de Operario 100% operativo en real contra Swagger.",
+            "refs": [
+              "swagger_es.yml: /api/app/stocks/movements",
+              "documentation/app/fases/fase_04_1_datos_maestros_dtos_drift_sync.md"
+            ],
+            "dependencies": ["app-f4-f11"],
+            "notes": "No duplica tabla Tanks (ya sincronizada desde Fase 4.1)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f6",
+      "phase": "Fase 6",
+      "code": "F6",
+      "domain": "Almacenes, Depósitos y Stock",
+      "name": "Stock y Almacenes (Técnico/Encargado)",
+      "baseline": "Swagger (/app/delivery-notes) + Warehouses (F4.1) + vistas warehouses_* ✅ · storages_page Placeholder",
+      "statusSummary": { "views": "⚠️", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S05": [
+          {
+            "id": "app-f6-s05-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Diseño WarehousesCubit y albaranes",
+            "title": "Diseño de WarehousesCubit y DeliveryNoteSyncHandler (foto albarán)",
+            "checklist": [
+              { "text": "Alinear payload POST /api/app/delivery-notes y GET/POST /api/warehouses/{id}/stocks", "done": false }
+            ],
+            "deliverable": "Diseño técnico de Almacenes y Albaranes cerrado.",
+            "refs": [
+              "swagger_es.yml: /api/app/delivery-notes, /api/warehouses/{warehouseId}/stocks"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S08": [
+          {
+            "id": "app-f6-s08-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI storages + WarehousesCubit + /delivery-notes",
+            "title": "Implementación de Stock, Almacenes y Albaranes en real",
+            "checklist": [
+              { "text": "Sustituir storages_page.dart (Placeholder) por selector Almacenes / Depósitos + modal Editar depósito (obs.+foto) e históricos", "done": false },
+              { "text": "Implementar WarehousesCubit y DeliveryNoteSyncHandler (subida foto albarán + POST /api/app/delivery-notes)", "done": false },
+              { "text": "Reconectar warehouses_page, warehouse_detail y warehouse_add_note retirando WarehousesServices legacy", "done": false }
+            ],
+            "deliverable": "Módulo de Stock, Almacenes y Depósitos 100% real contra Swagger.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/storages_page.dart",
+              "agrogenil-app/lib/views/pages/warehouses_page.dart",
+              "agrogenil-app/lib/views/pages/warehouse_add_note_page.dart"
+            ],
+            "dependencies": ["app-f4-f11"],
+            "notes": "Reutiliza tablas Warehouses y Productos ya creadas en Fase 4.1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f17",
+      "phase": "Fase 6",
+      "code": "F17",
+      "domain": "Recetas y Tratamientos",
+      "name": "Enviar una Receta (Técnico)",
+      "baseline": "Vistas new_recipe_page/recipes_tab ✅ · Falta fórmulas caldo/cubas, RecipesCubit y contrato",
+      "statusSummary": { "views": "✅", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S07": [
+          {
+            "id": "app-f17-s07-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Recetas + fórmulas",
+            "title": "Definición Contract-First de Recetas, cálculos de cuba y validación normativa",
+            "checklist": [
+              { "text": "Especificar endpoints de recetas (crear, listar, utilizar plantilla, validación legal normativa) en swagger_es.yml", "done": false },
+              { "text": "Documentar fórmulas: Área total, Caldo L/ha, Mezcla total, Nº tanques y Resto último tanque", "done": false }
+            ],
+            "deliverable": "Contrato de Recetas cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/04_tecnico_recetas_y_tratamientos.md"
+            ],
+            "dependencies": ["back-app-recipes"],
+            "notes": ""
+          }
+        ],
+        "S09": [
+          {
+            "id": "app-f17-s09-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "RecipesCubit + fórmulas/aviso + reconectar UI",
+            "title": "Implementación de Recetas Técnico y reconexión de vistas existentes",
+            "checklist": [
+              { "text": "Crear DTOs/Drift de recetas + RecipesCubit con motor de cálculos de caldo/cubas/último tanque", "done": false },
+              { "text": "Adaptar new_recipe_page, recipes_tab y diálogos (multiselección ámbito, Utilizar receta y aviso validación legal)", "done": false },
+              { "text": "Retirar RecipeServices legacy y conectar endpoints reales", "done": false }
+            ],
+            "deliverable": "Técnico puede crear, reutilizar y enviar recetas con validación legal.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/new_recipe_page.dart",
+              "agrogenil-app/lib/views/components/tabs/technician_home_tabs/recipes_tab.dart"
+            ],
+            "dependencies": ["back-app-recipes"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-v6-asig",
+      "phase": "Fase 6",
+      "code": "V6 §2.1.1",
+      "domain": "Recetas y Tratamientos",
+      "name": "Asignación de Tratamientos a Tractoristas (Encargado)",
+      "baseline": "No existe en lib/ (❌) · Requisito Histórico V6 §2.1.1",
+      "statusSummary": { "views": "❌", "models": "❌", "store": "❌", "linkeds": "❌" },
+      "cells": {
+        "S08": [
+          {
+            "id": "app-v6asig-s08-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato + elegibilidad tractoristas",
+            "title": "Definición de contrato de asignación y filtro de documentación en regla",
+            "checklist": [
+              { "text": "Especificar endpoints de listado de tratamientos activos, asignación multiselección y auto-asignación grupo 5", "done": false }
+            ],
+            "deliverable": "Contrato de asignación de tratamientos cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/04_tecnico_recetas_y_tratamientos.md"
+            ],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ],
+        "S09": [
+          {
+            "id": "app-v6asig-s09-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva asignación",
+            "title": "Maquetación de vista/modal de asignación multiselección de tractoristas",
+            "checklist": [
+              { "text": "Maquetar listado de tratamientos activos recibidos del Técnico y selector multiselección de tractoristas", "done": false }
+            ],
+            "deliverable": "UI de asignación lista para conectar en S10.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S10": [
+          {
+            "id": "app-v6asig-s10-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Elegibilidad + badge + grp 5",
+            "title": "Lógica de elegibilidad, notificaciones/badge y auto-asignación grupo 5",
+            "checklist": [
+              { "text": "Filtrar exclusivamente tractoristas con documentación en regla para el vehículo requerido", "done": false },
+              { "text": "Implementar badge numérico de tratamientos activos y alerta amarilla de auto-asignación en grupo 5", "done": false },
+              { "text": "Conectar con endpoints reales", "done": false }
+            ],
+            "deliverable": "Asignación de tratamientos operativa para Encargado y Tractoristas.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f2",
+      "phase": "Fase 6",
+      "code": "F2",
+      "domain": "Recetas y Tratamientos",
+      "name": "Aplicar Tratamiento (Operario / Encargado)",
+      "baseline": "assign_recipe_page parcial ⚠️ · Reutiliza OfflineMapComponent",
+      "statusSummary": { "views": "⚠️", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S08": [
+          {
+            "id": "app-f2-s08-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato aplicación + cubas/stock",
+            "title": "Definición de ejecución en campo, regularización de stock y aviso dosis máxima",
+            "checklist": [
+              { "text": "Definir DTO/tablas Drift de partes de tratamiento (cubas, productos editados + obs. obligatorias, ha/% por parcela)", "done": false }
+            ],
+            "deliverable": "Contrato y modelo Drift de Aplicar Tratamiento cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/04_tecnico_recetas_y_tratamientos.md"
+            ],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ],
+        "S10": [
+          {
+            "id": "app-f2-s10-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Completar wizard + OfflineMap ha/% + Outbox",
+            "title": "Implementación de Aplicar Tratamiento en campo sobre TreatmentsCubit",
+            "checklist": [
+              { "text": "Completar wizard sobre assign_recipe_page.dart: vehículo/apero con recálculo dinámico de cubas", "done": false },
+              { "text": "Implementar edición de productos consumidos con Observaciones obligatorias (trazables en Almacenes)", "done": false },
+              { "text": "Reutilizar OfflineMapComponent para indicar ha/% aplicado por parcela + bloqueo de cierre para Operario", "done": false },
+              { "text": "Conectar TreatmentsCubit + Outbox a endpoints reales", "done": false }
+            ],
+            "deliverable": "Operario y Encargado pueden ejecutar tratamientos offline/online.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/assign_recipe_page.dart"
+            ],
+            "dependencies": ["back-app-treatments"],
+            "notes": "El Operario nunca puede finalizar un tratamiento; solo el Encargado desde F14."
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f14",
+      "phase": "Fase 6",
+      "code": "F14",
+      "domain": "Recetas y Tratamientos",
+      "name": "Histórico de Tratamientos (Encargado)",
+      "baseline": "No existe en lib/ (❌)",
+      "statusSummary": { "views": "❌", "models": "❌", "store": "❌", "linkeds": "❌" },
+      "cells": {
+        "S09": [
+          {
+            "id": "app-f14-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Fin / Forzar / Reabrir",
+            "title": "Especificación de cierre normal, cierre forzado y reapertura",
+            "checklist": [
+              { "text": "Definir endpoints FIN TRATAMIENTO, forzar finalización (obs. obligatorias + partes faltantes) y reapertura", "done": false }
+            ],
+            "deliverable": "Contrato de Histórico de Tratamientos cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ],
+        "S11": [
+          {
+            "id": "app-f14-s11-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva Activos/Inact. + cierre/reabrir",
+            "title": "Implementación de Histórico de Tratamientos para Encargado",
+            "checklist": [
+              { "text": "Maquetar pestañas Activos/Inactivos con filtro por cultivo, usuarios aplicando, cubas totales y tiempo restante", "done": false },
+              { "text": "Implementar FIN TRATAMIENTO (doble confirmación), Forzar finalización (obs. obligatorias) y Reabrir (manteniendo fechas originales)", "done": false },
+              { "text": "Conectar con TreatmentsCubit y endpoints reales", "done": false }
+            ],
+            "deliverable": "Cierre y reapertura de tratamientos operativos para Encargado.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f18",
+      "phase": "Fase 6",
+      "code": "F18",
+      "domain": "Recetas y Tratamientos",
+      "name": "Tratamientos (Técnico)",
+      "baseline": "No existe en lib/ (❌)",
+      "statusSummary": { "views": "❌", "models": "❌", "store": "❌", "linkeds": "❌" },
+      "cells": {
+        "S09": [
+          {
+            "id": "app-f18-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Diario Campo Técnico",
+            "title": "Especificación de consulta de borradores de Diario de Campo y alertas",
+            "checklist": [
+              { "text": "Definir endpoints de borradores por proyecto/receta, alertas de periodo vencido y consolidación definitiva", "done": false }
+            ],
+            "deliverable": "Contrato de Tratamientos Técnico cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ],
+        "S11": [
+          {
+            "id": "app-f18-s11-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva borradores + vencidos + cierre",
+            "title": "Implementación de Tratamientos para Técnico",
+            "checklist": [
+              { "text": "Maquetar consulta de borradores de Diario de Campo filtrables por proyecto y receta", "done": false },
+              { "text": "Añadir marcas de alerta por fecha vencida + modal de validar/forzar cierre definitivo", "done": false },
+              { "text": "Conectar con TreatmentsCubit y endpoints reales", "done": false }
+            ],
+            "deliverable": "Circuito E2E completo de Recetas y Tratamientos cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f3",
+      "phase": "Fase 6",
+      "code": "F3",
+      "domain": "Incidencias",
+      "name": "Reportar Incidencia",
+      "baseline": "Vistas incidents/create/step1..5 ✅ · /api/files/upload ✅ · Falta IncidentsCubit y contrato",
+      "statusSummary": { "views": "✅", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S09": [
+          {
+            "id": "app-f3-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Incidencias + fotos",
+            "title": "Definición Contract-First del módulo de Incidencias y adjuntos Outbox",
+            "checklist": [
+              { "text": "Definir endpoints CRUD/cierre de incidencias en swagger_es.yml y secuencia Outbox con /api/files/upload", "done": false }
+            ],
+            "deliverable": "Contrato de Incidencias cerrado.",
+            "refs": [
+              "swagger_es.yml: /api/files/upload"
+            ],
+            "dependencies": ["back-af11-incidents"],
+            "notes": "Foto = evidencia fotográfica del parte de incidencia."
+          }
+        ],
+        "S12": [
+          {
+            "id": "app-f3-s12-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "IncidentsCubit + reconectar vistas + fotos",
+            "title": "Migración Offline-First de Incidencias desde TicketServices",
+            "checklist": [
+              { "text": "Crear DTOs, tabla Drift incidents, IncidentsCubit e IncidentsSyncHandler (Outbox + foto adjunta)", "done": false },
+              { "text": "Reconectar incidents_page, incident_page, create_incident_page, incident_map_page y steps 1..5", "done": false },
+              { "text": "Retirar TicketServices legacy y conectar endpoints reales", "done": false }
+            ],
+            "deliverable": "Módulo transversal de Incidencias 100% Offline-First.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/incidents_page.dart",
+              "agrogenil-app/lib/views/pages/create_incident_page.dart"
+            ],
+            "dependencies": ["back-af11-incidents"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f15",
+      "phase": "Fase 6",
+      "code": "F15",
+      "domain": "Riego y Fertirrigación",
+      "name": "Registrar Riego",
+      "baseline": "UI ❌ · Reutiliza OfflineMapComponent y LayerParcelIrrigations (F4.1)",
+      "statusSummary": { "views": "❌", "models": "❌", "store": "❌", "linkeds": "❌" },
+      "cells": {
+        "S10": [
+          {
+            "id": "app-f15-s10-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Riego + fertirrigación",
+            "title": "Definición de partes operativos de riego (bomba m³/h + abono)",
+            "checklist": [
+              { "text": "Especificar endpoints de riego acumulativo diario (campaña 1 oct–30 sept) y fertirrigación (25/50/75/100 o libre + regularización obs.)", "done": false }
+            ],
+            "deliverable": "Contrato operativo de Riego cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/propuesta_anterior/03_encargado_diario_riego_muestras_validaciones.md"
+            ],
+            "dependencies": ["back-app-irrigations"],
+            "notes": ""
+          }
+        ],
+        "S12": [
+          {
+            "id": "app-f15-s12-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI sectores (OfflineMap) + modal abono",
+            "title": "Maquetación de Riego reutilizando OfflineMap y capa de sectores F4.1",
+            "checklist": [
+              { "text": "Maquetar listado de riegos por parcela y selección de sector en OfflineMapComponent (tabla LayerParcelIrrigations de F4.1)", "done": false },
+              { "text": "Maquetar formulario de horas + modal Añadir tratamiento abono (velocidad 25/50/75/100 o entero libre)", "done": false }
+            ],
+            "deliverable": "Pantallas y modales de Riego maquetados.",
+            "refs": [],
+            "dependencies": ["app-f4-f11"],
+            "notes": ""
+          }
+        ],
+        "S13": [
+          {
+            "id": "app-f15-s13-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "IrrigationCubit + enlace slot F10",
+            "title": "Lógica IrrigationCubit, cálculo kg abono y conexión con Diario Encargado",
+            "checklist": [
+              { "text": "Crear tabla Drift irrigation_logs, IrrigationCubit y Outbox", "done": false },
+              { "text": "Implementar cálculo proporcional de kg de abono + edición stock con Observaciones obligatorias", "done": false },
+              { "text": "Enlazar endpoints reales y conectar el bloque obligatorio de Riego en F10 (Diario de Encargado)", "done": false }
+            ],
+            "deliverable": "Riego + fertirrigación operativos y conectados al Diario del Encargado.",
+            "refs": [],
+            "dependencies": ["back-app-irrigations", "app-f5-f10"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-f4",
+      "phase": "Fase 6",
+      "code": "F4",
+      "domain": "Muestreos y Puntos Fijos",
+      "name": "Registrar Muestreo y Pluviómetro",
+      "baseline": "sample_page (step_1..5) ✅ · samples_page placeholder · Sin Pluviómetro",
+      "statusSummary": { "views": "⚠️", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S11": [
+          {
+            "id": "app-f4-s11-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Muestreo + Pluv. 99mm",
+            "title": "Definición de contratos de muestreos precosecha y pluviómetro base",
+            "checklist": [
+              { "text": "Especificar endpoints de muestreos y pluviómetro base acumulativo diario (máx. 99 mm, campaña 1 oct–30 sept)", "done": false }
+            ],
+            "deliverable": "Contrato de Muestreo y Pluviómetro cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-samples"],
+            "notes": ""
+          }
+        ],
+        "S13": [
+          {
+            "id": "app-f4-s13-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI listado/Pluv. + SamplesCubit + slot F10",
+            "title": "Implementación de Muestreos y Pluviómetro base sobre SamplesCubit",
+            "checklist": [
+              { "text": "Sustituir samples_page.dart ('sin integrar') por listado/detalle reales + maquetar modal Pluviómetro base", "done": false },
+              { "text": "Crear DTOs/Drift + SamplesCubit + Outbox y migrar sample_page.dart desde Map/dynamic", "done": false },
+              { "text": "Enlazar endpoints reales y conectar bloque obligatorio de Pluviómetro en F10 (Diario de Encargado)", "done": false }
+            ],
+            "deliverable": "Muestreos y Pluviómetro base operativos y conectados a F10.",
+            "refs": [
+              "agrogenil-app/lib/views/pages/samples_page.dart",
+              "agrogenil-app/lib/views/pages/sample_page.dart"
+            ],
+            "dependencies": ["back-app-samples", "app-f5-f10"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f6-v6-pf",
+      "phase": "Fase 6",
+      "code": "V6 §2.1.2.3",
+      "domain": "Muestreos y Puntos Fijos",
+      "name": "Puntos Fijos y Resumen de Muestras (Encargado)",
+      "baseline": "No existe en lib/ (❌) · 4 tipos + Resumen 24h/sem/mes/campaña",
+      "statusSummary": { "views": "❌", "models": "❌", "store": "❌", "linkeds": "❌" },
+      "cells": {
+        "S12": [
+          {
+            "id": "app-v6pf-s12-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato 4 tipos Puntos Fijos",
+            "title": "Definición de contratos para Puntos Fijos y Resumen de Muestras",
+            "checklist": [
+              { "text": "Especificar esquema de los 4 tipos (Contador Agua m³, Pluviometría, Insectos media 3 días, Otros) + foto y geo", "done": false },
+              { "text": "Definir endpoint de Resumen agrupado por 24h/semana/mes y campaña", "done": false }
+            ],
+            "deliverable": "Contrato de Puntos Fijos y Resumen cerrado.",
+            "refs": [
+              "documentation/app/historico_2024_2025/fuentes_md/19_2025-04-29_descripcion_funcional_del_encargado_desde_la_app_v6.md"
+            ],
+            "dependencies": ["back-app-samples"],
+            "notes": "Foto = fotografía de la lectura/muestra en campo."
+          }
+        ],
+        "S14": [
+          {
+            "id": "app-v6pf-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "UI nueva 4 tipos (geo+foto) + Resumen",
+            "title": "Implementación de Puntos Fijos y Resumen de Muestras",
+            "checklist": [
+              { "text": "Maquetar selector y formularios de Contador Agua, Pluviometría, Insectos y Otros (reutilizando OfflineMap/geo + cámara)", "done": false },
+              { "text": "Maquetar pantalla Resumen de Muestras (24h, semana, mes y campaña)", "done": false },
+              { "text": "Ampliar SamplesCubit + Drift + Outbox y conectar endpoints reales", "done": false }
+            ],
+            "deliverable": "Fase 6 100% cerrada.",
+            "refs": [],
+            "dependencies": ["back-app-samples"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-f7-cierre",
+      "phase": "Fase 7",
+      "code": "F7-Cierre",
+      "domain": "Arquitectura y Release",
+      "name": "Purga app-2025/, Limpieza DI, QA y Release",
+      "baseline": "Pendiente de cierre tras migrar todos los módulos",
+      "statusSummary": { "views": "—", "models": "—", "store": "—", "linkeds": "—" },
+      "cells": {
+        "S13": [
+          {
+            "id": "app-f7c-s13-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Checklist purga app-2025/",
+            "title": "Auditoría de barrido final de los 4 vectores legacy",
+            "checklist": [
+              { "text": "Listar entidades, servicios HTTP, cubits y barrels residuales para traslado definitivo a app-2025/", "done": false }
+            ],
+            "deliverable": "Plan determinista de purga Fase 7.",
+            "refs": [
+              "documentation/app/fases/fase_07_traslado_final_app_2025_cierre.md"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S14": [
+          {
+            "id": "app-f7c-s14-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Review purga y DI",
+            "title": "Revisión de eliminación de cubits.dart y limpieza de GetIt",
+            "checklist": [
+              { "text": "Verificar 0 imports a app-2025/ y 0 referencias a HttpService/BaseHttpServices", "done": false }
+            ],
+            "deliverable": "Arquitectura certificada sin deuda legacy.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f7c-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Purga app-2025/ + DI limpia",
+            "title": "Traslado final a app-2025/, extinción de cubits.dart e InjectionContainer limpio",
+            "checklist": [
+              { "text": "Mover entidades y servicios residuales a app-2025/ y extinguir lib/core/cubits.dart", "done": false },
+              { "text": "Limpiar injection_container.dart y configurar ConnectionConfig.useApiMocks = false", "done": false }
+            ],
+            "deliverable": "Código fuente limpio de legacy.",
+            "refs": [
+              "agrogenil-app/lib/core/di/injection_container.dart"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S15": [
+          {
+            "id": "app-f7c-s15-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Sign-off arquitectura",
+            "title": "Certificación final de arquitectura y aprobación de Release Candidate",
+            "checklist": [
+              { "text": "Verificar flutter analyze 0 errores/warnings y trazabilidad 100% con swagger_es.yml", "done": false }
+            ],
+            "deliverable": "Aprobación de Release Candidate.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "app-f7c-s15-qa",
+            "role": "qa",
+            "status": "pending",
+            "summary": "QA E2E Android/iOS + RC",
+            "title": "Pruebas integrales offline/online en dispositivo y generación de Release",
+            "checklist": [
+              { "text": "Pruebas E2E en Android e iOS: modo avión, cola Outbox, conflictos 409, reconexión Reverb y subida de fotos", "done": false },
+              { "text": "Corrección de defectos de cierre y empaquetado de Release Candidate", "done": false }
+            ],
+            "deliverable": "App Móvil completa lista para despliegue en campo (19/03/2027).",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -76,7 +76,7 @@ flowchart TD
 
 ---
 
-### Fase 4 — Operativa de Campo Diaria (`AF 08, 11` | App `Fases 3, 5, 6`)
+### Fase 4 — Operativa de Campo Diaria (`AF 08, 11` | App `Fases 3, 5, 6, 7`)
 *Captura offline en campo (cuadrillas, partes, flujo 104, tratamientos, almacenes e incidencias) y su consolidación en CRM.*
 
 | Entorno | Paso de Ejecución | Estado | Referencia Técnica |
@@ -86,7 +86,8 @@ flowchart TD
 | **App (F3 — Cierre)** | Migrar 8 widgets secundarios de `LegacyCrewsDiaryCubit`, integrar `CrewsTable` en `ContextSyncService` y alta rápida offline con IDs temporales | ⚠️ | [`04_vistas_ui_y_cierre_legacy.md`](app/fases/fase_03_entrega/04_vistas_ui_y_cierre_legacy.md) · [`05_alta_offline_trabajadores_e_ids_temporales.md`](app/fases/fase_03_entrega/05_alta_offline_trabajadores_e_ids_temporales.md) |
 | **Backend (F5–F6)** | Crear módulos en `api_2026/app/`: `WorkerDiaries` / Flujo 104, `Recipes` / `Treatments`, `Incidents`, `Samples` / `Irrigations` y `Biometrics` (si aplica) | ❌ | [`ESTADO_CONTRATOS_Y_FLUJOS.md`](contratos/ESTADO_CONTRATOS_Y_FLUJOS.md) |
 | **App (F5)** | Crear `TasksCubit` en `store_cubits/`, adaptar wizard de imputación (8 tabs), validación encargado y absorber `104_flow_page.dart` | ⏳ | [`fase_05_diario_tareas_imputacion_flujo_104.md`](app/fases/fase_05_diario_tareas_imputacion_flujo_104.md) |
-| **App (F6)** | Crear `IncidentsCubit`, `RecipesCubit`, `WarehousesCubit` con Drift/Outbox y adaptar vistas de campo (incidencias, recetas, tratamientos, stock, muestreos, riegos) | ⏳ | [`fase_06_nuevos_cubits_incidencias_recetas_almacenes.md`](app/fases/fase_06_nuevos_cubits_incidencias_recetas_almacenes.md) |
+| **App (F6)** | Cierre de Diario de Cuadrillas (`CrewDailyBatchesCubit`, `task_logs` + `closure_batch_uuid`, ETT, maquinaria externa, gasoil, Drift v11) | 📐 | [`fase_06_entrega/00_indice.md`](app/fases/fase_06_entrega/00_indice.md) |
+| **App (F7)** | Crear `IncidentsCubit`, `RecipesCubit`, `WarehousesCubit` con Drift/Outbox y adaptar vistas de campo (incidencias, recetas, tratamientos, stock, muestreos, riegos) | ⏳ | [`fase_07_nuevos_cubits_incidencias_recetas_almacenes.md`](app/fases/fase_07_nuevos_cubits_incidencias_recetas_almacenes.md) |
 | **CRM (AF 08)** | Vista calendario de cuadrillas por proyecto, consolidación de horas imputadas y validación RRHH (`PENDING_HR_REVIEW`) | ⚠️ | [`openpencil_crm_v4/`](crm/openpencil_crm_v4/analisis_frames_openpencil_crm_v4.md) |
 
 ---
@@ -105,9 +106,9 @@ flowchart TD
 
 ---
 
-### Fase 6 — Cierre Técnico y Purga Legacy (`App Fase 7`)
+### Fase 6 — Cierre Técnico y Purga Legacy (`App Fase 8`)
 *Limpieza final tras completar la migración de todos los flujos operativos.*
 
 | Entorno | Paso de Ejecución | Estado | Referencia Técnica |
 | :--- | :--- | :---: | :--- |
-| **App (F7)** | Purga de archivos muertos y `*_old.dart`, traslado de 24 entidades y `base_http_services.dart` a `app-2025/`, retirada de `MockInterceptor`, consolidación `GetIt` y certificación (`flutter analyze` + `build apk --release`) | ⏳ | [`fase_07_traslado_final_app_2025_cierre.md`](app/fases/fase_07_traslado_final_app_2025_cierre.md) |
+| **App (F8)** | Purga de archivos muertos y `*_old.dart`, traslado de 24 entidades y `base_http_services.dart` a `app-2025/`, retirada de `MockInterceptor`, consolidación `GetIt` y certificación (`flutter analyze` + `build apk --release`) | ⏳ | [`fase_08_traslado_final_app_2025_cierre.md`](app/fases/fase_08_traslado_final_app_2025_cierre.md) |

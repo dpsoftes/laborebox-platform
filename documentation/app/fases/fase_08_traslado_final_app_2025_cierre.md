@@ -1,4 +1,4 @@
-# Fase 7: Auditoría Holística de Purga, Extinción de Barrels Legacy y Cierre de Arquitectura
+# Fase 8: Auditoría Holística de Purga, Extinción de Barrels Legacy y Cierre de Arquitectura
 
 **Objetivo:** Realizar la **Auditoría Holística Global** de la aplicación para certificar que no queda ni un solo import a barrels o artefactos legacy, retirar definitivamente `lib/core/cubits.dart`, trasladar las últimas carpetas y entidades residuales a `app-2025/`, consolidar la inyección de dependencias pura en `injection_container.dart` y certificar el proyecto con **0 advertencias en `flutter analyze`**.
 
@@ -35,9 +35,9 @@ Una vez certificado el barrido:
 
 ---
 
-## 3. Traslado Final a `app-2025/` (Fin de Fase 7)
+## 3. Traslado Final a `app-2025/` (Fin de Fase 8)
 
-Al haber adaptado el 100% de las pantallas en las fases 1 a 6, **se mueven los últimos archivos legacy del proyecto a `app-2025/`**:
+Al haber adaptado el 100% de las pantallas en las fases 1 a 7, **se mueven los últimos archivos legacy del proyecto a `app-2025/`**:
 
 ```bash
 # Crear directorios de destino

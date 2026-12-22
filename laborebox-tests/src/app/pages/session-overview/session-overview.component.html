@@ -1,0 +1,68 @@
+<div class="overview-container">
+  <header class="page-header">
+    <div>
+      <h2>Estado de conexión y sesión activa</h2>
+      <p>
+        Al seleccionar un entorno o tipo de usuario en el menú izquierdo se guarda en
+        <code>localStorage</code> y se autentica automáticamente contra el backend.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn-retry"
+      [disabled]="session.isLoading()"
+      (click)="onRetryLogin()"
+    >
+      {{ session.isLoading() ? 'Conectando...' : 'Reintentar login' }}
+    </button>
+  </header>
+
+  <section class="cards-grid">
+    <article class="info-card">
+      <span class="card-label">Entorno activo</span>
+      <strong class="card-value">{{ session.currentEnv().label }}</strong>
+      <code class="card-meta">{{ session.apiUrl() }}</code>
+    </article>
+
+    <article class="info-card">
+      <span class="card-label">Tipo usuario</span>
+      <strong class="card-value">{{ session.currentProfile().label }}</strong>
+      <code class="card-meta">{{ session.currentProfile().email }}</code>
+    </article>
+
+    <article class="info-card">
+      <span class="card-label">Estado de autenticación</span>
+      @if (session.isLoading()) {
+        <strong class="card-value state-loading">Conectando...</strong>
+      } @else if (session.isAuthenticated()) {
+        <strong class="card-value state-ok">Conectado</strong>
+        <code class="card-meta">{{ tokenPreview() }}</code>
+      } @else if (session.lastError()) {
+        <strong class="card-value state-error">Error</strong>
+      } @else {
+        <strong class="card-value">Sin sesión</strong>
+      }
+    </article>
+  </section>
+
+  @if (session.lastError(); as errorMsg) {
+    <div class="error-banner" role="alert">
+      <strong>Error al autenticar:</strong>
+      <span>{{ errorMsg }}</span>
+    </div>
+  }
+
+  @if (session.authenticatedUser(); as user) {
+    <section class="panel">
+      <h3>Usuario autenticado</h3>
+      <pre class="json-box">{{ user | json }}</pre>
+    </section>
+  }
+
+  @if (session.lastResponse(); as rawResponse) {
+    <section class="panel">
+      <h3>Última respuesta de <code>/api/auth/login</code></h3>
+      <pre class="json-box">{{ rawResponse | json }}</pre>
+    </section>
+  }
+</div>

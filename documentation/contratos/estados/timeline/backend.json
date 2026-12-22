@@ -1,0 +1,885 @@
+{
+  "env": "backend",
+  "title": "Backend (api_2026 — Laravel + Reverb)",
+  "subtitle": "Flujo causal AF 02–13, Cultivos Operativos (app_crops), Tickets/Liquidaciones Genéricos y Campo",
+  "updatedAt": "2026-12-03",
+  "sourceRef": "documentation/crm/analisis_tecnico/estados/estado_backend.md",
+  "weeks": [
+    { "id": "S01", "start": "2026-12-07", "end": "2026-12-11", "label": "07/12", "holiday": "08/12 Inmaculada" },
+    { "id": "S02", "start": "2026-12-14", "end": "2026-12-18", "label": "14/12", "holiday": null },
+    { "id": "S03", "start": "2026-12-21", "end": "2026-12-25", "label": "21/12", "holiday": "25/12 Navidad" },
+    { "id": "S04", "start": "2026-12-28", "end": "2027-01-01", "label": "28/12", "holiday": "01/01 Año Nuevo" },
+    { "id": "S05", "start": "2027-01-04", "end": "2027-01-08", "label": "04/01", "holiday": "06/01 Reyes" },
+    { "id": "S06", "start": "2027-01-11", "end": "2027-01-15", "label": "11/01", "holiday": null },
+    { "id": "S07", "start": "2027-01-18", "end": "2027-01-22", "label": "18/01", "holiday": null },
+    { "id": "S08", "start": "2027-01-25", "end": "2027-01-29", "label": "25/01", "holiday": null },
+    { "id": "S09", "start": "2027-02-01", "end": "2027-02-05", "label": "01/02", "holiday": null },
+    { "id": "S10", "start": "2027-02-08", "end": "2027-02-12", "label": "08/02", "holiday": null },
+    { "id": "S11", "start": "2027-02-15", "end": "2027-02-19", "label": "15/02", "holiday": null },
+    { "id": "S12", "start": "2027-02-22", "end": "2027-02-26", "label": "22/02", "holiday": null },
+    { "id": "S13", "start": "2027-03-01", "end": "2027-03-05", "label": "01/03", "holiday": "01/03 Pos. 28F And." },
+    { "id": "S14", "start": "2027-03-08", "end": "2027-03-12", "label": "08/03", "holiday": null },
+    { "id": "S15", "start": "2027-03-15", "end": "2027-03-19", "label": "15/03", "holiday": null }
+  ],
+  "items": [
+    {
+      "id": "back-af02-05-gaps",
+      "phase": "Bloque A",
+      "code": "AF 02 / AF 05",
+      "domain": "Núcleo Maestro (Sujetos y SIGPAC)",
+      "name": "Cierre de brechas base: ROPO estructurado y Flag ZVN",
+      "baseline": "AF 01/04/07/Sync (incl. /sync/catalogs) 100% ✅ · Assets ya es global M:N con end_date ✅ · Faltan ROPO estructurado (AF 02) y flag ZVN (AF 05)",
+      "statusSummary": { "tablas": "🟡", "modulos": "🟡", "sync": "✅", "estado": "~95%" },
+      "cells": {
+        "S01": [
+          {
+            "id": "back-af02-05-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Swagger ROPO (AF 02) y ZVN (AF 05)",
+            "title": "Ajustes DBML y Swagger para brechas base sin dependencias analíticas",
+            "checklist": [
+              { "text": "Definir campos estructurados de validación ROPO en documentos de empleados (AF 02)", "done": false },
+              { "text": "Añadir flag is_nitrate_vulnerable_zone en LayerParcelCrops (AF 05 / CUE)", "done": false }
+            ],
+            "deliverable": "DBML y swagger_es.yml actualizados para AF 02 y AF 05.",
+            "refs": [
+              "documentation/contratos/database_schema.dbml",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": [],
+            "notes": "Tarifas Cliente (AF 03) pasan al bloque Cultivos Operativos (app_crops) y Amortizaciones (AF 06) al bloque de cierre analítico PYG (S12–S13)."
+          },
+          {
+            "id": "back-af02-05-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migración ZVN + validación ROPO",
+            "title": "Implementación de is_nitrate_vulnerable_zone y validación ROPO",
+            "checklist": [
+              { "text": "Añadir migración y campo is_nitrate_vulnerable_zone en LayerParcelCrops", "done": false },
+              { "text": "Implementar estructura y validación de carnet ROPO en documentos de empleados", "done": false }
+            ],
+            "deliverable": "AF 02 y AF 05 cerrados en api_2026.",
+            "refs": [
+              "api_2026/app/LayerParcelCrops/"
+            ],
+            "dependencies": [],
+            "notes": "Confirmado en código: assets ya es flota global M:N vía project_assets y tiene end_date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af08-tasklogs",
+      "phase": "Bloque B",
+      "code": "AF 08 (Partes)",
+      "domain": "Imputación y Partes Diarios",
+      "name": "Módulo WorkerDiaries / TaskLogs y Flujo Portes 104",
+      "baseline": "Tablas task_logs* en DBML pero SIN migración en api_2026/database/migrations/ · Prerrequisito directo de App F1, CRM WorkLog y enlace 104 en Tickets",
+      "statusSummary": { "tablas": "🟡", "modulos": "🔴", "sync": "🟡", "estado": "~45%" },
+      "cells": {
+        "S01": [
+          {
+            "id": "back-tl-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Validar contrato /app/task-logs + 104",
+            "title": "Congelación de especificación de partes diarios, idempotencia y portes 104",
+            "checklist": [
+              { "text": "Validar endpoints POST /api/app/task-logs, GET /pending, GET /{id} y modelo is_fillings (104)", "done": false }
+            ],
+            "deliverable": "Contrato TaskLogs congelado para App (S02–S04), CRM WorkLog y Tickets (S04).",
+            "refs": [
+              "documentation/contratos/swagger_es.yml",
+              "documentation/app/tasks/flujo_y_modelo_imputacion_tareas.md"
+            ],
+            "dependencies": [],
+            "notes": "Adelantado a S01 por ser dependencia raíz de App F1, Validaciones, WorkLog y Portes 104 en Tickets."
+          },
+          {
+            "id": "back-tl-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migraciones + Módulo TaskLogs / 104 (1/2)",
+            "title": "Creación de migraciones y servicio core de WorkerDiaries/TaskLogs",
+            "checklist": [
+              { "text": "Crear migraciones, modelos y servicios para task_logs y task_log_plots con client_uuid", "done": false },
+              { "text": "Implementar lógica de portes 104 (is_fillings) y prorrateo proporcional de horas", "done": false }
+            ],
+            "deliverable": "POST /api/app/task-logs y persistencia 104 operativos.",
+            "refs": [
+              "api_2026/app/Tasks/"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S02": [
+          {
+            "id": "back-tl-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Endpoints /pending + consultas CRM + tests (2/2)",
+            "title": "Cierre de endpoints TaskLogs, listado CRM WorkLog y tests Feature",
+            "checklist": [
+              { "text": "Implementar GET /api/app/task-logs/pending, GET /{id}, listado para WorkLog CRM y consulta de portes 104 pendientes", "done": false },
+              { "text": "Añadir tests Feature de idempotencia, permisos y prorrateo 104", "done": false }
+            ],
+            "deliverable": "Módulo TaskLogs/104 100% listo antes de App S03–S04 y Tickets S04.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-app-crops",
+      "phase": "Bloque A",
+      "code": "Capa 2 / AF 03",
+      "domain": "Cultivos Operativos y Tarifas Cliente",
+      "name": "Capa 2 Cultivos Operativos (app_crops) y Tarifas Comerciales de Cliente",
+      "baseline": "Capa 1 oficial (crop_types/crop_varieties) ya existe ✅ · Sale de la maquetación tifkets-ventas (Pantalla 0) · Cimiento obligatorio de Tickets, Liquidaciones y Tarifas Cliente",
+      "statusSummary": { "tablas": "🔴", "modulos": "🔴", "sync": "—", "estado": "0%" },
+      "cells": {
+        "S02": [
+          {
+            "id": "back-crops-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Swagger Capa 2 app_crops + Tarifas AF 03",
+            "title": "Diseño DBML/Swagger de Cultivos Operativos (5 tablas) y Tarifas Cliente",
+            "checklist": [
+              { "text": "Formalizar en DBML y swagger_es.yml las 5 tablas de Capa 2: app_crops (settlement_mode, pyg_account_code), app_crop_varieties (herencia + extra_config), app_crop_quality_fields, app_crop_liquidation_categories y app_crop_service_concepts", "done": false },
+              { "text": "Definir transición app_crop_variety_id (nullable compatible) en layer_parcel_crops y tabla de tarifas comerciales de Cliente vinculada a app_crop_service_concepts", "done": false }
+            ],
+            "deliverable": "Contratos cerrados para Pantalla 0 (/settings/crops) y AF 03 Tarifas Cliente.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md"
+            ],
+            "dependencies": [],
+            "notes": "Cero hardcoding por cultivo: hereda códigos oficiales (SIEX/EPPO/UPOV) de Capa 1 (crop_types/crop_varieties)."
+          },
+          {
+            "id": "back-crops-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migraciones 5 tablas app_crops + CRUD base (1/2)",
+            "title": "Implementación de Capa 2 Cultivos Operativos y enlace en layer_parcel_crops",
+            "checklist": [
+              { "text": "Crear migraciones y modelos de app_crops, app_crop_varieties, app_crop_quality_fields, app_crop_liquidation_categories y app_crop_service_concepts", "done": false },
+              { "text": "Añadir app_crop_variety_id en layer_parcel_crops manteniendo compatibilidad con variety_id oficial", "done": false }
+            ],
+            "deliverable": "Persistencia de Cultivos Operativos operativa en api_2026.",
+            "refs": [
+              "api_2026/app/CropTypes/",
+              "api_2026/app/CropVarieties/"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S03": [
+          {
+            "id": "back-crops-s03-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Endpoints /app-crops + CRUD Tarifas Cliente (2/2)",
+            "title": "Cierre CRUD Cultivos Operativos (herencia + overrides) y Tarifas Comerciales Cliente",
+            "checklist": [
+              { "text": "Implementar endpoints completos de /settings/crops (general, herencia SIEX, análisis 24h, categorías y detalle por variedad con overrides)", "done": false },
+              { "text": "Implementar CRUD de tarifas comerciales de Cliente parametrizadas contra app_crop_service_concepts (EUR_PER_KG_DIRTY, EUR_PER_KG_CLEAN, PERCENTAGE_DISCOUNT, RANGE_CLASSIFICATION)", "done": false }
+            ],
+            "deliverable": "Capa 2 app_crops y Tarifas Cliente (AF 03) listos para conexión real en CRM S03–S04.",
+            "refs": [
+              "api_2026/app/CustomerProfiles/"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af06-campaign-mgmt",
+      "phase": "Bloque A",
+      "code": "AF 06 (Camp.)",
+      "domain": "Activos y Campañas",
+      "name": "Endpoints Base Gestión de Campañas (retirada mocks CRM)",
+      "baseline": "Endpoints de gestión de campaña solo existen en mock-registry.ts del CRM (0% en api_2026)",
+      "statusSummary": { "tablas": "✅", "modulos": "🔴", "sync": "—", "estado": "0%" },
+      "cells": {
+        "S03": [
+          {
+            "id": "back-camp-s03-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Swagger gestión campañas CRM",
+            "title": "Formalización en swagger_es.yml de los endpoints de gestión operativa de campaña",
+            "checklist": [
+              { "text": "Especificar POST /api/campaigns/list (global + KPIs), PATCH /campaigns/{id}/toggle-status, GET /campaigns/{id}/parcels y /consumptions", "done": false },
+              { "text": "Alinear contratos de agregación /work-days, /crews, /tickets y /balance con AF 08, AF 09 y AF 12", "done": false }
+            ],
+            "deliverable": "Contratos de gestión de campaña cerrados en swagger_es.yml.",
+            "refs": [
+              "laborebox-crm/src/app/services/EndPoints.ts",
+              "laborebox-crm/src/app/mockData/mock-registry.ts"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "back-camp-s03-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Endpoints /campaigns/list, /toggle-status, /parcels, /consumptions",
+            "title": "Implementación de endpoints base de campaña sobre tablas existentes",
+            "checklist": [
+              { "text": "Implementar POST /api/campaigns/list y PATCH /api/campaigns/{id}/toggle-status", "done": false },
+              { "text": "Implementar GET /api/campaigns/{id}/parcels y GET /api/campaigns/{id}/consumptions (sobre stock_movements)", "done": false }
+            ],
+            "deliverable": "Base de gestión de campañas operativa en api_2026 para retirar mocks en CRM S04.",
+            "refs": [
+              "api_2026/app/Campaigns/"
+            ],
+            "dependencies": [],
+            "notes": "/work-days, /crews, /tickets y /balance se conectan al entregar sus módulos."
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af08-validations",
+      "phase": "Bloque B",
+      "code": "AF 08 (Valid.)",
+      "domain": "Imputación y Partes Diarios",
+      "name": "Validaciones de Encargado y Diario del Encargado",
+      "baseline": "Sin endpoints de validación, rechazo ni cierre diario en api_2026",
+      "statusSummary": { "tablas": "🟡", "modulos": "🔴", "sync": "🔴", "estado": "0%" },
+      "cells": {
+        "S03": [
+          {
+            "id": "back-val-s03-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Validaciones + Diario Encargado",
+            "title": "Diseño de endpoints de validación, rechazo, edición y calendario",
+            "checklist": [
+              { "text": "Publicar en swagger_es.yml endpoints de calendario de validaciones, validar/forzar, rechazar y editar", "done": false },
+              { "text": "Definir reglas de inmutabilidad post-validación y auto-validación de tareas del Encargado", "done": false }
+            ],
+            "deliverable": "Contratos F8 y F10 cerrados.",
+            "refs": [
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          }
+        ],
+        "S04": [
+          {
+            "id": "back-val-s04-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Endpoints Validaciones + Diario Encargado",
+            "title": "Implementación de validación, rechazo y resumen de calendario en api_2026",
+            "checklist": [
+              { "text": "Implementar transición de estados (DRAFT/SUBMITTED/VALIDATED/REJECTED) y edición de parcela/tarea/subtarea/tiempo", "done": false },
+              { "text": "Implementar endpoint de resumen de calendario por colores y cómputo mensual + tests Feature", "done": false }
+            ],
+            "deliverable": "Endpoints F8 y F10 listos antes de App S05 y CRM WorkLog S05.",
+            "refs": [],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af09-tickets",
+      "phase": "Bloque C",
+      "code": "AF 09",
+      "domain": "Cosecha y Liquidaciones",
+      "name": "Motor Genérico de Tickets de Cosecha y Portes 104",
+      "baseline": "Sin tablas harvest_tickets ni módulo en api_2026 (0%) · Sale de tifkets-ventas (Pantallas 1–2) · 100% dinámico por app_crops",
+      "statusSummary": { "tablas": "🔴", "modulos": "🔴", "sync": "—", "estado": "0%" },
+      "cells": {
+        "S04": [
+          {
+            "id": "back-af09-s04-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Swagger Motor Genérico harvest_tickets",
+            "title": "Diseño DBML/Swagger de Tickets dinámicos (app_crops), Portes 104 y Auditoría 3 años",
+            "checklist": [
+              { "text": "Diseñar harvest_tickets, valores dinámicos de análisis 24h (app_crop_quality_fields + overrides de app_crop_varieties), desglose por app_crop_liquidation_categories y pivote ticket_task_logs (reparto 104 hasta layer_parcel_crops / entity_id)", "done": false },
+              { "text": "Definir máquina de estados (PENDIENTE_ANALISIS, LISTO_LIQUIDAR, LIQUIDADO, ANULADO con Soft Delete y motivo obligatorio), historial/auditoría inmutable 3 años y hook de validación de plazo de seguridad", "done": false }
+            ],
+            "deliverable": "Contrato genérico de Tickets cerrado sin hardcoding por cultivo.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md"
+            ],
+            "dependencies": ["back-app-crops", "back-af08-tasklogs"],
+            "notes": "No incluye campo DAT (descartado). El hook de plazo de seguridad se enlaza en real cuando entre Tratamientos en S09."
+          },
+          {
+            "id": "back-af09-s04-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migraciones + CRUD Genérico HarvestTickets (1/2)",
+            "title": "Implementación de persistencia, validación dinámica 24h y máquina de estados",
+            "checklist": [
+              { "text": "Crear migraciones, modelos y alta/edición de harvest_tickets con validación de campos required según app_crop y override de variedad", "done": false },
+              { "text": "Implementar Soft Delete (ANULADO con motivo obligatorio) y tabla/registro inmutable de auditoría", "done": false }
+            ],
+            "deliverable": "Core de Tickets genéricos operativo en api_2026.",
+            "refs": [],
+            "dependencies": ["back-app-crops", "back-af08-tasklogs"],
+            "notes": ""
+          }
+        ],
+        "S05": [
+          {
+            "id": "back-af09-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Portes 104 + KPIs/filtros + /campaigns/tickets + Export (2/2)",
+            "title": "Cierre de enlace Portes 104, totales en tiempo real y exportación Excel/PDF",
+            "checklist": [
+              { "text": "Implementar vinculación de portes 104 pendientes y reparto determinista de kilos a layer_parcel_crops / administrative_entities", "done": false },
+              { "text": "Implementar listado global paginado con KPIs/subtotales (Kg Finca, Entrada Sucia, Ticket, Importe), GET /api/campaigns/{id}/tickets y exportación Excel/PDF", "done": false }
+            ],
+            "deliverable": "Motor Genérico de Tickets listo para conectar las vistas ya maquetadas en CRM (S05–S06).",
+            "refs": [],
+            "dependencies": ["back-app-crops", "back-af08-tasklogs"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af08-crewdiary",
+      "phase": "Bloque B",
+      "code": "AF 08 (Cuadr.)",
+      "domain": "Cuadrillas y Asistencia",
+      "name": "Diario de Cuadrillas, Externos v2 y CRUD CRM",
+      "baseline": "Crews/CrewDaily solo cubre Pasar Lista · Falta Diario de Cuadrillas y cierre",
+      "statusSummary": { "tablas": "🟡", "modulos": "🟡", "sync": "🟡", "estado": "~40%" },
+      "cells": {
+        "S05": [
+          {
+            "id": "back-cd-s05-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Contrato Diario Cuadrillas / Externos v2",
+            "title": "Diseño de tablas y endpoints de Diario de Cuadrillas y horas por país",
+            "checklist": [
+              { "text": "Definir tablas para líneas de tareas de cuadrilla, servicios externos personas/maquinaria y datos diarios", "done": false },
+              { "text": "Definir validación cruzada con portes 104 y configuración de horas estándar por país/proyecto", "done": false }
+            ],
+            "deliverable": "DBML y swagger_es.yml de Diario de Cuadrillas cerrados.",
+            "refs": [
+              "documentation/app/historico_2024_2025/02_cuadrillas_y_evolutivo_externos.md"
+            ],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          },
+          {
+            "id": "back-cd-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migraciones + servicios Diario Cuadrillas (1/2)",
+            "title": "Implementación de persistencia, cálculo Externos v2 y CRUD CRM",
+            "checklist": [
+              { "text": "Crear migraciones, modelos y cálculo automático de Servicios Externos Personas desde crew_daily_workers", "done": false },
+              { "text": "Implementar CRUD completo de Cuadrillas para CRM + horas estándar por país", "done": false }
+            ],
+            "deliverable": "Base de Diario de Cuadrillas y CRUD CRM operativa.",
+            "refs": [
+              "api_2026/app/Crews/"
+            ],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          }
+        ],
+        "S06": [
+          {
+            "id": "back-cd-s06-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Cierre diario + bloqueo 104 + Sync Reverb (2/2)",
+            "title": "Endpoints de cierre/validación de Diario de Cuadrillas y eventos Reverb",
+            "checklist": [
+              { "text": "Implementar bloqueo de validación si tarea principal es 104 sin portes imputados", "done": false },
+              { "text": "Emitir eventos changelog/Reverb para App y CRM + tests Feature", "done": false }
+            ],
+            "deliverable": "Diario de Cuadrillas 100% operativo antes de App S06–S07 y CRM S07.",
+            "refs": [],
+            "dependencies": ["back-af08-tasklogs"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af10-liquidations",
+      "phase": "Bloque C",
+      "code": "AF 10",
+      "domain": "Cosecha y Liquidaciones",
+      "name": "Motor Genérico de Liquidaciones y Acierto de Precio",
+      "baseline": "Sin tablas liquidations ni módulo en api_2026 (0%) · Sale de tifkets-ventas (Pantallas 3–5) · 100% dinámico por settlement_mode",
+      "statusSummary": { "tablas": "🔴", "modulos": "🔴", "sync": "—", "estado": "0%" },
+      "cells": {
+        "S06": [
+          {
+            "id": "back-af10-s06-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Swagger Liquidaciones Genéricas + Acierto",
+            "title": "Diseño de tablas y motor económico por settlement_mode y Acierto de Precio",
+            "checklist": [
+              { "text": "Definir liquidations, liquidation_tickets, cálculo dinámico por settlement_mode (WEIGHT_DIRECT, OIL_YIELD, CATEGORY_SPLIT) y precio en detalle desde app_crop_liquidation_categories", "done": false },
+              { "text": "Especificar aplicación automática de servicios de cliente (app_crop_service_concepts), desagrupación al editar ticket liquidado y bloqueo al informar Nº Factura acierto de precio", "done": false }
+            ],
+            "deliverable": "Contrato genérico de Liquidaciones cerrado.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md"
+            ],
+            "dependencies": ["back-af09-tickets", "back-app-crops"],
+            "notes": ""
+          },
+          {
+            "id": "back-af10-s06-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migraciones + cálculo settlement_mode + servicios (1/2)",
+            "title": "Implementación de agrupación en lote, cálculo dinámico y servicios de cliente",
+            "checklist": [
+              { "text": "Crear migraciones, modelos y validación de lote (todos los tickets en LISTO_LIQUIDAR y del mismo app_crop)", "done": false },
+              { "text": "Implementar motor de cálculo por settlement_mode, precio en detalle por categoría y aplicación de conceptos de servicio del cliente", "done": false }
+            ],
+            "deliverable": "Previsualización y alta de liquidaciones operativa.",
+            "refs": [],
+            "dependencies": ["back-af09-tickets", "back-app-crops"],
+            "notes": ""
+          }
+        ],
+        "S07": [
+          {
+            "id": "back-af10-s07-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Acierto Precio + desagrupación + auditoría + PDF (2/2)",
+            "title": "Implementación de Acierto de Precio, desagrupación, historial inmutable y PDF proforma",
+            "checklist": [
+              { "text": "Implementar edición/Acierto de Precio con bloqueo automático al informar Nº Factura acierto y desagrupación automática al editar un ticket liquidado", "done": false },
+              { "text": "Implementar historial/auditoría inmutable y generación de documento PDF proforma + tests Feature", "done": false }
+            ],
+            "deliverable": "Motor Genérico de Liquidaciones 100% operativo para conectar vistas maquetadas en CRM S08.",
+            "refs": [],
+            "dependencies": ["back-af09-tickets"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-app-recipes",
+      "phase": "Bloque B",
+      "code": "App F17",
+      "domain": "Recetas y Tratamientos",
+      "name": "Módulo Recetas y Validación Normativa",
+      "baseline": "treatment_recipes y task_log_treatments* diseñadas en DBML (sin migración) · Sin módulo Recipes en api_2026",
+      "statusSummary": { "tablas": "🟡", "modulos": "🔴", "sync": "🔴", "estado": "0%" },
+      "cells": {
+        "S07": [
+          {
+            "id": "back-rec-s07-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Recetas sobre treatment_recipes DBML",
+            "title": "Alineación de treatment_recipes, tareas internas SIGPAC y validación MAPA/SIEX",
+            "checklist": [
+              { "text": "Completar esquema treatment_recipes + ingredientes/parcelas en DBML y publicar endpoints en swagger_es.yml con validación de dosis máximas SIEX", "done": false }
+            ],
+            "deliverable": "DBML y Swagger de Recetas cerrados.",
+            "refs": [
+              "documentation/contratos/database_schema.dbml",
+              "api_2026/app/Phytosanitary/"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "back-rec-s07-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Migración treatment_recipes + módulo Recipes",
+            "title": "Implementación de migraciones y módulo Recipes en api_2026",
+            "checklist": [
+              { "text": "Crear migraciones para treatment_recipes y tablas hijas + CRUD de recetas, duplicación (Utilizar receta) y validación normativa", "done": false },
+              { "text": "Generar automáticamente tareas internas de tratamiento por parcela/recinto SIGPAC al confirmar receta", "done": false }
+            ],
+            "deliverable": "Endpoints de Recetas listos antes de App S09.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-app-treatments",
+      "phase": "Bloque B",
+      "code": "App F2/F14/F18",
+      "domain": "Recetas y Tratamientos",
+      "name": "Módulo Tratamientos (Asignación, Aplicación, Cierre y Plazo Seguridad)",
+      "baseline": "Sin módulo Treatments en api_2026 · Al cerrarse activa en real el bloqueo de plazo de seguridad en Tickets",
+      "statusSummary": { "tablas": "🟡", "modulos": "🔴", "sync": "🔴", "estado": "0%" },
+      "cells": {
+        "S08": [
+          {
+            "id": "back-tr-s08-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Tratamientos (Asig./Apl./Cierre)",
+            "title": "Especificación de ciclo completo de Tratamientos y regularización de stock",
+            "checklist": [
+              { "text": "Definir endpoints de asignación a tractoristas elegibles, aplicación en campo, FIN/Forzar/Reabrir y borradores Diario de Campo", "done": false }
+            ],
+            "deliverable": "Contrato completo de Tratamientos cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-recipes"],
+            "notes": ""
+          },
+          {
+            "id": "back-tr-s08-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Asignación + Aplicación + descuento stock (1/2)",
+            "title": "Implementación de asignación a tractoristas y ejecución de tratamientos",
+            "checklist": [
+              { "text": "Implementar elegibilidad de tractoristas con documentación en regla + auto-asignación grupo 5", "done": false },
+              { "text": "Implementar partes de aplicación (cubas, ha/% por parcela) con descuento automático y regularización con obs. en WarehouseStocks", "done": false }
+            ],
+            "deliverable": "Endpoints de asignación y aplicación listos antes de App S09–S10.",
+            "refs": [],
+            "dependencies": ["back-app-recipes"],
+            "notes": ""
+          }
+        ],
+        "S09": [
+          {
+            "id": "back-tr-s09-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "FIN/Forzar/Reabrir + Diario Campo + Hook Plazo Seguridad (2/2)",
+            "title": "Cierre de Tratamientos, borradores Diario de Campo y enlace real de Plazo de Seguridad en Tickets",
+            "checklist": [
+              { "text": "Implementar FIN TRATAMIENTO, Forzar finalización (generando partes faltantes) y Reapertura", "done": false },
+              { "text": "Implementar consulta de borradores de Diario de Campo con alerta de periodo vencido", "done": false },
+              { "text": "Conectar en real el hook de validación de plazo de seguridad fitosanitario en HarvestTickets (alerta bloqueante si algún porte 104 viene de parcela con plazo activo)", "done": false }
+            ],
+            "deliverable": "Módulo Tratamientos 100% operativo + plazo de seguridad activo en Tickets.",
+            "refs": [],
+            "dependencies": ["back-af09-tickets"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af11-incidents",
+      "phase": "Bloque C",
+      "code": "AF 11",
+      "domain": "Facturación e Incidencias",
+      "name": "Módulos Invoices (Facturas) e Incidents (Incidencias)",
+      "baseline": "DeliveryNotes y Roles ✅ · Sin tablas ni módulos invoices ni incidents (~40%)",
+      "statusSummary": { "tablas": "🟡", "modulos": "🟡", "sync": "🔴", "estado": "~40%" },
+      "cells": {
+        "S09": [
+          {
+            "id": "back-af11-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Contrato Invoices e Incidents",
+            "title": "Diseño DBML/Swagger de Facturación (conciliación albaranes) e Incidencias",
+            "checklist": [
+              { "text": "Definir tablas invoices, invoice_delivery_notes y endpoints de conciliación albarán-factura", "done": false },
+              { "text": "Definir tablas incidents, incident_comments e imputación de coste a centro de coste (para App F3 y CRM)", "done": false }
+            ],
+            "deliverable": "Contratos AF 11 cerrados.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S10": [
+          {
+            "id": "back-af11-s10-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Módulo Incidents + Módulo Invoices",
+            "title": "Implementación de Incidencias (App+CRM) y Facturación en api_2026",
+            "checklist": [
+              { "text": "Implementar CRUD/cierre/comentarios/fotos de Incidents para desbloquear CRM S10–S11 y App F3 (S12)", "done": false },
+              { "text": "Implementar Invoices con agrupación y conciliación de delivery_notes de proveedores", "done": false }
+            ],
+            "deliverable": "AF 11 operativo en api_2026 antes de CRM S10–S11 y App S12.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-app-irrigations",
+      "phase": "Bloque C",
+      "code": "App F15",
+      "domain": "Riego y Fertirrigación",
+      "name": "Módulo Operativo de Riego y Fertirrigación",
+      "baseline": "Capa LayerParcelIrrigations (con columnas de caudal flow) ✅ · Sin partes diarios de riego en api_2026",
+      "statusSummary": { "tablas": "🟡", "modulos": "🔴", "sync": "🔴", "estado": "0%" },
+      "cells": {
+        "S10": [
+          {
+            "id": "back-irr-s10-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Contrato irrigation_logs",
+            "title": "Diseño de partes operativos de riego (bomba m³/h + abono + stock)",
+            "checklist": [
+              { "text": "Definir tablas irrigation_logs, irrigation_fertilizers y descuento/regularización en WarehouseStocks", "done": false }
+            ],
+            "deliverable": "Contrato operativo de Riego cerrado.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S11": [
+          {
+            "id": "back-irr-s11-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Módulo IrrigationLogs + abono",
+            "title": "Implementación de partes de riego y fertirrigación en api_2026",
+            "checklist": [
+              { "text": "Implementar endpoints de registro acumulativo diario (campaña 1 oct–30 sept), cálculo kg abono y regularización", "done": false }
+            ],
+            "deliverable": "Endpoints de Riego listos antes de App S12–S13.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-app-samples",
+      "phase": "Bloque C",
+      "code": "App F4 / PF",
+      "domain": "Muestreos y Puntos Fijos",
+      "name": "Módulo Muestreos, Pluviómetro y Puntos Fijos",
+      "baseline": "Sin tablas ni módulos en api_2026 (0%)",
+      "statusSummary": { "tablas": "🔴", "modulos": "🔴", "sync": "🔴", "estado": "0%" },
+      "cells": {
+        "S11": [
+          {
+            "id": "back-smp-s11-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "DDL + Contrato Muestreos y Puntos Fijos",
+            "title": "Diseño de muestreos precosecha, pluviómetro base y 4 tipos de Puntos Fijos",
+            "checklist": [
+              { "text": "Definir tablas samples, fixed_points, fixed_point_readings y endpoint Resumen (24h/sem/mes/campaña)", "done": false }
+            ],
+            "deliverable": "Contratos F4 y Puntos Fijos cerrados.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S12": [
+          {
+            "id": "back-smp-s12-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Módulo Samples + Pluviómetro + Puntos Fijos",
+            "title": "Implementación de Muestreos, Pluviómetro y Puntos Fijos en api_2026",
+            "checklist": [
+              { "text": "Implementar endpoints de muestreos y pluviómetro base acumulativo (máx. 99 mm)", "done": false },
+              { "text": "Implementar los 4 tipos de Puntos Fijos (Agua m³, Pluviometría, Insectos media 3 días, Otros) y Resumen", "done": false }
+            ],
+            "deliverable": "Endpoints listos antes de App S13–S14.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af12-pyg-cue",
+      "phase": "Bloque D",
+      "code": "AF 12 / AF 06",
+      "domain": "Cierre Analítico (PYG, Amortizaciones) y CUE/SIEX",
+      "name": "Modelo Imputación PYG, Amortizaciones (AF 06), Config País y Cuaderno SIEX",
+      "baseline": "Users/Tasks y modelo AssetAmortization existen 🟡 · Sin modelo de cierre/imputación PYG, rutas de amortización ni exportador SIEX (~35%)",
+      "statusSummary": { "tablas": "🟡", "modulos": "🟡", "sync": "—", "estado": "~35%" },
+      "cells": {
+        "S12": [
+          {
+            "id": "back-af12-s12-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Modelo Imputación/Cierre PYG + Amortizaciones + SIEX",
+            "title": "Arquitectura de imputación analítica PYG, cierre de Amortizaciones y Cuaderno de Campo",
+            "checklist": [
+              { "text": "Definir modelo de imputación y cierre analítico PYG (costes mano de obra, maquinaria/amortizaciones por horas reales, insumos, incidencias e ingresos liquidados agrupados por app_crops vía Portes 104)", "done": false },
+              { "text": "Cerrar contrato definitivo de /api/assets/{assetId}/amortizations* y /amortization-summary alineado al cierre analítico", "done": false },
+              { "text": "Especificar Config Económica/País y estructura de exportador SIEX/SGA (leyendo códigos oficiales heredados de Capa 1 crop_types/crop_varieties) + audit_log CUE", "done": false }
+            ],
+            "deliverable": "Diseño de cierre analítico (PYG + Amortizaciones) y Cuaderno SIEX cerrado.",
+            "refs": [
+              "api_2026/app/Assets/Asset/Models/AssetAmortization.php",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md"
+            ],
+            "dependencies": ["back-af10-liquidations", "back-af11-incidents", "back-app-crops"],
+            "notes": "Amortizaciones (AF 06) entra aquí por causalidad: depende del modelo de imputación y cierre de costes."
+          }
+        ],
+        "S13": [
+          {
+            "id": "back-af12-s13-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Motor PYG + Controlador Amortizaciones + Config País (1/2)",
+            "title": "Implementación de motor PYG, rutas de Amortizaciones (AF 06) y Config Económica/País",
+            "checklist": [
+              { "text": "Implementar endpoints analíticos de PYG global y GET /api/campaigns/{id}/balance (agrupación por app_crops, finca, parcela y Entidad Administrativa)", "done": false },
+              { "text": "Crear controlador y rutas de Amortizaciones (/api/assets/{assetId}/amortizations*, /amortization-summary) sobre AssetAmortization acopladas al modelo de imputación", "done": false },
+              { "text": "Implementar Config Económica/País (horas estándar y cuentas PYG por país)", "done": false }
+            ],
+            "deliverable": "PYG, Amortizaciones y Config País operativos para CRM S13–S14.",
+            "refs": [
+              "api_2026/app/Assets/"
+            ],
+            "dependencies": ["back-af10-liquidations", "back-af11-incidents"],
+            "notes": ""
+          }
+        ],
+        "S14": [
+          {
+            "id": "back-af12-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Exportador Cuaderno SIEX/SGA + audit_log CUE (2/2)",
+            "title": "Implementación de Cuaderno de Campo oficial (Capa 1 SIEX/EPPO) y trazabilidad CUE",
+            "checklist": [
+              { "text": "Implementar audit_log CUE y exportación oficial de Cuaderno de Campo (SIEX/SGA) leyendo códigos oficiales heredados desde crop_types/crop_varieties", "done": false }
+            ],
+            "deliverable": "AF 12 completo en api_2026.",
+            "refs": [],
+            "dependencies": ["back-app-treatments", "back-app-crops"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-af13-ett",
+      "phase": "Bloque D",
+      "code": "AF 13",
+      "domain": "Alta Masiva ETT",
+      "name": "Portal / Bandeja de Validación RRHH para ETTs",
+      "baseline": "Base subjects/Workers quick-create ✅ · Sin bandeja dedicada ETT (~50%)",
+      "statusSummary": { "tablas": "🟡", "modulos": "🟡", "sync": "—", "estado": "~50%" },
+      "cells": {
+        "S13": [
+          {
+            "id": "back-af13-s13-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Contrato Portal ETT + carga masiva",
+            "title": "Definición de endpoints de importación masiva ETT y bandeja PENDING_HR_REVIEW",
+            "checklist": [
+              { "text": "Especificar importación masiva (CSV/Excel), dedup por DNI y flujo de aprobación/rechazo RRHH", "done": false }
+            ],
+            "deliverable": "Contrato AF 13 cerrado.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ],
+        "S14": [
+          {
+            "id": "back-af13-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Endpoints importación ETT + bandeja RRHH",
+            "title": "Implementación de endpoints de alta masiva ETT y validación RRHH",
+            "checklist": [
+              { "text": "Implementar importación masiva con Merge & Attach por DNI y bandeja de validación RRHH", "done": false }
+            ],
+            "deliverable": "AF 13 operativo para CRM S14.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-qa-release",
+      "phase": "Cierre",
+      "code": "QA-Back",
+      "domain": "Arquitectura y Release",
+      "name": "Suite E2E, OpenAPI/Swagger final y Estabilización",
+      "baseline": "Sync/Reverb base 100% ✅ · Validación final con App y CRM",
+      "statusSummary": { "tablas": "✅", "modulos": "✅", "sync": "✅", "estado": "Cierre" },
+      "cells": {
+        "S15": [
+          {
+            "id": "back-qa-s15-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Certificación OpenAPI y DBML",
+            "title": "Auditoría final 1:1 entre api_2026, swagger_es.yml y database_schema.dbml",
+            "checklist": [
+              { "text": "Verificar paridad exacta de contratos y eventos Reverb en todos los módulos", "done": false }
+            ],
+            "deliverable": "Documentación de contratos certificada.",
+            "refs": [
+              "documentation/contratos/swagger_es.yml",
+              "documentation/contratos/database_schema.dbml"
+            ],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "back-qa-s15-qa",
+            "role": "qa",
+            "status": "pending",
+            "summary": "Tests E2E + Carga Sync + Release",
+            "title": "Ejecución suite PHPUnit/E2E, pruebas de concurrencia y despliegue",
+            "checklist": [
+              { "text": "Ejecutar suite completa tests/Feature y e2e-api-tests.sh contra entorno staging", "done": false },
+              { "text": "Validar pruebas de carga de /app/sync/bootstrap, /delta y Reverb con App y CRM", "done": false }
+            ],
+            "deliverable": "Backend api_2026 listo para producción (19/03/2027).",
+            "refs": [
+              "api_2026/tests/e2e-api-tests.sh"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -76,7 +76,17 @@ components:
         - PROJECTS
         - CAMPAIGNS
         - TASKS
+        - TASK_LOGS
         - ASSETS
+        - CONTRACTS
+        - FARMS
+        - SIGPAC_PLOTS
+        - CROPS
+        - CAMPAIGN_CROPS
+        - CATALOGS
+        - JOB_POSITIONS
+        - FILES
+        - SYNC
         - WORKERS
         - CREWS
         - WAREHOUSES
@@ -130,6 +140,10 @@ components:
         - asset
         - incident
         - subject
+        - delivery_note
+        - phytosanitary_product
+        - fertilizer_product
+        - general_product
       description: "Entidad dueña o asociada al archivo"
 
     FileCustomType:
@@ -148,6 +162,8 @@ components:
         - LOGO
         - PHOTO
         - AVATAR
+        - DELIVERY_NOTE
+        - TECHNICAL_SHEET
       description: "Tipo personalizado o categoría del archivo subido"
 
     Subject:
@@ -162,6 +178,11 @@ components:
           example: 10
         person_type:
           $ref: '#/components/schemas/PersonType'
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: "UUID idempotente para altas offline desde la app móvil."
         tax_name:
           type: string
           example: "Agroindustrias del Sur S.L."
@@ -215,6 +236,11 @@ components:
       properties:
         person_type:
           $ref: '#/components/schemas/PersonType'
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: "UUID idempotente para altas offline desde la app móvil."
         tax_name:
           type: string
           example: "Juan Pérez García"
@@ -314,6 +340,11 @@ components:
       properties:
         person_type:
           $ref: '#/components/schemas/PersonType'
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: "UUID idempotente para altas offline desde la app móvil."
         tax_name:
           type: string
           example: "Juan Pérez García"
@@ -472,6 +503,8 @@ components:
         subject_id:
           type: integer
           example: 10
+        supplier_type:
+          $ref: '#/components/schemas/ProviderRelationType'
         activity:
           type: string
           example: "GASTOS GENERALES"
@@ -531,6 +564,12 @@ components:
 
     CountryCode:
       type: string
+      enum:
+        - es
+        - pt
+        - en
+        - fr
+        - de
       example: "es"
       description: "ISO country code in lowercase (e.g., 'es', 'pt', 'en')."
 
@@ -665,6 +704,14 @@ components:
         timezone:
           type: string
           example: "Europe/Madrid"
+        logo:
+          type: string
+          nullable: true
+          description: "Cadena Base64 o URI del logotipo"
+        logo_name:
+          type: string
+          maxLength: 255
+          nullable: true
         is_active:
           type: boolean
           default: true
@@ -682,6 +729,10 @@ components:
         logo:
           type: string
           description: "Base64 or URI for updating the logo"
+        logo_name:
+          type: string
+          maxLength: 255
+          nullable: true
         is_active:
           type: boolean
 
@@ -1026,6 +1077,10 @@ components:
           type: string
           description: "Cadena de imagen codificada en Base64"
           example: "data:image/jpeg;base64,/9j/4AAQSkZJR..."
+        profile_image_name:
+          type: string
+          maxLength: 255
+          nullable: true
         address:
           $ref: '#/components/schemas/Address'
         role_id:
@@ -1061,6 +1116,13 @@ components:
         profile_image:
           type: string
           description: "Base64 encoded image string for update"
+        profile_image_name:
+          type: string
+          maxLength: 255
+          nullable: true
+        email_verified:
+          type: boolean
+          nullable: true
         address:
           $ref: '#/components/schemas/Address'
         role_id:
@@ -1290,8 +1352,7 @@ components:
         code:
           type: string
           example: "101"
-          description: "Código único por país (country_code, code)."
-          description: "Código identificativo de la tarea (incluido si withCosts=true)."
+          description: "Código identificativo de la tarea, único por país (country_code, code) (incluido si withCosts=true)."
         type:
           type: string
           example: "Recolección"
@@ -1302,6 +1363,18 @@ components:
             $ref: '#/components/schemas/CostUnit'
           example: ["HOUR", "KG"]
           description: "Unidades de coste/tarificación admitidas por la tarea (incluido si withCosts=true)."
+        requires_crew:
+          type: boolean
+          example: true
+        is_external:
+          type: boolean
+          example: false
+        requires_vehicle:
+          type: boolean
+          example: false
+        requires_implement:
+          type: boolean
+          example: false
 
 
     # CAMBIO POSTERIOR (Mayo 2026): unit_of_measure reemplazado por cost_units[].
@@ -1368,6 +1441,10 @@ components:
           type: boolean
           example: false
           description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
+        is_irrigation:
+          type: boolean
+          example: false
+          description: "Indica si la tarea imputa sobre sectores de riego (layer_parcel_irrigations). Incompatible con is_fillings = true."
         notes:
           type: string
           nullable: true
@@ -1444,6 +1521,10 @@ components:
           type: boolean
           default: false
           description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
+        is_irrigation:
+          type: boolean
+          default: false
+          description: "Indica si la tarea imputa sobre sectores de riego (layer_parcel_irrigations). Incompatible con is_fillings = true (422)."
         notes:
           type: string
         is_active:
@@ -1457,6 +1538,9 @@ components:
       properties:
         country_code:
           $ref: '#/components/schemas/CountryCode'
+        code:
+          type: string
+          maxLength: 255
         concept:
           type: string
         task_type_id:
@@ -1494,6 +1578,9 @@ components:
         is_fillings:
           type: boolean
           description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
+        is_irrigation:
+          type: boolean
+          description: "Indica si la tarea imputa sobre sectores de riego (layer_parcel_irrigations). Incompatible con is_fillings = true (422)."
         notes:
           type: string
         is_active:
@@ -1569,6 +1656,8 @@ components:
     UpdateCampaignRequest:
       type: object
       properties:
+        project_id:
+          type: integer
         name:
           type: string
           example: "Campaña Olivar 2026/2027"
@@ -1695,6 +1784,8 @@ components:
     UpdateFarmRequest:
       type: object
       properties:
+        campaign_id:
+          type: integer
         name:
           type: string
           example: "Finca Los Llanos"
@@ -1730,6 +1821,9 @@ components:
           example: 5.25
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
+        source_data:
+          type: object
+          nullable: true
         entity_id:
           type: integer
           example: 1
@@ -1765,6 +1859,9 @@ components:
           example: 5.25
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
+        source_data:
+          type: object
+          nullable: true
         entity_id:
           type: integer
           example: 1
@@ -1791,6 +1888,9 @@ components:
           example: 5.25
         geometry:
           $ref: '#/components/schemas/GeoPolygon'
+        source_data:
+          type: object
+          nullable: true
         entity_id:
           type: integer
           example: 1
@@ -1829,6 +1929,11 @@ components:
           items:
             type: integer
           example: [10, 12, 15]
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
           description: "IDs de tareas asignadas a este Centro de Coste"
         nature:
           type: string
@@ -1891,6 +1996,11 @@ components:
           items:
             type: integer
           example: [10, 12, 15]
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
         nature:
           type: string
           enum: [PRODUCTIVE, UNPRODUCTIVE]
@@ -1940,6 +2050,11 @@ components:
           items:
             type: integer
           example: [10, 12, 15]
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
         nature:
           type: string
           enum: [PRODUCTIVE, UNPRODUCTIVE]
@@ -1972,6 +2087,11 @@ components:
           items:
             type: integer
           example: [10, 12, 15]
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
           description: "Nuevas tareas asignadas al centro de coste de cultivo"
 
     # -----------------------------------------------------------
@@ -2049,9 +2169,8 @@ components:
       type: object
       required:
         - farm_id
-        - sigpac_overlaps
         - geometry
-        - name
+        - irrigation_type
       properties:
         farm_id:
           type: integer
@@ -2073,24 +2192,30 @@ components:
           example: 3.2
         name:
           type: string
+          nullable: true
           example: "Riego 01"
         cost_center_name:
           type: string
           nullable: true
           example: "Centro de Coste Riego A"
+        irrigation_type:
+          type: string
+          maxLength: 50
+          example: "DRIP"
+        crop_type:
+          type: string
+          maxLength: 100
+          nullable: true
         task_ids:
           type: array
           items:
             type: integer
           example: [5, 8]
-        flow_rate_m3h:
-          type: number
-          format: float
-          example: 50.0
-        injection_speed:
-          type: number
-          format: float
-          example: 2.5
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
 
     UpdateLayerParcelIrrigationRequest:
       type: object
@@ -2115,24 +2240,30 @@ components:
           example: 3.2
         name:
           type: string
+          nullable: true
           example: "Riego 01"
         cost_center_name:
           type: string
           nullable: true
           example: "Centro de Coste Riego A"
+        irrigation_type:
+          type: string
+          maxLength: 50
+          example: "DRIP"
+        crop_type:
+          type: string
+          maxLength: 100
+          nullable: true
         task_ids:
           type: array
           items:
             type: integer
           example: [5, 8]
-        flow_rate_m3h:
-          type: number
-          format: float
-          example: 50.0
-        injection_speed:
-          type: number
-          format: float
-          example: 2.5
+        task_enabled:
+          type: array
+          nullable: true
+          items:
+            type: boolean
 
     SetIrrigationParcelTasksRequest:
       type: object
@@ -2356,9 +2487,11 @@ components:
           format: date
           nullable: true
           example: "2015-03-20"
-        is_active:
-          type: boolean
-          default: true
+        deregistered_at:
+          type: string
+          format: date
+          nullable: true
+          example: null
 
     UpdateCropVarietyRequest:
       type: object
@@ -2391,9 +2524,6 @@ components:
           format: date
           nullable: true
           example: null
-        is_active:
-          type: boolean
-          example: true
 
     # -----------------------------------------------------------
     # 13. WORKER CONTRACTS & RATES (Contratos laborales y tarifas)
@@ -2411,7 +2541,8 @@ components:
       enum:
         - ETT
         - SUBCONTRACT
-      description: "Modalidad de relación con el proveedor externo: ETT o SUBCONTRACT"
+        - MACHINERY_OPERATOR
+      description: "Modalidad de relación con el proveedor externo: ETT, SUBCONTRACT o MACHINERY_OPERATOR"
 
     ContractRateDto:
       type: object
@@ -2503,8 +2634,9 @@ components:
           description: "ID de la parcela de cultivo / centro de coste"
         pyg_account:
           type: string
+          nullable: true
           example: "6400001"
-          description: "Código analítico de cuenta PyG"
+          description: "Código analítico de cuenta PyG (nullable únicamente en MACHINERY_OPERATOR)"
         provider_subject_id:
           type: integer
           nullable: true
@@ -2634,6 +2766,9 @@ components:
         has_app_access:
           type: boolean
           example: true
+        environment_access:
+          $ref: '#/components/schemas/Environment'
+          nullable: true
         position_id:
           type: integer
           nullable: true
@@ -2667,6 +2802,16 @@ components:
           type: string
           format: date
           example: "2026-01-01"
+        termination_date:
+          type: string
+          format: date
+          nullable: true
+          example: null
+        termination_reason:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: null
         rates:
           type: array
           minItems: 1
@@ -2685,6 +2830,9 @@ components:
         has_app_access:
           type: boolean
           example: true
+        environment_access:
+          $ref: '#/components/schemas/Environment'
+          nullable: true
         position_id:
           type: integer
           nullable: true
@@ -2714,6 +2862,10 @@ components:
           items:
             type: number
           example: [8, 8, 8, 8, 8, 4, 0]
+        start_date:
+          type: string
+          format: date
+          example: "2026-01-01"
         termination_date:
           type: string
           format: date
@@ -2860,6 +3012,8 @@ components:
         - PRODUCTION
         - SALES
         - GENERAL
+        - PRODUCTION_GENERAL
+        - NOT_APPLICABLE
 
     InsurancePaymentFrequency:
       type: string
@@ -3237,6 +3391,10 @@ components:
           example: 3000.0
         activity:
           $ref: '#/components/schemas/AssetActivity'
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
 
     AssetListItemDto:
       type: object
@@ -3265,6 +3423,23 @@ components:
           format: float
           nullable: true
           example: 3500.0
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
+        assigned_employee:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+              example: 310
+            name:
+              type: string
+              example: "Carlos"
+            last_names:
+              type: string
+              example: "Ruiz"
         subject:
           type: object
           properties:
@@ -3373,6 +3548,23 @@ components:
         subject_id:
           type: integer
           example: 1
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
+        assigned_employee:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+              example: 310
+            name:
+              type: string
+              example: "Carlos"
+            last_names:
+              type: string
+              example: "Ruiz"
         subject:
           type: object
           properties:
@@ -3508,6 +3700,23 @@ components:
           example: 3000.0
         activity:
           $ref: '#/components/schemas/AssetActivity'
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
+        assigned_employee:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+              example: 310
+            name:
+              type: string
+              example: "Carlos"
+            last_names:
+              type: string
+              example: "Ruiz"
         owner_id:
           type: integer
           example: 1
@@ -3663,6 +3872,11 @@ components:
           type: integer
           example: 1
           description: "ID del Ente Administrativo (si FIXED) o Proveedor (si EVENTUAL)"
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
+          description: "ID del sujeto empleado externo asignado al activo (solo EVENTUAL, nullable en aperos/remolques)"
         start_date:
           type: string
           format: date
@@ -3691,6 +3905,10 @@ components:
           type: integer
           nullable: true
           example: 800
+        is_active:
+          type: boolean
+          nullable: true
+          default: true
         hourly_amortization_rate:
           type: number
           format: float
@@ -3734,6 +3952,10 @@ components:
         subject_id:
           type: integer
           example: 1
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
         start_date:
           type: string
           format: date
@@ -4559,8 +4781,7 @@ components:
           nullable: true
           example: 2
         product_type:
-          type: string
-          enum: [GASOIL, WATER, FERTILIZER_LIQUID, PHYTOSANITARY_MIX, OTHER_BULK]
+          $ref: '#/components/schemas/TankProductType'
           example: "FERTILIZER_LIQUID"
         capacity_liters:
           type: number
@@ -4582,6 +4803,15 @@ components:
         name:
           type: string
           example: "Depósito Gasoil B - Nave Central (Aforado)"
+        address:
+          $ref: '#/components/schemas/Address'
+          nullable: true
+        farm_id:
+          type: integer
+          nullable: true
+          example: 2
+        product_type:
+          $ref: '#/components/schemas/TankProductType'
         capacity_liters:
           type: number
           format: float
@@ -4966,6 +5196,245 @@ components:
       enum: [OPEN, CLOSED, VALIDATED]
       example: "OPEN"
 
+    CrewDailyCalendarItemDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2026-10-09"
+        status:
+          type: string
+          enum: [RED, ORANGE, GREEN, VALIDATED]
+          example: "ORANGE"
+        crews_count:
+          type: integer
+          example: 3
+
+    CrewDailyBatchSummaryDto:
+      type: object
+      properties:
+        closure_batch_uuid:
+          type: string
+          format: uuid
+        campaign_id:
+          type: integer
+        layer_parcel_crop_id:
+          type: integer
+        parcel_name:
+          type: string
+        status:
+          $ref: "#/components/schemas/TaskLogStatus"
+        row_version:
+          type: integer
+        trees_count:
+          type: integer
+          nullable: true
+        worked_area_ha:
+          type: number
+          format: float
+          nullable: true
+
+    CrewDailyByDateItemDto:
+      type: object
+      properties:
+        crew_daily_id:
+          type: integer
+        crew_id:
+          type: integer
+        crew_code:
+          type: string
+        crew_name:
+          type: string
+        workers_count:
+          type: integer
+        completion_status:
+          type: string
+          enum: [UNSTARTED, PARTIAL, COMPLETE, VALIDATED]
+        pending_eventuals:
+          type: array
+          items:
+            type: object
+            properties:
+              subject_id:
+                type: integer
+              full_name:
+                type: string
+              pending_hours:
+                type: number
+                format: float
+        pending_ett:
+          type: array
+          items:
+            type: object
+            properties:
+              provider_subject_id:
+                type: integer
+              provider_name:
+                type: string
+              roll_call_workers_count:
+                type: integer
+              pending_hours:
+                type: number
+                format: float
+        batches:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrewDailyBatchSummaryDto"
+
+    UpsertCrewDailyBatchRequest:
+      type: object
+      required: [closure_batch_uuid, campaign_id, layer_parcel_crop_id, status]
+      properties:
+        closure_batch_uuid:
+          type: string
+          format: uuid
+        row_version:
+          type: integer
+          nullable: true
+        campaign_id:
+          type: integer
+        layer_parcel_crop_id:
+          type: integer
+        status:
+          type: string
+          enum: [DRAFT, PENDING_VALIDATION]
+        trees_count:
+          type: integer
+          nullable: true
+        worked_area_ha:
+          type: number
+          format: float
+          nullable: true
+        eventuals:
+          type: array
+          items:
+            type: object
+            required: [subject_id, task_id, regular_hours]
+            properties:
+              subject_id:
+                type: integer
+              task_id:
+                type: integer
+              regular_hours:
+                type: number
+                format: float
+        ett:
+          type: array
+          items:
+            type: object
+            required: [provider_subject_id, task_id, nominal_hours, workers_count]
+            properties:
+              provider_subject_id:
+                type: integer
+              task_id:
+                type: integer
+              nominal_hours:
+                type: number
+                format: float
+              workers_count:
+                type: integer
+              file_id:
+                type: string
+                format: uuid
+                nullable: true
+        external_machinery:
+          type: array
+          items:
+            type: object
+            required: [provider_subject_id, vehicle_asset_id, task_id, regular_hours]
+            properties:
+              provider_subject_id:
+                type: integer
+              vehicle_asset_id:
+                type: integer
+              task_id:
+                type: integer
+              subject_id:
+                type: integer
+                nullable: true
+              regular_hours:
+                type: number
+                format: float
+              fuel_liters:
+                type: number
+                format: float
+                nullable: true
+              fuel_from_own_warehouse:
+                type: boolean
+                default: false
+              fuel_tank_id:
+                type: integer
+                nullable: true
+              file_id:
+                type: string
+                format: uuid
+                nullable: true
+
+    CrewDailyBatchDetailDto:
+      allOf:
+        - $ref: "#/components/schemas/UpsertCrewDailyBatchRequest"
+        - type: object
+          properties:
+            crew_daily_id:
+              type: integer
+            status:
+              $ref: "#/components/schemas/TaskLogStatus"
+            ett:
+              type: array
+              items:
+                type: object
+                properties:
+                  provider_subject_id:
+                    type: integer
+                  task_id:
+                    type: integer
+                  nominal_hours:
+                    type: number
+                    format: float
+                  workers_count:
+                    type: integer
+                  file_id:
+                    type: string
+                    format: uuid
+                    nullable: true
+                  file_name:
+                    type: string
+                    nullable: true
+            external_machinery:
+              type: array
+              items:
+                type: object
+                properties:
+                  provider_subject_id:
+                    type: integer
+                  vehicle_asset_id:
+                    type: integer
+                  task_id:
+                    type: integer
+                  subject_id:
+                    type: integer
+                    nullable: true
+                  regular_hours:
+                    type: number
+                    format: float
+                  fuel_liters:
+                    type: number
+                    format: float
+                    nullable: true
+                  fuel_from_own_warehouse:
+                    type: boolean
+                  fuel_tank_id:
+                    type: integer
+                    nullable: true
+                  file_id:
+                    type: string
+                    format: uuid
+                    nullable: true
+                  file_name:
+                    type: string
+                    nullable: true
+
     AttendanceStatus:
       type: string
       enum: [PRESENT, ABSENT, JUSTIFIED, LATE]
@@ -5068,6 +5537,14 @@ components:
         worker_type:
           $ref: "#/components/schemas/ContractType"
           example: "FIXED"
+        provider_subject_id:
+          type: integer
+          nullable: true
+          example: 40
+        relationship_type:
+          $ref: "#/components/schemas/ProviderRelationType"
+          nullable: true
+          example: "ETT"
         attendance_status:
           $ref: "#/components/schemas/AttendanceStatus"
           example: "PRESENT"
@@ -5231,6 +5708,14 @@ components:
         worker_type:
           $ref: "#/components/schemas/ContractType"
           example: "FIXED"
+        provider_subject_id:
+          type: integer
+          nullable: true
+          example: 40
+        relationship_type:
+          $ref: "#/components/schemas/ProviderRelationType"
+          nullable: true
+          example: "ETT"
         attendance_status:
           $ref: "#/components/schemas/AttendanceStatus"
           example: "PRESENT"
@@ -5261,6 +5746,10 @@ components:
           type: string
           nullable: true
           example: "b82e4a1f-9c7d-41a2-b3e5-9876543210ab"
+        row_version:
+          type: integer
+          nullable: true
+          example: 1
         crew_daily_id:
           type: integer
           nullable: true
@@ -5309,8 +5798,8 @@ components:
       required:
         - project_id
         - name
-        - last_names
         - national_id
+        - position_id
       properties:
         client_uuid:
           type: string
@@ -5324,6 +5813,7 @@ components:
           example: "Ahmed"
         last_names:
           type: string
+          nullable: true
           example: "El Mansouri"
         national_id:
           type: string
@@ -5332,6 +5822,9 @@ components:
           type: string
           nullable: true
           example: "+34600112233"
+        position_id:
+          type: integer
+          example: 3
         worker_type:
           $ref: "#/components/schemas/ContractType"
           example: "EVENTUAL"
@@ -5339,14 +5832,10 @@ components:
           type: integer
           nullable: true
           example: null
-        standard_hours:
-          type: number
-          format: float
-          default: 8.00
-          example: 8.00
         contract_start_date:
           type: string
           format: date
+          nullable: true
           example: "2026-10-09"
 
     WorkerQuickCreateDto:
@@ -5441,8 +5930,13 @@ components:
           type: string
         supplier_type:
           type: string
-          enum: [ETT, SUBCONTRACT]
+          enum: [ETT, SUBCONTRACT, MACHINERY_OPERATOR]
           nullable: true
+        task_ids:
+          type: array
+          items:
+            type: integer
+          description: "IDs de tareas con tarifa vigente en project_provider_rates para el proyecto (sin importes €)"
         is_active:
           type: boolean
 
@@ -5495,7 +5989,7 @@ components:
           enum: [FIXED, EVENTUAL, EXTERNAL]
         relationship_type:
           type: string
-          enum: [ETT, SUBCONTRACT]
+          enum: [ETT, SUBCONTRACT, MACHINERY_OPERATOR]
           nullable: true
         tax_name:
           type: string
@@ -5660,6 +6154,10 @@ components:
         code:
           type: string
           example: "A-1"
+        employee_subject_id:
+          type: integer
+          nullable: true
+          example: 310
         name:
           type: string
           example: "Atomizador Mañez y Lozano 3500 L"
@@ -5731,6 +6229,7 @@ components:
         - next_campaign
         - split_by_plots
         - is_fillings
+        - is_irrigation
         - cost_units
         - is_active
       properties:
@@ -5769,6 +6268,9 @@ components:
         is_fillings:
           type: boolean
           description: "Indica si la tarea requiere bucle de llenado/portes con porcentaje y prorrateo de horas."
+        is_irrigation:
+          type: boolean
+          description: "Indica si la tarea imputa sobre sectores de riego (layer_parcel_irrigations). Incompatible con is_fillings = true (422)."
         cost_units:
           type: array
           items:
@@ -5827,11 +6329,22 @@ components:
           format: float
           nullable: true
           example: null
+        trees_count:
+          type: integer
+          nullable: true
+          example: 300
+          description: "Dato estadístico único por bloque; no hacer SUM bruto fila a fila"
         allocated_percentage:
           type: number
           format: float
           nullable: true
           example: 50.0
+        recorded_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-08-17T10:30:00Z"
+          description: "Hora del dispositivo por cada descarga/origen en is_fillings"
 
     TaskLogTreatmentProductDto:
       type: object
@@ -5927,9 +6440,14 @@ components:
           items:
             $ref: "#/components/schemas/TaskLogTreatmentProductDto"
 
+    TaskLogBillingSource:
+      type: string
+      enum: [OWN_WORKER, ETT_WORKER, EXTERNAL_MACHINERY]
+      example: "OWN_WORKER"
+
     UpsertTaskLogRequest:
       type: object
-      required: [campaign_id, work_date, subject_id, task_id, regular_hours, extra_hours]
+      required: [campaign_id, work_date, task_id, regular_hours, extra_hours]
       properties:
         id:
           type: integer
@@ -5956,14 +6474,26 @@ components:
           example: "2026-08-17"
         subject_id:
           type: integer
+          nullable: true
           example: 42
         contract_id:
           type: integer
           nullable: true
           example: 15
+        crew_daily_id:
+          type: integer
+          nullable: true
+          example: 84
+        closure_batch_uuid:
+          type: string
+          format: uuid
+          nullable: true
+          example: "a1111111-2222-4333-8444-555555555555"
         task_id:
           type: integer
           example: 10
+        billing_source:
+          $ref: "#/components/schemas/TaskLogBillingSource"
         provider_subject_id:
           type: integer
           nullable: true
@@ -5974,6 +6504,12 @@ components:
           nullable: true
           example: null
           description: "Albarán asociado si tasks.generates_delivery_note = true"
+        file_id:
+          type: string
+          format: uuid
+          nullable: true
+          example: "9f8e7d6c-1111-4222-8333-444444444444"
+          description: "Albarán o justificante adjunto en files (ETT / maquinaria externa)"
         vehicle_asset_id:
           type: integer
           nullable: true
@@ -5991,6 +6527,9 @@ components:
           format: float
           nullable: true
           example: null
+        fuel_from_own_warehouse:
+          type: boolean
+          default: false
         regular_hours:
           type: number
           format: float
@@ -6035,6 +6574,11 @@ components:
         - $ref: "#/components/schemas/UpsertTaskLogRequest"
         - type: object
           properties:
+            created_by_user_id:
+              type: integer
+              nullable: true
+              readOnly: true
+              example: 42
             task:
               $ref: "#/components/schemas/TaskDto"
 
@@ -6082,6 +6626,11 @@ components:
           type: string
           nullable: true
           example: null
+        created_by_user_id:
+          type: integer
+          nullable: true
+          readOnly: true
+          example: 42
         can_delete:
           type: boolean
           example: true
@@ -6362,6 +6911,21 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SyncGeneralProductItem"
+        crew_dailies:
+          type: array
+          description: "Ventana de últimos 7 días activos con movimientos"
+          items:
+            $ref: "#/components/schemas/CrewDailyDto"
+        crew_daily_workers:
+          type: array
+          description: "Asistentes de los últimos 7 días activos con movimientos"
+          items:
+            $ref: "#/components/schemas/CrewDailyWorkerDto"
+        crew_task_logs:
+          type: array
+          description: "Partes de cuadrilla de los últimos 7 días activos con movimientos"
+          items:
+            $ref: "#/components/schemas/TaskLogDetailDto"
 
     SyncBootstrapResponse:
       type: object
@@ -6452,6 +7016,621 @@ components:
           nullable: true
         data:
           $ref: "#/components/schemas/SyncDeltaData"
+
+    BaseUnit:
+      type: string
+      description: "Unidad base de medida física"
+      enum:
+        - L
+        - ML
+        - KG
+        - G
+        - UD
+        - M
+        - M2
+        - M3
+
+    StockProductType:
+      type: string
+      enum:
+        - PHYTOSANITARY
+        - FERTILIZER
+        - GENERAL
+
+    StockTargetType:
+      type: string
+      enum:
+        - WAREHOUSE
+        - TANK
+
+    MovementType:
+      type: string
+      enum:
+        - IN_DELIVERY
+        - OUT_TASK
+        - OUT_MANUAL
+        - ADJUSTMENT
+
+    MovementOriginType:
+      type: string
+      enum:
+        - DELIVERY_NOTE
+        - TASK_LOG
+        - MANUAL_OPERATION
+        - INVENTORY_AUDIT
+
+    PackageType:
+      type: string
+      enum:
+        - BOTE
+        - GARRAFA
+        - BIDON
+        - SACO
+        - IBC
+        - CAJA
+        - PALLET
+        - UNIT
+
+    TankProductType:
+      type: string
+      enum:
+        - GASOIL
+        - WATER
+        - FERTILIZER_LIQUID
+        - PHYTOSANITARY_MIX
+        - OTHER_BULK
+
+    SyncAuditAction:
+      type: string
+      enum:
+        - PULL_BOOTSTRAP
+        - PULL_DELTA
+        - PUSH_MUTATION
+        - VALIDATE
+
+    SyncAuditStatus:
+      type: string
+      enum:
+        - SUCCESS
+        - NETWORK_RETRY
+        - VALIDATION_ERROR
+        - CONFLICT
+        - SERVER_ERROR
+
+    UpdateProjectAssetTasksRequest:
+      type: object
+      required:
+        - task_ids
+      properties:
+        task_ids:
+          type: array
+          description: "Listado completo de IDs de tareas activas asignadas al activo en el proyecto"
+          items:
+            type: integer
+
+    StockMovementAppCreateRequest:
+      type: object
+      required:
+        - client_uuid
+        - project_id
+        - target_type
+        - target_id
+        - product_type
+        - movement_type
+        - quantity
+        - unit_measure
+        - origin_type
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        project_id:
+          type: integer
+          minimum: 1
+        provider_subject_id:
+          type: integer
+          nullable: true
+        target_type:
+          $ref: "#/components/schemas/StockTargetType"
+        target_id:
+          type: integer
+          minimum: 1
+        product_type:
+          $ref: "#/components/schemas/StockProductType"
+        phytosanitary_product_id:
+          type: integer
+          nullable: true
+        fertilizer_product_id:
+          type: integer
+          nullable: true
+        general_product_id:
+          type: integer
+          nullable: true
+        movement_type:
+          type: string
+          enum:
+            - OUT_TASK
+            - OUT_MANUAL
+            - OUT_EXTERNAL_FUEL
+            - IN_EXTERNAL_FUEL_RETURN
+            - OUT_LOSS
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 99999999.9999
+        unit_measure:
+          $ref: "#/components/schemas/BaseUnit"
+        origin_type:
+          $ref: "#/components/schemas/MovementOriginType"
+        origin_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+
+    DeliveryNoteAppItemInput:
+      type: object
+      required:
+        - target_type
+        - target_id
+        - product_type
+        - product_name
+        - base_unit
+        - quantity
+        - total_net_quantity
+      properties:
+        target_type:
+          $ref: "#/components/schemas/StockTargetType"
+        target_id:
+          type: integer
+          minimum: 1
+        product_type:
+          $ref: "#/components/schemas/StockProductType"
+        phytosanitary_product_id:
+          type: integer
+          nullable: true
+        fertilizer_product_id:
+          type: integer
+          nullable: true
+        general_product_id:
+          type: integer
+          nullable: true
+        product_name:
+          type: string
+          maxLength: 255
+        package_type:
+          allOf:
+            - $ref: "#/components/schemas/PackageType"
+          nullable: true
+        package_format:
+          type: string
+          maxLength: 100
+          nullable: true
+        unit_capacity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 999999.9999
+          nullable: true
+        base_unit:
+          $ref: "#/components/schemas/BaseUnit"
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 9999999999.99
+        total_net_quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 99999999.9999
+        unit_price:
+          type: number
+          minimum: 0
+          maximum: 999999.9999
+          nullable: true
+        subtotal:
+          type: number
+          minimum: 0
+          maximum: 9999999999.99
+          nullable: true
+        batch_number:
+          type: string
+          maxLength: 100
+          nullable: true
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+
+    DeliveryNoteAppCreateRequest:
+      type: object
+      required:
+        - client_uuid
+        - project_id
+        - supplier_id
+        - delivery_note_number
+        - reception_date
+        - items
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        project_id:
+          type: integer
+          minimum: 1
+        supplier_id:
+          type: integer
+        delivery_note_number:
+          type: string
+          maxLength: 100
+        reception_date:
+          type: string
+          format: date
+        billing_date:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/DeliveryNoteAppItemInput"
+
+    TelemetrySyncLogItem:
+      type: object
+      required:
+        - project_id
+        - entity_type
+        - action
+        - status
+        - http_code
+        - latency_ms
+        - created_at
+      properties:
+        project_id:
+          type: integer
+          minimum: 1
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+        entity_type:
+          type: string
+          maxLength: 50
+        action:
+          $ref: "#/components/schemas/SyncAuditAction"
+        status:
+          $ref: "#/components/schemas/SyncAuditStatus"
+        http_code:
+          type: integer
+          minimum: 0
+          maximum: 65535
+        latency_ms:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+        error_details:
+          type: object
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    TelemetrySyncLogsRequest:
+      type: object
+      required:
+        - device_id
+        - app_version
+        - logs
+      properties:
+        device_id:
+          type: string
+          maxLength: 100
+        app_version:
+          type: string
+          maxLength: 20
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TelemetrySyncLogItem"
+
+    # ---------------------------------------------------------
+    # CULTIVOS OPERATIVOS Y MOTOR DE FÓRMULAS (CAPA 2)
+    # ---------------------------------------------------------
+    FormulaTargetScope:
+      type: string
+      enum: [LIQUIDATION, SERVICE, TICKET_KPI]
+
+    FormulaStepScope:
+      type: string
+      enum: [TICKET, CATEGORY, LIQUIDATION]
+
+    FormulaOutputRole:
+      type: string
+      enum: [INTERMEDIATE, TICKET_SUBTOTAL, SERVICE_COST, LIQUIDATION_TOTAL, SUMMARY_KPI]
+
+    KgTicketMode:
+      type: string
+      enum: [MANUAL, SUM_CATEGORIES]
+
+    QualityFieldDataType:
+      type: string
+      enum: [DECIMAL, PERCENTAGE, INTEGER, TEXT]
+
+    ServiceInputKind:
+      type: string
+      enum: [NUMBER, RANGES, INFO]
+
+    FormulaTokenDto:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [field, step, op, const]
+        group:
+          type: string
+          enum: [system, quality, service]
+        key:
+          type: string
+        stepKey:
+          type: string
+        value:
+          oneOf:
+            - type: string
+            - type: number
+
+    CalculationFormulaStepDto:
+      type: object
+      required: [step_order, result_key, label, scope, output_role, expression_tokens]
+      properties:
+        id:
+          type: integer
+        step_order:
+          type: integer
+        result_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 150
+        scope:
+          $ref: "#/components/schemas/FormulaStepScope"
+        output_role:
+          $ref: "#/components/schemas/FormulaOutputRole"
+        expression_tokens:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormulaTokenDto"
+
+    CalculationFormulaDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        target_scope:
+          $ref: "#/components/schemas/FormulaTargetScope"
+        description:
+          type: string
+          nullable: true
+        supports_categories:
+          type: boolean
+        is_active:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationFormulaStepDto"
+        usage_summary:
+          type: object
+          properties:
+            crops:
+              type: array
+              items:
+                type: string
+            services:
+              type: array
+              items:
+                type: string
+            quality_fields:
+              type: array
+              items:
+                type: string
+
+    CalculationFormulaCreateRequest:
+      type: object
+      required: [name, target_scope, steps]
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        target_scope:
+          $ref: "#/components/schemas/FormulaTargetScope"
+        description:
+          type: string
+          nullable: true
+        supports_categories:
+          type: boolean
+          default: false
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationFormulaStepDto"
+
+    CalculationFormulaPatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+          nullable: true
+        supports_categories:
+          type: boolean
+        is_active:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationFormulaStepDto"
+
+    CalculationFormulaSimulateRequest:
+      type: object
+      required: [steps, sample_values]
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationFormulaStepDto"
+        sample_values:
+          type: object
+          additionalProperties:
+            type: number
+
+    AppCropCreateRequest:
+      type: object
+      required: [country_code, official_crop_type_id, name, pyg_account_code, kg_ticket_mode, liquidation_formula_id]
+      properties:
+        country_code:
+          type: string
+          maxLength: 2
+          example: "es"
+        official_crop_type_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 150
+        code_internal:
+          type: string
+          maxLength: 30
+          nullable: true
+        pyg_account_code:
+          type: string
+          maxLength: 20
+        kg_ticket_mode:
+          $ref: "#/components/schemas/KgTicketMode"
+        liquidation_formula_id:
+          type: integer
+
+    AppCropPatchRequest:
+      type: object
+      description: "Solo permite campos mutables tras el alta; country_code, official_crop_type_id, pyg_account_code y kg_ticket_mode son inmutables."
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        code_internal:
+          type: string
+          maxLength: 30
+          nullable: true
+        liquidation_formula_id:
+          type: integer
+        is_active:
+          type: boolean
+
+    AppCropQualityFieldCreateRequest:
+      type: object
+      required: [label, data_type]
+      properties:
+        app_crop_variety_id:
+          type: integer
+          nullable: true
+        field_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 150
+        data_type:
+          $ref: "#/components/schemas/QualityFieldDataType"
+        unit:
+          type: string
+          maxLength: 20
+          nullable: true
+        is_calculated:
+          type: boolean
+          default: false
+        formula_id:
+          type: integer
+          nullable: true
+        required_for_liquidation:
+          type: boolean
+          default: false
+        show_in_table_by_default:
+          type: boolean
+          default: true
+
+    AppCropLiquidationCategoryCreateRequest:
+      type: object
+      required: [label]
+      properties:
+        app_crop_variety_id:
+          type: integer
+          nullable: true
+        category_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 150
+        is_rejected_bucket:
+          type: boolean
+          default: false
+
+    AppCropServiceConceptCreateRequest:
+      type: object
+      required: [label, input_kind]
+      properties:
+        concept_key:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 150
+        input_kind:
+          $ref: "#/components/schemas/ServiceInputKind"
+        decimals:
+          type: integer
+          default: 2
+        formula_id:
+          type: integer
+          nullable: true
+
+    AppCropVarietyCreateRequest:
+      type: object
+      required: [official_crop_variety_id]
+      properties:
+        official_crop_variety_id:
+          type: integer
+        display_name:
+          type: string
+          maxLength: 150
+        reference_yield_pct:
+          type: number
+          nullable: true
+        pyg_account_override:
+          type: string
+          maxLength: 20
+          nullable: true
+
+    ReorderIdsRequest:
+      type: object
+      required: [ordered_ids]
+      properties:
+        ordered_ids:
+          type: array
+          items:
+            type: integer
 
   # ---------------------------------------------------------
   # 4. RUTAS (Endpoints)
@@ -6837,6 +8016,50 @@ paths:
                       data:
                         $ref: '#/components/schemas/Role'
 
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: "Rol no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Replace or update an existing role
+      description: Updates the name, type, or permissions of an existing role (Route::match(['patch', 'put'])).
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Unique identifier of the role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRoleRequest'
+      responses:
+        '200':
+          description: "Rol actualizado exitosamente"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Role'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -11679,6 +12902,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/projects/{projectId}/assets/{id}/tasks:
+    put:
+      summary: "Reemplazar tareas permitidas de un activo en el proyecto"
+      description: "Reemplaza el conjunto completo de tareas permitidas en project_asset_tasks para la asignación de activo indicada."
+      tags:
+        - ProjectAssets
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LangHeader'
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: "ID del proyecto."
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: "ID de la asignación en project_assets."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectAssetTasksRequest'
+      responses:
+        '200':
+          description: "Tareas del activo actualizadas exitosamente"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "SUCCESS"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      project_id:
+                        type: integer
+                      asset_id:
+                        type: integer
+                      task_ids:
+                        type: array
+                        items:
+                          type: integer
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: "Acceso denegado al proyecto"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: "Proyecto o asignación no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/assets/{id}:
     get:
       summary: "Obtener detalle completo de un activo"
@@ -14449,6 +15744,339 @@ paths:
                     type: string
                     example: "No se puede eliminar el trabajador de la cuadrilla porque ya tiene partes de trabajo o rendimientos imputados en esta jornada."
 
+  /api/projects/{projectId}/crews/daily/calendar:
+    get:
+      summary: "Calendario mensual de estado de bloques de cuadrillas"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "2026-10"
+      responses:
+        "200":
+          description: "Calendario recuperado"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_CALENDAR_RETRIEVED"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CrewDailyCalendarItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/projects/{projectId}/crews/daily/by-date/{date}:
+    get:
+      summary: "Resumen diario de cuadrillas con saldo al vuelo y bloques"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-10-09"
+      responses:
+        "200":
+          description: "Resumen de cuadrillas del día"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "DAILY_CREWS_BY_DATE_RETRIEVED"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CrewDailyByDateItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/projects/{projectId}/crews/daily/{crewDailyId}/batches:
+    get:
+      summary: "Listado de bloques de cierre de una jornada de cuadrilla"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: crewDailyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Bloques recuperados"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_BATCHES_RETRIEVED"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CrewDailyBatchSummaryDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: "Recurso no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: "Crear bloque de cierre de diario de cuadrilla (atómico, idempotente)"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: crewDailyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertCrewDailyBatchRequest"
+      responses:
+        "201":
+          description: "Bloque creado"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_BATCH_SAVED"
+                  data:
+                    $ref: "#/components/schemas/CrewDailyBatchDetailDto"
+        "409":
+          description: "Conflicto de versión o estado bloqueado (ROW_VERSION_CONFLICT / TASK_LOG_LOCKED_BY_ADMIN)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: "Error de validación (VALIDATION_ERROR / ETT_WORKERS_EXCEED_ROLL_CALL)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/projects/{projectId}/crews/daily/{crewDailyId}/batches/{batchUuid}:
+    get:
+      summary: "Detalle de un bloque de cierre de cuadrilla"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: crewDailyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: batchUuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Detalle del bloque"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_BATCH_RETRIEVED"
+                  data:
+                    $ref: "#/components/schemas/CrewDailyBatchDetailDto"
+        "404":
+          description: "Recurso no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: "Actualizar un bloque en estado DRAFT o REJECTED"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: crewDailyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: batchUuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertCrewDailyBatchRequest"
+      responses:
+        "200":
+          description: "Bloque actualizado"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_BATCH_SAVED"
+                  data:
+                    $ref: "#/components/schemas/CrewDailyBatchDetailDto"
+        "409":
+          description: "Conflicto de versión o estado bloqueado (ROW_VERSION_CONFLICT / TASK_LOG_LOCKED_BY_ADMIN)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: "Error de validación (VALIDATION_ERROR / ETT_WORKERS_EXCEED_ROLL_CALL)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: "Eliminar un bloque en estado DRAFT o REJECTED"
+      tags:
+        - Crew Daily
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: crewDailyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: batchUuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: row_version
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 2
+      responses:
+        "200":
+          description: "Bloque eliminado"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "CREW_BATCH_DELETED"
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
+        "409":
+          description: "Conflicto de versión o estado bloqueado (ROW_VERSION_CONFLICT / TASK_LOG_LOCKED_BY_ADMIN)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /api/workers/quick-create:
     post:
       summary: "Alta rápida de operario y precontrato en campo"
@@ -14593,6 +16221,12 @@ paths:
         - Sync & Realtime
       parameters:
         - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockMovementAppCreateRequest"
       responses:
         "201":
           description: "Movimiento de stock registrado"
@@ -14614,6 +16248,12 @@ paths:
         - Sync & Realtime
       parameters:
         - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryNoteAppCreateRequest"
       responses:
         "201":
           description: "Albarán registrado"
@@ -14635,6 +16275,12 @@ paths:
         - Sync & Realtime
       parameters:
         - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelemetrySyncLogsRequest"
       responses:
         "201":
           description: "Logs de telemetría registrados en sync_audit_logs"
@@ -14677,10 +16323,12 @@ paths:
                   layer_parcel_crop_id: 18
                   crew_daily_id: 7
                   allocated_percentage: 50.0
+                  recorded_at: "2026-08-17T09:45:00Z"
                 - client_uuid: "550e8400-e29b-41d4-a716-446655440002"
                   layer_parcel_crop_id: 22
                   crew_daily_id: 9
                   allocated_percentage: 50.0
+                  recorded_at: "2026-08-17T10:30:00Z"
               treatment: null
       responses:
         "200":
@@ -14786,3 +16434,1144 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: "Eliminar una imputación en estado DRAFT o REJECTED"
+      description: "Solo el usuario autor (created_by_user_id) puede borrar una imputación y únicamente en estado DRAFT o REJECTED; el encargado rechaza, nunca borra."
+      tags:
+        - Tasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 125
+        - name: row_version
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 1
+          description: "Versión optimista para evitar borrados concurrentes"
+      responses:
+        "200":
+          description: "Imputación eliminada correctamente"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          deleted:
+                            type: boolean
+                            example: true
+                          id:
+                            type: integer
+                            example: 125
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          description: "El usuario autenticado no es el autor del parte (FORBIDDEN_NOT_AUTHOR)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Imputación no encontrada (TASK_LOG_NOT_FOUND)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "Estado no borrable (VALIDATED / PENDING_VALIDATION) o conflicto de row_version"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/campaigns/list:
+    post:
+      summary: "Listado paginado de campañas (ListResourceRegistry)"
+      tags:
+        - Campaigns
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de campañas"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/CampaignDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/farms/list:
+    post:
+      summary: "Listado paginado de fincas (ListResourceRegistry)"
+      tags:
+        - Farms
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de fincas"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/FarmDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/files/list:
+    post:
+      summary: "Listado paginado de archivos (ListResourceRegistry)"
+      tags:
+        - Files
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de archivos"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/File"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/layer-parcel-crops/list:
+    post:
+      summary: "Listado paginado de parcelas de cultivo (ListResourceRegistry)"
+      tags:
+        - LayerParcelCrops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de parcelas de cultivo"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/LayerParcelCropDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/layer-parcel-irrigations/list:
+    post:
+      summary: "Listado paginado de parcelas de riego (ListResourceRegistry)"
+      tags:
+        - LayerParcelIrrigations
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de parcelas de riego"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/LayerParcelIrrigationDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/sigpac-plots/list:
+    post:
+      summary: "Listado paginado de recintos SIGPAC (ListResourceRegistry)"
+      tags:
+        - SigpacPlots
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRequest"
+      responses:
+        "200":
+          description: "Listado paginado de recintos SIGPAC"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      totalRegs:
+                        type: integer
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SigpacPlotDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/campaigns/simple-list:
+    get:
+      summary: "Listado simple de campañas (SimpleListResourceRegistry)"
+      tags:
+        - Campaigns
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de campañas"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SimpleListItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/farms/simple-list:
+    get:
+      summary: "Listado simple de fincas (SimpleListResourceRegistry)"
+      tags:
+        - Farms
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de fincas"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/FarmSimpleListItem"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/layer-parcel-crops/simple-list:
+    get:
+      summary: "Listado simple de parcelas de cultivo (SimpleListResourceRegistry)"
+      tags:
+        - LayerParcelCrops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de parcelas de cultivo"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SimpleListItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/layer-parcel-irrigations/simple-list:
+    get:
+      summary: "Listado simple de parcelas de riego (SimpleListResourceRegistry)"
+      tags:
+        - LayerParcelIrrigations
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de parcelas de riego"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SimpleListItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/projects/simple-list:
+    get:
+      summary: "Listado simple de proyectos (SimpleListResourceRegistry)"
+      tags:
+        - Projects
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de proyectos"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ProjectStub"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/sigpac-plots/simple-list:
+    get:
+      summary: "Listado simple de recintos SIGPAC (SimpleListResourceRegistry)"
+      tags:
+        - SigpacPlots
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de recintos SIGPAC"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SimpleListItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/users/simple-list:
+    get:
+      summary: "Listado simple de usuarios / empleados (SimpleListResourceRegistry)"
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Listado simple de usuarios"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/SimpleListItemDto"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  # =========================================================
+  # MOTOR DE FÓRMULAS REUTILIZABLES (/api/calculation-formulas)
+  # =========================================================
+  /api/calculation-formulas/system-fields:
+    get:
+      summary: "Campos base del sistema y operadores del motor de fórmulas"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      responses:
+        "200":
+          description: "Variables fijas y operadores permitidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas/list:
+    post:
+      summary: "Listado paginado de fórmulas con pasos y resumen de uso"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                target_scope:
+                  $ref: "#/components/schemas/FormulaTargetScope"
+                is_active:
+                  type: boolean
+                page:
+                  type: integer
+                per_page:
+                  type: integer
+      responses:
+        "200":
+          description: "Listado paginado de fórmulas"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas/simple-list:
+    get:
+      summary: "Desplegable de fórmulas con cálculo de compatibilidad contra app_crop_id"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: target_scope
+          in: query
+          schema:
+            $ref: "#/components/schemas/FormulaTargetScope"
+        - name: app_crop_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Lista simple con compatible y missing_fields"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas:
+    post:
+      summary: "Crear fórmula de cálculo reutilizable"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculationFormulaCreateRequest"
+      responses:
+        "201":
+          description: "Fórmula creada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas/{id}:
+    get:
+      summary: "Detalle de fórmula para constructor"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Detalle de la fórmula"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    patch:
+      summary: "Actualizar fórmula o activar/desactivar (409 si está en uso)"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculationFormulaPatchRequest"
+      responses:
+        "200":
+          description: "Fórmula actualizada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "409":
+          description: "Fórmula en uso al intentar desactivar"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas/{id}/clone:
+    post:
+      summary: "Clonar fórmula y sus pasos"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        "201":
+          description: "Fórmula clonada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/calculation-formulas/simulate:
+    post:
+      summary: "Simular ejecución de pasos de fórmula en vivo"
+      tags:
+        - Calculation Formulas
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculationFormulaSimulateRequest"
+      responses:
+        "200":
+          description: "Resultados por paso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  # =========================================================
+  # CULTIVOS OPERATIVOS (/api/app-crops)
+  # =========================================================
+  /api/app-crops/list:
+    post:
+      summary: "Listado paginado de cultivos operativos"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                country_code:
+                  type: string
+                is_active:
+                  type: boolean
+                page:
+                  type: integer
+                per_page:
+                  type: integer
+      responses:
+        "200":
+          description: "Listado paginado de cultivos operativos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app-crops/simple-list:
+    get:
+      summary: "Desplegable ligero de cultivos operativos"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: country_code
+          in: query
+          schema:
+            type: string
+        - name: only_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: "Lista simple de cultivos operativos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app-crops:
+    post:
+      summary: "Crear cultivo operativo"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropCreateRequest"
+      responses:
+        "201":
+          description: "Cultivo operativo creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app-crops/{id}:
+    get:
+      summary: "Ficha completa de cultivo operativo (6 pestañas)"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ficha completa del cultivo operativo"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    patch:
+      summary: "Actualizar nombre, código interno, fórmula o estado activo"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropPatchRequest"
+      responses:
+        "200":
+          description: "Cultivo actualizado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/app-crops/{cropId}/quality-fields:
+    post:
+      summary: "Crear campo de análisis 24h o KPI calculado (común o de variedad)"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropQualityFieldCreateRequest"
+      responses:
+        "201":
+          description: "Campo creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/app-crops/{cropId}/quality-fields/{id}:
+    patch:
+      summary: "Editar o activar/desactivar campo de análisis 24h o KPI"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: "Campo actualizado"
+
+  /api/app-crops/{cropId}/quality-fields/reorder:
+    patch:
+      summary: "Reordenar campos de análisis 24h"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderIdsRequest"
+      responses:
+        "200":
+          description: "Orden actualizado"
+
+  /api/app-crops/{cropId}/liquidation-categories:
+    post:
+      summary: "Crear categoría liquidable (común o de variedad)"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropLiquidationCategoryCreateRequest"
+      responses:
+        "201":
+          description: "Categoría creada"
+
+  /api/app-crops/{cropId}/liquidation-categories/{id}:
+    patch:
+      summary: "Editar o activar/desactivar categoría liquidable"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: "Categoría actualizada"
+
+  /api/app-crops/{cropId}/liquidation-categories/reorder:
+    patch:
+      summary: "Reordenar categorías liquidables"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderIdsRequest"
+      responses:
+        "200":
+          description: "Orden actualizado"
+
+  /api/app-crops/{cropId}/service-concepts:
+    post:
+      summary: "Crear concepto de servicio del cultivo"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropServiceConceptCreateRequest"
+      responses:
+        "201":
+          description: "Concepto de servicio creado"
+
+  /api/app-crops/{cropId}/service-concepts/{id}:
+    patch:
+      summary: "Editar o activar/desactivar concepto de servicio"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: "Concepto actualizado"
+
+  /api/app-crops/{cropId}/service-concepts/reorder:
+    patch:
+      summary: "Reordenar conceptos de servicio"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderIdsRequest"
+      responses:
+        "200":
+          description: "Orden actualizado"
+
+  /api/app-crops/{cropId}/varieties:
+    post:
+      summary: "Activar variedad oficial en el cultivo operativo"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCropVarietyCreateRequest"
+      responses:
+        "201":
+          description: "Variedad activada"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/app-crops/{cropId}/varieties/{id}:
+    patch:
+      summary: "Editar alias, rendimiento, override PYG o activar/desactivar variedad"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: "Variedad actualizada"
+
+  /api/app-crops/{cropId}/varieties/{varietyId}/effective-schema:
+    get:
+      summary: "Esquema efectivo fusionado (Cultivo + Variedad) para Tickets, Liquidaciones y Tarifas Cliente"
+      tags:
+        - App Crops
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LangHeader"
+        - name: cropId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: varietyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Esquema efectivo fusionado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"

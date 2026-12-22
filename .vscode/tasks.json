@@ -63,6 +63,70 @@
         "reveal": "silent",
         "close": true
       }
+    },
+    {
+      "type": "npm",
+      "script": "start",
+      "path": "laborebox-tests",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "typescript",
+        "source": "ts",
+        "applyTo": "closedDocuments",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}/laborebox-tests"
+        ],
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": {
+            "regexp": "(.*?)"
+          },
+          "endsPattern": {
+            "regexp": "bundle generation complete"
+          }
+        }
+      },
+      "label": "npm: start:tests",
+      "detail": "ng serve (port 4535)"
+    },
+    {
+      "type": "npm",
+      "script": "start:http",
+      "path": "laborebox-mcp",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "typescript",
+        "source": "ts",
+        "applyTo": "closedDocuments",
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": {
+            "regexp": "(.*?)"
+          },
+          "endsPattern": {
+            "regexp": "HTTP server listening on"
+          }
+        }
+      },
+      "label": "npm: start:mcp-http",
+      "detail": "laborebox-mcp HTTP bridge (port 3333)"
+    },
+    {
+      "label": "start: tests+mcp",
+      "dependsOn": ["npm: start:mcp-http", "npm: start:tests"],
+      "dependsOrder": "parallel"
+    },
+    {
+      "label": "stop: tests",
+      "type": "shell",
+      "command": "foreach ($p in 4535, 3333) { Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue } }",
+      "presentation": {
+        "reveal": "silent",
+        "close": true
+      }
     }
   ]
 }

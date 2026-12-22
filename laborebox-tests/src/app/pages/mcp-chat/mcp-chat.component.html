@@ -1,0 +1,166 @@
+<div class="chat-page">
+  <header class="chat-header">
+    <div>
+      <h2>Chat MCP (ai-studio)</h2>
+      <p>
+        Entorno activo:
+        <strong>{{ chat.mcpSession()?.env ?? session.currentEnv().label }}</strong>
+        ({{ chat.mcpSession()?.baseUrl ?? session.apiUrl() }}) ·
+        Rol: <strong>{{ chat.mcpSession()?.role ?? session.currentProfile().label }}</strong>
+      </p>
+    </div>
+
+    <div class="header-controls">
+      <div class="model-picker">
+        <label for="ai-studio-model">Modelo LLM</label>
+        <select
+          id="ai-studio-model"
+          [value]="chat.selectedModel()"
+          [disabled]="chat.isLoadingModels() || chat.models().length === 0"
+          (change)="onModelChange($event)"
+        >
+          @if (chat.models().length === 0) {
+            <option value="">Sin modelos disponibles</option>
+          } @else {
+            @for (m of chat.models(); track m.name) {
+              <option [value]="m.name">{{ m.name }}</option>
+            }
+          }
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="chat.isLoadingModels()"
+        (click)="chat.loadModels()"
+      >
+        {{ chat.isLoadingModels() ? 'Cargando...' : 'Recargar modelos' }}
+      </button>
+
+      <label class="cache-toggle" title="Reutiliza endpoints exitosos de preguntas similares">
+        <input type="checkbox" [checked]="chat.useCache()" (change)="onCacheToggle($event)" />
+        <span>Usar caché</span>
+      </label>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="chat.isClearingCache() || chat.cacheCount() === 0"
+        (click)="chat.clearRouteCache()"
+      >
+        Borrar caché ({{ chat.cacheCount() }})
+      </button>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="chat.messages().length === 0 || chat.isSending()"
+        (click)="chat.clearChat()"
+      >
+        Limpiar chat
+      </button>
+    </div>
+  </header>
+
+  @if (chat.lastError()) {
+    <div class="error-banner">
+      <strong>Error de conexión:</strong> {{ chat.lastError() }}
+    </div>
+  }
+
+  @if (voiceError()) {
+    <div class="error-banner">
+      <strong>Micrófono:</strong> {{ voiceError() }}
+    </div>
+  }
+
+  <div class="quick-prompts">
+    @for (qp of quickPrompts; track qp) {
+      <button
+        type="button"
+        class="chip-btn"
+        [disabled]="!chat.selectedModel() || chat.isSending()"
+        (click)="runQuickPrompt(qp)"
+      >
+        {{ qp }}
+      </button>
+    }
+  </div>
+
+  <section class="messages-panel">
+    @if (chat.messages().length === 0) {
+      <div class="empty-state">
+        Escribe una petición en lenguaje natural (por ejemplo: <em>"Lista las fincas de la campaña 1"</em> o
+        <em>"Crea una tarea con datos mock"</em>) y el modelo elegirá y llamará a las tools del MCP.
+      </div>
+    } @else {
+      @for (msg of chat.messages(); track msg.id) {
+        <article class="msg-card" [class.user]="msg.role === 'user'" [class.error]="!!msg.error">
+          <div class="msg-meta">
+            <span class="msg-author">
+              {{ msg.role === 'user' ? 'Tú' : msg.model || 'Asistente MCP' }}
+              @if (msg.cacheHit) {
+                <span class="cache-badge" [title]="'Similitud: ' + msg.cacheHit.similarity">
+                  ⚡ Caché
+                </span>
+              }
+            </span>
+            <span class="msg-time">{{ msg.timestamp }}</span>
+          </div>
+
+          <pre class="msg-body">{{ msg.content }}</pre>
+
+          @if (msg.toolCalls && msg.toolCalls.length > 0) {
+            <details class="tools-details">
+              <summary>
+                Tools ejecutadas ({{ msg.toolCalls.length }})
+              </summary>
+              <div class="tools-list">
+                @for (tc of msg.toolCalls; track $index) {
+                  <div class="tool-trace" [class.tool-error]="tc.isError">
+                    <div class="tool-trace-head">
+                      <code>{{ tc.tool }}</code>
+                      <span>{{ tc.durationMs }} ms</span>
+                    </div>
+                    <pre class="tool-trace-json">{{ tc.result }}</pre>
+                  </div>
+                }
+              </div>
+            </details>
+          }
+        </article>
+      }
+    }
+  </section>
+
+  <form class="composer" (submit)="$event.preventDefault(); onSend()">
+    <textarea
+      rows="3"
+      placeholder="Escribe o dicta tu petición para el MCP... (Enter para enviar, Shift+Enter para salto de línea)"
+      [value]="promptText()"
+      [disabled]="chat.isSending() || !chat.selectedModel()"
+      (input)="onPromptInput($event)"
+      (keydown)="onKeyDown($event)"
+    ></textarea>
+    @if (voiceSupported()) {
+      <button
+        type="button"
+        class="btn-voice"
+        [class.listening]="isListening()"
+        [disabled]="chat.isSending() || !chat.selectedModel()"
+        (click)="toggleVoice()"
+        title="Dictar petición por voz (es-ES)"
+      >
+        {{ isListening() ? '⏹ Detener' : '🎤 Voz' }}
+      </button>
+    }
+    <button
+      type="submit"
+      class="btn-send"
+      [disabled]="chat.isSending() || !chat.selectedModel() || !promptText().trim()"
+    >
+      {{ chat.isSending() ? 'Pensando...' : 'Enviar' }}
+    </button>
+  </form>
+</div>

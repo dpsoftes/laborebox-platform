@@ -1,4 +1,4 @@
-# Fase 6: Nuevos Cubits de Campo (Adaptación In-Place y Archivo en app-2025)
+# Fase 7: Nuevos Cubits de Campo (Adaptación In-Place y Archivo en app-2025)
 
 **Objetivo:** Adaptar las pantallas existentes de Incidencias, Recetas, Almacenes y Muestras para conectarlas a 3 nuevos Cubits dedicados (`IncidentsCubit`, `RecipesCubit`, `WarehousesCubit`), **trasladando los servicios y 26 entidades legacy de campo al directorio `app-2025/`** con su misma estructura de carpetas.
 
@@ -11,7 +11,7 @@
 
 ---
 
-## 1. Traslado de Archivos Obsoletos a `app-2025/` (Fin de Fase 6)
+## 1. Traslado de Archivos Obsoletos a `app-2025/` (Fin de Fase 7)
 
 En lugar de borrar el código antiguo, **se mueve a `app-2025/` conservando la ruta idéntica**:
 

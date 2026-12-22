@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup 01 — Cliente: Pestaña Tickets</title>
+  <style>
+    :root {
+      --color-primary: #006b3d;
+      --color-primary-btn: #007336;
+      --color-primary-hover: #00512a;
+      --color-primary-bg: #e6f7ef;
+      --color-bg-main: #f4f7f6;
+      --color-border: #e2e8f0;
+      --color-text-main: #1e293b;
+      --color-text-muted: #64748b;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--color-bg-main); color: var(--color-text-main); font-size: 13.5px; line-height: 1.45; }
+    .route-banner { background: #0f172a; color: #e2e8f0; padding: 10px 24px; font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .route-banner strong { color: #34d399; }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 20px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title h1 { font-size: 20px; font-weight: 700; }
+    .page-title p { color: var(--color-text-muted); font-size: 12.5px; }
+    .btn { border: 1px solid var(--color-border); background: #fff; color: var(--color-text-main); padding: 7px 13px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--color-primary-btn); color: #fff; border-color: var(--color-primary-btn); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .tabs-bar { display: flex; gap: 4px; border-bottom: 2px solid var(--color-border); margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn { border: none; background: transparent; padding: 10px 16px; font-size: 13.5px; font-weight: 600; color: var(--color-text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .tab-btn.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background: #fff; border-radius: 6px 6px 0 0; }
+    .badge-new { background: var(--color-primary-bg); color: var(--color-primary); border: 1px solid #a7f3d0; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; }
+    .kpi-label { font-size: 11.5px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .filters input, .filters select { border: 1px solid var(--color-border); border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; }
+    .filters-right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--color-text-muted); font-weight: 600; font-size: 12px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .status { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; display: inline-block; }
+    .st-ready { background: #dbeafe; color: #1e40af; }
+    .st-settled { background: #dcfce7; color: #166534; }
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-void { background: #fee2e2; color: #991b1b; }
+    .existing-placeholder { padding: 48px 20px; text-align: center; color: var(--color-text-muted); background: #f8fafc; border: 1px dashed var(--color-border); border-radius: 8px; }
+    .help-btn { width: 18px; height: 18px; border-radius: 50%; background: var(--color-primary-bg); color: var(--color-primary); border: 1px solid #a7f3d0; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: none; place-items: center; padding: 16px; z-index: 80; }
+    .modal { background: #fff; border-radius: 10px; max-width: 560px; width: 100%; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 90; }
+  </style>
+</head>
+<body>
+  <div class="route-banner">
+    <div><strong>Ruta funcional:</strong> Sujetos → Clientes → Ficha de Cliente (<code>/customers/:id</code>) → Pestaña: <strong>Tickets</strong></div>
+    <div>Cliente: <strong>Almendras del Sur S.L.</strong> (CIF: B41009988)</div>
+  </div>
+
+  <div class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Editar cliente: Almendras del Sur S.L.</h1>
+        <p>Sujeto multi-rol · Rol activo: Cliente · Nº S/Conta: 43000012</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="toast('Volviendo al listado /customers')">← Volver</button>
+        <button class="btn btn-primary" onclick="toast('Cambios guardados')">Guardar</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn" onclick="switchTab('existing', this)">Información básica</button>
+      <button class="tab-btn" onclick="switchTab('existing', this)">Contactos</button>
+      <button class="tab-btn" onclick="switchTab('existing', this)">Documentos</button>
+      <button class="tab-btn active" onclick="switchTab('tickets', this)">Tickets <span class="badge-new">NUEVA</span></button>
+    </div>
+
+    <div id="tab-tickets" class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="font-size:15px;">Histórico de Tickets del Cliente <button class="help-btn" onclick="showHelp('TAB_TICKETS')">?</button></h3>
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+
+      <div class="filters">
+        <input id="fSearch" type="text" placeholder="Buscar nº ticket o finca..." oninput="render()" />
+        <select id="fProject" onchange="render()">
+          <option value="">Todos los proyectos</option>
+          <option value="Prueba Dani">Prueba Dani</option>
+          <option value="Finca Los Llanos">Finca Los Llanos</option>
+        </select>
+        <select id="fCrop" onchange="render()">
+          <option value="">Todos los cultivos</option>
+          <option value="Almendro">Almendro</option>
+          <option value="Olivar Aceite">Olivar Aceite</option>
+        </select>
+        <select id="fStatus" onchange="render()">
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendiente análisis</option>
+          <option value="LISTO">Listo para liquidar</option>
+          <option value="LIQUIDADO">Liquidado</option>
+          <option value="ANULADO">Anulado</option>
+        </select>
+        <div class="filters-right">
+          <button class="btn" onclick="toast('Exportando Excel/PDF de tickets del cliente...')">Exportar Excel / PDF</button>
+          <button class="btn btn-primary" onclick="toast('Navegando a /tickets?customerId=12')">Abrir en módulo Tickets ↗</button> <button class="help-btn" onclick="showHelp('OPEN_MODULE')">?</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nº Ticket</th>
+              <th>Fecha</th>
+              <th>Proyecto / Finca</th>
+              <th>Cultivo / Variedad</th>
+              <th class="num">Kg Finca</th>
+              <th class="num">Kg Entrada</th>
+              <th class="num">Kg Ticket</th>
+              <th>Estado <button class="help-btn" onclick="showHelp('STATES')">?</button></th>
+              <th>Liquidación <button class="help-btn" onclick="showHelp('LIQ_LINK')">?</button></th>
+              <th class="num">Importe (€)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-existing" class="card" style="display:none;">
+      <div class="existing-placeholder">
+        <strong>Pestaña ya existente en el CRM (solo referencia visual en este mockup)</strong>
+        <p style="margin-top:6px;">Su contenido pertenece a la ficha base actual de Sujetos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal-backdrop" onclick="if(event.target===this) closeHelp()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><span id="hMod" style="font-size:11px;font-weight:700;color:var(--color-primary);text-transform:uppercase;"></span><h3 id="hTitle" style="margin-top:2px;"></h3></div>
+        <button class="btn btn-sm" onclick="closeHelp()">✕</button>
+      </div>
+      <p id="hDesc" style="margin-bottom:10px;font-size:13px;"></p>
+      <div style="background:#f8fafc;border:1px solid var(--color-border);border-radius:6px;padding:10px;font-size:12.5px;margin-bottom:10px;"><strong>Origen de datos:</strong> <span id="hSource"></span></div>
+      <div style="background:var(--color-primary-bg);border:1px solid #a7f3d0;border-radius:6px;padding:10px;font-size:12.5px;"><strong>Repercusión en otros procesos:</strong><ul id="hImpacts" style="margin:6px 0 0 18px;"></ul></div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const TICKETS = [
+      { id: 'TK-2026-0142', date: '2026-09-18', project: 'Prueba Dani', farm: 'Finca El Alamillo', crop: 'Almendro', variety: 'Guara', kgFinca: 12400, kgIn: 12350, kgTicket: 3458, status: 'LIQUIDADO', liq: 'LIQ-2026-009', amount: 14523.60 },
+      { id: 'TK-2026-0155', date: '2026-09-22', project: 'Prueba Dani', farm: 'Finca El Alamillo', crop: 'Almendro', variety: 'Lauranne', kgFinca: 9800, kgIn: 9760, kgTicket: 2830, status: 'LISTO', liq: null, amount: 0 },
+      { id: 'TK-2026-0161', date: '2026-10-04', project: 'Finca Los Llanos', farm: 'Parcela Norte', crop: 'Olivar Aceite', variety: 'Picual', kgFinca: 18500, kgIn: 18420, kgTicket: 3868, status: 'PENDIENTE', liq: null, amount: 0 },
+      { id: 'TK-2026-0110', date: '2026-09-02', project: 'Prueba Dani', farm: 'Finca El Alamillo', crop: 'Almendro', variety: 'Guara', kgFinca: 4100, kgIn: 4080, kgTicket: 1120, status: 'ANULADO', liq: null, amount: 0 }
+    ];
+
+    const STATUS_MAP = {
+      LIQUIDADO: ['Liquidado', 'st-settled'],
+      LISTO: ['Listo para liquidar', 'st-ready'],
+      PENDIENTE: ['Pendiente análisis', 'st-pending'],
+      ANULADO: ['Anulado', 'st-void']
+    };
+
+    function switchTab(mode, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-tickets').style.display = mode === 'tickets' ? 'block' : 'none';
+      document.getElementById('tab-existing').style.display = mode === 'existing' ? 'block' : 'none';
+    }
+
+    function fmt(n, dec = 0) {
+      return n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function render() {
+      const q = document.getElementById('fSearch').value.toLowerCase();
+      const p = document.getElementById('fProject').value;
+      const c = document.getElementById('fCrop').value;
+      const s = document.getElementById('fStatus').value;
+
+      const rows = TICKETS.filter(t =>
+        (!q || t.id.toLowerCase().includes(q) || t.farm.toLowerCase().includes(q)) &&
+        (!p || t.project === p) &&
+        (!c || t.crop === c) &&
+        (!s || t.status === s)
+      );
+
+      const activeRows = rows.filter(r => r.status !== 'ANULADO');
+      const sumFinca = activeRows.reduce((a, r) => a + r.kgFinca, 0);
+      const sumIn = activeRows.reduce((a, r) => a + r.kgIn, 0);
+      const sumTicket = activeRows.reduce((a, r) => a + r.kgTicket, 0);
+      const sumAmount = activeRows.reduce((a, r) => a + r.amount, 0);
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Nº Tickets</div><div class="kpi-value">${rows.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Kg Finca</div><div class="kpi-value">${fmt(sumFinca)} kg</div></div>
+        <div class="kpi"><div class="kpi-label">Kg Entrada Sucia</div><div class="kpi-value">${fmt(sumIn)} kg</div></div>
+        <div class="kpi"><div class="kpi-label">Kg Ticket (Base) <button class="help-btn" onclick="showHelp('KPI_BASE')">?</button></div><div class="kpi-value">${fmt(sumTicket)} kg</div></div>
+        <div class="kpi"><div class="kpi-label">Importe Liquidado</div><div class="kpi-value" style="color:var(--color-primary)">${fmt(sumAmount, 2)} €</div></div>
+      `;
+
+      document.getElementById('tbody').innerHTML = rows.map(r => {
+        const [label, cls] = STATUS_MAP[r.status];
+        return `
+          <tr>
+            <td><strong>${r.id}</strong></td>
+            <td>${r.date}</td>
+            <td>${r.project}<br><span style="color:var(--color-text-muted);font-size:11.5px;">${r.farm}</span></td>
+            <td>${r.crop} · ${r.variety}</td>
+            <td class="num">${fmt(r.kgFinca)}</td>
+            <td class="num">${fmt(r.kgIn)}</td>
+            <td class="num"><strong>${fmt(r.kgTicket)}</strong></td>
+            <td><span class="status ${cls}">${label}</span></td>
+            <td>${r.liq ? `<a href="#" onclick="toast('Abrir liquidación ${r.liq}');return false;" style="color:var(--color-primary);font-weight:600;">${r.liq}</a>` : '—'}</td>
+            <td class="num">${r.amount ? fmt(r.amount, 2) + ' €' : '—'}</td>
+            <td>
+              <button class="btn btn-sm" onclick="toast('Abriendo detalle /tickets/${r.id}')">Abrir ticket</button>
+              ${r.liq ? `<button class="btn btn-sm" onclick="toast('Abriendo /liquidations/${r.liq}')">Liquidación</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const HELP = {
+      TAB_TICKETS: { mod:'Sujetos · Clientes · AF 03 / AF 09', title:'Pestaña Tickets del Cliente', desc:'Centraliza en la ficha del cliente todos los tickets de cosecha emitidos a su nombre en cualquier proyecto.', source:'Tabla harvest_tickets y liquidations filtradas por este cliente.', impacts:['Consulta rápida del volumen comercial y saldo pendiente/liquidado.', 'La creación y liquidación en lote se realizan desde /tickets.'] },
+      KPI_BASE: { mod:'Totales · AF 09', title:'Kg Ticket (Base) e Importe', desc:'Acumula en tiempo real los kilos netos de industria y el importe liquidado de los tickets filtrados (excluyendo anulados).', source:'Cálculo dinámico sobre filas visibles.', impacts:['Permite cuadrar entregas con la facturación del cliente.'] },
+      STATES: { mod:'Flujo · AF 09–10', title:'Estados del Ticket', desc:'Pendiente análisis: faltan datos 24h. Listo: listo para liquidar. Liquidado: incluido en una liquidación. Anulado: baja lógica (sin borrado físico).', source:'harvest_tickets.status + validación de campos obligatorios de app_crops.', impacts:['Solo los tickets en estado LISTO pueden incluirse en una nueva liquidación.'] },
+      LIQ_LINK: { mod:'Trazabilidad · AF 10', title:'Enlace a Liquidación', desc:'Muestra el código de la liquidación que agrupa el ticket y permite abrir su detalle económico y factura asociada.', source:'liquidations.id vinculado al ticket.', impacts:['Al editar un ticket ya liquidado, la liquidación se desagrupa automáticamente.'] },
+      OPEN_MODULE: { mod:'Navegación', title:'Abrir en módulo Tickets', desc:'Salta al listado global /tickets aplicando automáticamente el filtro de este cliente para operar o liquidar en lote.', source:'Router CRM con queryParam customerId.', impacts:['Evita duplicar botones de liquidación masiva dentro de la ficha de Sujetos.'] }
+    };
+    function showHelp(k){ const h=HELP[k]; if(!h) return; document.getElementById('hMod').textContent=h.mod; document.getElementById('hTitle').textContent=h.title; document.getElementById('hDesc').textContent=h.desc; document.getElementById('hSource').textContent=h.source; document.getElementById('hImpacts').innerHTML=h.impacts.map(x=>`<li>${x}</li>`).join(''); document.getElementById('helpModal').style.display='grid'; }
+    function closeHelp(){ document.getElementById('helpModal').style.display='none'; }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = 'none', 2600);
+    }
+
+    render();
+  </script>
+</body>
+</html>

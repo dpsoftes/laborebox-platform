@@ -8,15 +8,15 @@ Este documento recorre **pantalla a pantalla** todas las rutas posibles dentro d
 
 ---
 
-## 1. Matriz de rutas y variaciones (por combinación de booleanos de `tasks`)
+## 1. Matriz de rutas y variaciones
 
-| Variante | Ejemplo de tarea | Combinación exacta de booleanos (`tasks`) | Pantallas que recorre | Tablas que rellena |
+| Variante | Ejemplo de tarea | Flags clave (`task_types` / `tasks`) | Pantallas que recorre | Tablas que rellena |
 | :--- | :--- | :--- | :--- | :--- |
-| **A. Labor mecanizada con V/A** | `102. Maq. Vibro/Bugy/Pluma` | `(requires_vehicle \|\| requires_implement \|\| requires_fuel) = true`, `is_treatment = false`, `is_fillings = false`, `is_unproductive = false` | `01` → `02` → `03` → `04` → `06` → `07` → `08` → `09` | `task_logs` + `task_log_plots` |
-| **B. Porte / Llenado (`is_fillings`)** | `104. Carga de remolques` | `is_fillings = true`, `requires_crew = true`, `is_treatment = false`, `is_unproductive = false` *(si además marca V/A = `true`, pasa por `04` antes de `04b`)* | `01` → `02` → `03` → (`04`) → `04b` → `06` → `07` → `09` | `task_logs` + `task_log_plots` (`crew_daily_id`, `allocated_percentage`) |
-| **C. Aplicación de tratamiento** | `501`–`503`, `504-B`, `505` | `is_treatment = true`, `is_fillings = false`, `is_unproductive = false` | `01` → `02` → `03b` → `03c` → `11` → `14` → `12` → `13` → `15` | `task_logs` + `task_log_treatments` + `task_log_treatment_products` + `task_log_plots` + `stock_movements` |
-| **D. Labor manual productiva** | `101`, `201`, `202` | `requires_vehicle = false`, `requires_implement = false`, `requires_fuel = false`, `is_treatment = false`, `is_fillings = false`, `is_unproductive = false` | `01` → `02` → `03` → `06` → `07` → `08` → `09` | `task_logs` + `task_log_plots` |
-| **E. Tarea improductiva (sin parcela)** | `701`, `703`–`717`, `797` *(y `702` si `requires_* = true`)* | `is_unproductive = true`, `is_treatment = false`, `is_fillings = false` *(si `requires_vehicle \|\| requires_implement`, ej. `702`, muestra `04` antes de `06`)* | `01` → `02` → `03` → (`04`) → `06` → `07` → `09` | `task_logs` *(0 filas en `task_log_plots`)* |
+| **A. Labor mecanizada con combustible** | `1. Recolección` → `102. Maq. Vibro/Bugy/Pluma` | `requires_vehicle`, `requires_implement`, `requires_fuel` | `01` → `02` → `03` → `04` → `06` → `07` → `08` → `09` | `task_logs` + `task_log_plots` |
+| **B. Porte / Recolección con cuadrilla y % llenado (`is_fillings`)** | `1. Recolección` → `104. Carga de Remolques Recolección` | `is_harvest`, `requires_crew`, `is_fillings = true`, `cost_units: ["HOUR","KG"]` | `01` → `02` → `03` → `04` → `04b` → `06`/`07` → `09` | `task_logs` (`lot_uuid`) + `task_log_plots` (`crew_daily_id`, `layer_parcel_crop_id`, `allocated_percentage`, `recorded_at`) |
+| **C. Aplicación de tratamiento** | `5. Aplicación de Fito y Ferti` → `Tratamiento 1` | `is_treatment = true` | `01` → `02` → `03b` → `03c` → `11` → `14` → `12` → `13` → `06`/`07` → `15` | `task_logs` + `task_log_treatments` + `task_log_treatment_products` + `task_log_plots` + `stock_movements` |
+| **D. Labor manual productiva (sin maquinaria ni tratamiento)** | `2. Poda y desvareto` / `101. Recolección cuadrilla` | Todos los `requires_*` en `false`, `is_unproductive = false` | `01` → `02` → `03` → `06` → `07` → `08` (mapa 1 parcela) → `09` | `task_logs` + `task_log_plots` (1 fila) |
+| **E. Tarea improductiva (sin parcela)** | `7. Varios` *(ej. mantenimiento/taller)* | `is_unproductive = true` | `01` → `02` → `03` → `06` → `07` → `09` | `task_logs` *(0 filas en `task_log_plots`)* |
 | **F. Fallo de envío / Reintento** | Cualquier variante al pulsar *Enviar para validación* | Error de red / validación backend | `02` → `10` (*Cerrar* / *Volver a enviar*) | Mantiene `task_logs.status = DRAFT` en Outbox |
 
 ---
@@ -43,8 +43,7 @@ El operario selecciona primero el **Tipo de tarea** (`task_types`: *1. Recolecci
 ## 3. Recorridos completos por variante
 
 ### Variante A — Labor mecanizada con vehículo, apero y combustible
-**Ejemplo:** `1. Recolección` → `102. Maq. Vibro/Bugy/Pluma`
-**Combinación de booleanos:** `(requires_vehicle || requires_implement || requires_fuel) = true` · `is_treatment = false` · `is_fillings = false` · `is_unproductive = false` · `generates_delivery_note = false`.
+**Ejemplo:** `1. Recolección` → `102. Maq. Vibro/Bugy/Pluma` (`requires_vehicle = true`, `requires_implement = true`, `requires_fuel = true`).
 
 1. **Datos de maquinaria (`TAREAS - 4`):** Selecciona `Nº Apero`, `Nº Vehiculo` y registra `Combustible (Litros gasoil)` (`27`). Pulsa **Continuar**.
 2. **Añadir horas (`TAREAS - 6`):** Indica horas y minutos normales de trabajo. Puede pulsar **Añadir horas extra** o **Terminar** / **Seleccionar otra tarea**.
@@ -59,56 +58,54 @@ El operario selecciona primero el **Tipo de tarea** (`task_types`: *1. Recolecci
 
 ---
 
-### Variante B — Transporte / Porte a tolva con cuadrilla y % de llenado
-**Ejemplo:** `1. Recolección` → `104. Carga de remolques recolección`
-**Combinación de booleanos:** `is_fillings = true` · `requires_crew = true` · `is_treatment = false` · `is_unproductive = false` *(si además `requires_vehicle/implement/fuel = true`, pasa por `TAREAS - 4` antes del bucle)*.
+### Variante B — Transporte / Porte a tolva con cuadrilla y % de llenado (`is_fillings`)
+**Ejemplo:** `1. Recolección` → `104. Carga de Remolques Recolección` (`is_harvest = true`, `requires_crew = true`, `is_fillings = true`, `cost_units: ["HOUR", "KG"]`).
 
-1. **Registro operativo específico (`TAREAS - alternativa` / `RefillingTab`):** En lugar de pedir apero/combustible tras `TAREAS - 4`, abre un bucle de inserción con **Siguiente origen / Añadir** que registra cada fracción del remolque bajo **"Descargas del día:"**:
+1. **Bucle de orígenes (`TAREAS - alternativa`):** Tras pasar por maquinaria si aplica (`TAREAS - 4`), solicita por cada descarga/origen:
    - `Cuadrilla de la que viene` (`crew_daily_id`)
-   - `Parcela` (`layer_parcel_crop_id` — centro de coste 1:1, sin repetir la pareja cuadrilla+parcela)
-   - `Porcentaje de llenado`: **`25%`, `50%`, `75%` y `100%`** con suma máxima de `100%` por parte *(nota: el `5000 kg` y `70%` de la captura son solo texto de maqueta de Figma; la app no guarda kg en este paso)*.
-   - **Hora exacta del teléfono** en el momento de la inserción. Pulsando **Continuar** pasa a horas.
-2. **Horas y cierre (`TAREAS - 6` → `TAREAS - 7`):** Como la parcela ya se informó en cada origen, el botón **Seleccionar otra tarea** aparece aquí directamente (sin pasar por `TAREAS - 8`) y devuelve al selector de tareas.
+   - `Parcela` (`layer_parcel_crop_id`)
+   - `Porcentaje de llenado` (`25%`, `50%`, `75%`, `100%`; suma total del parte $\le 100\%$, sin repetir pareja `(crew_daily_id, layer_parcel_crop_id)`)
+   - Botón **Añadir** (guarda la hora exacta del dispositivo `recorded_at` en la línea) y listado inferior **"Descargas del día:"** *(sin campo de kg estimados: el `5000 kg` de Figma era placeholder)*.
+2. **Horas y cierre (`TAREAS - 6` → `TAREAS - 7`):** Tras pulsar **Continuar**, imputa las horas normales/extra (que se prorratean por `allocated_percentage`) y puede pulsar **Seleccionar otra tarea** o **Terminar** sin pasar por el mapa final (`TAREAS - 8`).
 
 | 1. Porte y llenado (`TAREAS - alternativa`) | 2. Horas (`TAREAS - 6`) | 3. Horas extra / Fin (`TAREAS - 7`) |
 | :---: | :---: | :---: |
 | <img src="./capturas/04b_tareas_alternativa.png" width="220" /> | <img src="./capturas/06_tareas_horas.png" width="220" /> | <img src="./capturas/07_tareas_parcela_mapa.png" width="220" /> |
 
-> **Persistencia en BD:** Crea 1 fila en `task_logs` (`regular_hours`, `extra_hours`, `recorded_at`) + 1..N filas en `task_log_plots` (`crew_daily_id`, `layer_parcel_crop_id`, `allocated_percentage` cuya suma es $\le 100\%$). Los kilos reales llegan posteriormente vía Ticket de Báscula y se reparten con ese `%`.
+> **Persistencia en BD:** Crea 1 fila en `task_logs` (`lot_uuid`, `regular_hours`, `extra_hours`) + N filas en `task_log_plots` (`crew_daily_id`, `layer_parcel_crop_id`, `allocated_percentage`, `recorded_at`).
 
 ---
 
 ### Variante C — Aplicación de tratamiento (Fito / Ferti)
-**Ejemplo:** `5. Aplicación de Fito y Ferti` → `Tratamiento 1` (`501`–`503`, `504-B`, `505`)
-**Combinación de booleanos:** `is_treatment = true` · `is_fillings = false` · `is_unproductive = false`.
+**Ejemplo:** `5. Aplicación de Fito y Ferti` → `Tratamiento 1` (`tasks.is_treatment = true`).
 
 1. **Selección de categoría Tratamiento (`TAREAS - 3 - 2`):** Al pulsar *5. Aplicación de Fito y Ferti*, se resalta la categoría con aviso.
 2. **Despliegue de tratamientos asignados (`TAREAS - 3 - 3`):** Se despliega la lista (`Tratamiento 1`..`Tratamiento 4`) y el botón **Aplicar tratamiento**, que lanza el subflujo embebido.
 3. **Vehículo, apero y resumen de cuba (`aplicar tratamiento - 1`):** Selecciona `Apero` y `Vehículo`, revisa `Resumen por cuba` (`Caldo total: 800.000 litros`, `Número de tanques: 13`, `Cantidad del último tanque: 204.000`) y `Productos por cuba` (`Metano 300 ml`, etc.). Pulsa **Continuar**.
 4. **Tanques utilizados y observaciones (`aplicar tratamiento - 7`):** Indica `Nº de tanques utilizados` (`3`), revisa el `Resumen de productos utilizados` (`Sulfatos (L): 1,3`, `Agua (L): 0,5`) y añade `Observaciones`. Pulsa **Continuar**.
 5. **Selección de parcelas en mapa (`aplicar tratamiento - 5`):** Selecciona una o varias parcelas/centros de coste en el mapa satélite y pulsa **Enviar**.
-6. **Hectáreas trabajadas por parcela (`aplicar tratamiento - 6`):** Confirma las parcelas seleccionadas (`Parcela A: 17 ha totales`, `Parcela B: 8 ha totales`), introduce `Nº de hectáreas trabajadas` por cada una y pulsa **Finalizar**.
-7. **Confirmación (`registro correcto - modal`):** Muestra *"El registro ha sido completado correctamente"* con botón **Volver a inicio**.
+6. **Hectáreas trabajadas por parcela (`aplicar tratamiento - 6`):** Confirma las parcelas seleccionadas (`Parcela A: 17 ha totales`, `Parcela B: 8 ha totales`), introduce `Nº de hectáreas trabajadas` por cada una y pulsa **Continuar**.
+7. **Horas y horas extra (`TAREAS - 6` → `TAREAS - 7`):** Introduce las horas normales y extra del operario/tractor (`cost_units: ["HOUR", "HECTARE"]`, exigido por el AF V6 aunque el prototipo de Figma saltaba directo al modal) y pulsa **Finalizar**.
+8. **Confirmación (`registro correcto - modal`):** Muestra *"El registro ha sido completado correctamente"* con botón **Volver a inicio**.
 
 | 1. Categoría (`3-2`) | 2. Selector (`3-3`) | 3. Cuba (`tratamiento - 1`) | 4. Tanques (`tratamiento - 7`) |
 | :---: | :---: | :---: | :---: |
 | <img src="./capturas/03b_tareas_subtipo.png" width="180" /> | <img src="./capturas/03c_tareas_tratamiento_selector.png" width="180" /> | <img src="./capturas/11_tratamiento_paso1.png" width="180" /> | <img src="./capturas/14_tratamiento_paso4.png" width="180" /> |
 
-| 5. Parcelas en mapa (`tratamiento - 5`) | 6. Hectáreas (`tratamiento - 6`) | 7. Registro OK (`modal`) |
-| :---: | :---: | :---: |
-| <img src="./capturas/12_tratamiento_paso2.png" width="200" /> | <img src="./capturas/13_tratamiento_paso3.png" width="200" /> | <img src="./capturas/15_tratamiento_registro_ok.png" width="200" /> |
+| 5. Parcelas en mapa (`tratamiento - 5`) | 6. Hectáreas (`tratamiento - 6`) | 7. Horas (`06`) | 8. Horas extra (`07`) | 9. Registro OK (`modal`) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="./capturas/12_tratamiento_paso2.png" width="160" /> | <img src="./capturas/13_tratamiento_paso3.png" width="160" /> | <img src="./capturas/06_tareas_horas.png" width="160" /> | <img src="./capturas/07_tareas_parcela_mapa.png" width="160" /> | <img src="./capturas/15_tratamiento_registro_ok.png" width="160" /> |
 
-> **Persistencia en BD:** Crea `task_logs` + `task_log_treatments` (`treatment_recipe_id`, `tanks_count`, `total_broth_liters`, `observations`) + `task_log_treatment_products` (que al confirmar generan salidas `OUT_TASK` en `stock_movements`) + N filas en `task_log_plots` con `worked_area_ha`.
+> **Persistencia en BD:** Crea `task_logs` (`regular_hours`, `extra_hours`, `vehicle_asset_id`, `implement_asset_id`) + `task_log_treatments` (`treatment_recipe_id`, `tanks_count`, `total_broth_liters`, `observations`) + `task_log_treatment_products` (que al confirmar generan salidas `OUT_TASK` en `stock_movements`) + N filas en `task_log_plots` con `worked_area_ha`.
 
 ---
 
 ### Variante D — Labor manual productiva (sin maquinaria ni tratamiento)
-**Ejemplo:** `2. Poda y desvareto` o `1. Recolección` → `101. Recolección cuadrilla`
-**Combinación de booleanos:** `requires_vehicle = false` · `requires_implement = false` · `requires_fuel = false` · `is_treatment = false` · `is_fillings = false` · `is_unproductive = false` · `generates_delivery_note = false`.
+**Ejemplo:** `2. Poda y desvareto` o `1. Recolección` → `101. Recolección cuadrilla` (`requires_vehicle = false`, `requires_implement = false`, `requires_fuel = false`, `is_treatment = false`, `is_unproductive = false`).
 
 1. **Entrada (`TAREAS - 1` → `TAREAS - 2` → `TAREAS - 3`):** Selecciona el día, pulsa **Añadir nueva tarea** y elige categoría y subtarea manual. **Salta** las pantallas de maquinaria (`TAREAS - 4`) y tratamiento.
 2. **Horas y horas extra (`TAREAS - 6` → `TAREAS - 7`):** Introduce las horas normales y extra.
-3. **Selección de parcela (`TAREAS - 8`):** Al final, selecciona en el mapa la(s) parcela(s) trabajada(s) (si `split_by_plots = true`, permite repartir entre varias parcelas) y confirma.
+3. **Selección de parcela (`TAREAS - 8`):** Selecciona **1 parcela** en el mapa (+ popup de confirmación). Desde aquí pulsa **Seleccionar otra tarea** (guarda y vuelve a `TAREAS - 3` para otra parcela/labor) o **Terminar**.
 4. **Envío a validación (`RESUMEN - 9`):** Envía el parte diario para validación.
 
 | 1. Calendario (`01`) | 2. Listado (`02`) | 3. Tipo/Subtarea (`03`) | 4. Horas (`06`) |
@@ -119,13 +116,12 @@ El operario selecciona primero el **Tipo de tarea** (`task_types`: *1. Recolecci
 | :---: | :---: | :---: |
 | <img src="./capturas/07_tareas_parcela_mapa.png" width="200" /> | <img src="./capturas/08_tareas_resumen.png" width="200" /> | <img src="./capturas/09_tareas_envio_ok.png" width="200" /> |
 
-> **Persistencia en BD:** Crea 1 fila en `task_logs` (con los campos de maquinaria a `null`) + 1 o N filas en `task_log_plots`.
+> **Persistencia en BD:** Crea 1 fila en `task_logs` (con los campos de maquinaria a `null`) + 1 fila en `task_log_plots`.
 
 ---
 
 ### Variante E — Tarea improductiva (sin parcela productiva)
-**Ejemplo:** `7. Varios` *(ej. `701`, `704`, `715`, `797`, o `702. Limpieza máquinas/aperos y vehículos`)*
-**Combinación de booleanos:** `is_unproductive = true` · `is_treatment = false` · `is_fillings = false` *(si además `(requires_vehicle || requires_implement || requires_fuel) = true`, como en `702`, muestra `TAREAS - 4` antes de `TAREAS - 6` y solo salta `TAREAS - 8`)*.
+**Ejemplo:** `7. Varios` *(ej. reparación en nave, limpieza de almacén, formación)* con `is_unproductive = true`.
 
 1. **Entrada (`TAREAS - 1` → `TAREAS - 2` → `TAREAS - 3`):** Selecciona el día, pulsa **Añadir nueva tarea** y elige una tarea marcada como improductiva. **Salta** maquinaria (`TAREAS - 4`), tratamiento y selección de parcela en mapa (`TAREAS - 8`).
 2. **Horas y horas extra (`TAREAS - 6` → `TAREAS - 7`):** Introduce únicamente las horas normales y extra, y pulsa **Terminar**.
@@ -164,14 +160,3 @@ Al volver al listado diario (`TAREAS - 2`) y pulsar **Enviar para validación**,
 | Envío correcto (`RESUMEN - 9`) | Fallo en envío (`RESUMEN - 10`) |
 | :---: | :---: |
 | <img src="./capturas/09_tareas_envio_ok.png" width="240" /> | <img src="./capturas/10_tareas_envio_error.png" width="240" /> |
-
----
-
-## 5. Flujos detectados en catálogo sin pantalla definida todavía
-
-Al cruzar la matriz de booleanos con el catálogo real de [`analisis_configuraciones_tareas_y_esquema.md`](./analisis_configuraciones_tareas_y_esquema.md), quedan **2 casos no contemplados** en las pantallas actuales de Figma:
-
-1. **`706. IR A OTRA EXPLOTACIÓN` (y `G10. Ir a otra explotación`):**
-   - Implica traspasar la imputación de la tarea a **otro proyecto / finca / parcela** diferente al del usuario (con observaciones / albarán interno). Hoy no hay un flag o pantalla específica en el flujo de tareas para seleccionar el proyecto destino.
-2. **`801. PORTE CAMIÓN A FÁBRICA/INDUSTRIA` (`generates_delivery_note = true`):**
-   - El catálogo prevé una pantalla complementaria (*"Pantalla foto tickets"*), ligada a tickets de cosecha/venta a industria. No existe pantalla definida en Figma para este paso dentro del flujo de imputación de tareas; queda pendiente de estudio aparte junto al módulo de Tickets.

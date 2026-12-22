@@ -82,6 +82,24 @@
       "cwd": "${workspaceFolder}/agrogenil-app",
       "program": "lib/main.dart",
       "flutterMode": "release"
+    },
+    {
+      "name": "Debug LaboreBox Tests",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "start: tests+mcp",
+      "postDebugTask": "stop: tests",
+      "url": "http://localhost:4535",
+      "webRoot": "${workspaceFolder}/laborebox-tests",
+      "sourceMapPathOverrides": {
+        "webpack:/*": "${webRoot}/*"
+      },
+      "sourceMaps": true,
+      "smartStep": true,
+      "skipFiles": [
+        "<node_internals>/**",
+        "node_modules/**"
+      ]
     }
   ]
 }

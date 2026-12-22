@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.session-state.json
+.generated-index.json
+.generated-vectors.json
+.generated-route-cache.json

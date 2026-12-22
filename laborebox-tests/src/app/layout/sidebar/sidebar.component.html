@@ -1,0 +1,102 @@
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="brand-badge">LB</div>
+    <div>
+      <h1 class="brand-title">LaboreBox Tests</h1>
+      <span class="brand-subtitle">Runner de integración API</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <!-- Vistas -->
+    <section class="menu-group">
+      <ul class="submenu-list">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="submenu-item nav-link"
+          >
+            <span class="item-title">Sesión API</span>
+            <span class="item-meta">Estado y token actual</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/mcp-chat" routerLinkActive="active" class="submenu-item nav-link">
+            <span class="item-title">Chat MCP (LLM)</span>
+            <span class="item-meta">Consultas en lenguaje natural</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Opción 1: Entorno -->
+    <section class="menu-group">
+      <button type="button" class="menu-group-header" (click)="toggleEnvMenu()">
+        <span>Entorno</span>
+        <span class="chevron">{{ envMenuOpen() ? '▾' : '▸' }}</span>
+      </button>
+
+      @if (envMenuOpen()) {
+        <ul class="submenu-list">
+          @for (env of environments; track env.key) {
+            <li>
+              <button
+                type="button"
+                class="submenu-item"
+                [class.active]="session.selectedEnv() === env.key"
+                [disabled]="session.isLoading()"
+                (click)="onSelectEnv(env.key)"
+              >
+                <span class="item-title">{{ env.label }}</span>
+                <span class="item-meta">{{ env.apiUrl }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Opción 2: Tipo usuario -->
+    <section class="menu-group">
+      <button type="button" class="menu-group-header" (click)="toggleUserMenu()">
+        <span>Tipo usuario</span>
+        <span class="chevron">{{ userMenuOpen() ? '▾' : '▸' }}</span>
+      </button>
+
+      @if (userMenuOpen()) {
+        <ul class="submenu-list">
+          @for (profile of userProfiles; track profile.key) {
+            <li>
+              <button
+                type="button"
+                class="submenu-item"
+                [class.active]="session.selectedUserType() === profile.key"
+                [disabled]="session.isLoading()"
+                (click)="onSelectUserType(profile.key)"
+              >
+                <span class="item-title">{{ profile.label }}</span>
+                <span class="item-meta">{{ profile.email }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-pill" [class.ok]="session.isAuthenticated()" [class.error]="!!session.lastError()">
+      @if (session.isLoading()) {
+        Conectando...
+      } @else if (session.isAuthenticated()) {
+        Sesión activa
+      } @else if (session.lastError()) {
+        Error de login
+      } @else {
+        Sin sesión
+      }
+    </div>
+  </div>
+</aside>

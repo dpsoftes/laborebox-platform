@@ -1,0 +1,750 @@
+{
+  "env": "crm",
+  "title": "CRM Web (laborebox-crm — Angular 21)",
+  "subtitle": "Maquetación tifkets-ventas en curso, Cultivos Operativos (app_crops), Tickets/Liquidaciones Genéricos, Cierre AF 02–11 y PYG/Amortizaciones",
+  "updatedAt": "2026-12-03",
+  "sourceRef": "documentation/crm/analisis_tecnico/estados/estado_crm.md",
+  "weeks": [
+    { "id": "S01", "start": "2026-12-07", "end": "2026-12-11", "label": "07/12", "holiday": "08/12 Inmaculada" },
+    { "id": "S02", "start": "2026-12-14", "end": "2026-12-18", "label": "14/12", "holiday": null },
+    { "id": "S03", "start": "2026-12-21", "end": "2026-12-25", "label": "21/12", "holiday": "25/12 Navidad" },
+    { "id": "S04", "start": "2026-12-28", "end": "2027-01-01", "label": "28/12", "holiday": "01/01 Año Nuevo" },
+    { "id": "S05", "start": "2027-01-04", "end": "2027-01-08", "label": "04/01", "holiday": "06/01 Reyes" },
+    { "id": "S06", "start": "2027-01-11", "end": "2027-01-15", "label": "11/01", "holiday": null },
+    { "id": "S07", "start": "2027-01-18", "end": "2027-01-22", "label": "18/01", "holiday": null },
+    { "id": "S08", "start": "2027-01-25", "end": "2027-01-29", "label": "25/01", "holiday": null },
+    { "id": "S09", "start": "2027-02-01", "end": "2027-02-05", "label": "01/02", "holiday": null },
+    { "id": "S10", "start": "2027-02-08", "end": "2027-02-12", "label": "08/02", "holiday": null },
+    { "id": "S11", "start": "2027-02-15", "end": "2027-02-19", "label": "15/02", "holiday": null },
+    { "id": "S12", "start": "2027-02-22", "end": "2027-02-26", "label": "22/02", "holiday": null },
+    { "id": "S13", "start": "2027-03-01", "end": "2027-03-05", "label": "01/03", "holiday": "01/03 Pos. 28F And." },
+    { "id": "S14", "start": "2027-03-08", "end": "2027-03-12", "label": "08/03", "holiday": null },
+    { "id": "S15", "start": "2027-03-15", "end": "2027-03-19", "label": "15/03", "holiday": null }
+  ],
+  "items": [
+    {
+      "id": "crm-tifkets-ui",
+      "phase": "Bloque A",
+      "code": "UI / UX",
+      "domain": "Cultivos Operativos, Tickets y Liquidaciones",
+      "name": "Maquetación UI/UX Paquete tifkets-ventas (EN CURSO)",
+      "baseline": "EN MAQUETACIÓN AHORA · Prototipo interactivo y especificación cerrados · Cero hardcoding por cultivo (genera tareas de Backend en S02–S07)",
+      "statusSummary": { "views": "🟡", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S01": [
+          {
+            "id": "crm-tifkets-s01-arch",
+            "role": "arch",
+            "status": "done",
+            "summary": "Esp. técnica + reglas + prototipo tifkets-ventas",
+            "title": "Especificación técnica, reglas de negocio, modelo Capa 2 app_crops y prototipo UI/UX",
+            "checklist": [
+              { "text": "Definir arquitectura Capa 1 oficial vs Capa 2 Cultivos Operativos (app_crops y 4 subtablas) con cero hardcoding por cultivo", "done": true },
+              { "text": "Definir reglas de estados de Tickets, Soft Delete/auditoría 3 años, Liquidaciones (settlement_mode), Acierto de Precio y prototipo navegable", "done": true }
+            ],
+            "deliverable": "Especificación UI/UX, modelo de datos y prototipo entregados para maquetación CRM y tareas Backend.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/prototipo_tickets_liquidaciones.html"
+            ],
+            "dependencies": [],
+            "notes": "Base ya entregada al equipo de maquetación CRM; se acompaña con revisión de componentes atómicos e i18n."
+          },
+          {
+            "id": "crm-tifkets-s01-dev",
+            "role": "dev",
+            "status": "in_progress",
+            "summary": "Maquetación /settings/crops + /tickets (1/2)",
+            "title": "Maquetación UI Angular 21 de Cultivos Operativos y Tickets de Cosecha",
+            "checklist": [
+              { "text": "Maquetar Pantalla 0 (/settings/crops y /settings/crops/:id) con 4 sub-tabs (General/SIEX, Análisis 24h, Categorías y Detalle por Variedad Master-Detail)", "done": false },
+              { "text": "Maquetar Pantallas 1–2 (/tickets, /tickets/new, /tickets/:id): KPI strip, selector/autocomplete de app_crop (nunca tabs fijas), subtotales, barra flotante y bloque dinámico de Análisis 24h", "done": false }
+            ],
+            "deliverable": "Pantallas 0, 1 y 2 maquetadas con datos mock del prototipo y textos vía LanguageStore.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/prototipo_tickets_liquidaciones.html"
+            ],
+            "dependencies": [],
+            "notes": "Tarea actualmente en curso en CRM. De ella derivan los bloques Backend back-app-crops (S02–S03), back-af09-tickets (S04–S05) y back-af10-liquidations (S06–S07)."
+          }
+        ],
+        "S02": [
+          {
+            "id": "crm-tifkets-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Maquetación /liquidations + Wizard + Modales (2/2)",
+            "title": "Cierre de maquetación de Liquidaciones, Wizard 2 pasos, Acierto de Precio y Auditoría",
+            "checklist": [
+              { "text": "Maquetar Pantalla 3 (Wizard Modal 2 pasos con precio en detalle dinámico) y Pantallas 4–5 (/liquidations y /liquidations/:id)", "done": false },
+              { "text": "Maquetar pestañas de Historial/Auditoría, modal de Anulación (Soft Delete con motivo obligatorio) y alertas de desagrupación / plazo de seguridad", "done": false }
+            ],
+            "deliverable": "Paquete visual completo de tifkets-ventas maquetado y listo para conectar por capas.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md"
+            ],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af02",
+      "phase": "Bloque A",
+      "code": "AF 02",
+      "domain": "Sujetos y Proveedores",
+      "name": "Cierre Empleados (ROPO) y Documentación de Proveedores",
+      "baseline": "AF 01 100% ✅ · Falta habilitar documents-tab para PROVIDER en subject-detail, validación ROPO e histórico docs proveedor",
+      "statusSummary": { "views": "🟡", "models": "🟡", "store": "🟡", "linkeds": "🟡" },
+      "cells": {
+        "S01": [
+          {
+            "id": "crm-af02-s01-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica + reglas ROPO y docs Proveedor",
+            "title": "Definición de especificaciones técnicas, modelos DTO y endpoints de AF 02/Proveedores",
+            "checklist": [
+              { "text": "Especificar reglas de validación ROPO, habilitación de documents-tab para PROVIDER y estructura de histórico de certificados/tarifas globales", "done": false },
+              { "text": "Validar modelos DTO, claves LanguageStore y endpoints en swagger_es.yml contra api_2026", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 02 cerrados.",
+            "refs": [
+              "laborebox-crm/src/app/pages/subjects/subject-detail/subject-detail.component.html",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af02-05-gaps"],
+            "notes": ""
+          },
+          {
+            "id": "crm-af02-s01-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Validación ROPO + docs proveedor",
+            "title": "Cierre de pestañas documentales en Sujetos y Proveedores",
+            "checklist": [
+              { "text": "Habilitar documents-tab en subject-detail.component.html también para rol PROVIDER (hoy solo EMPLOYEE y ADMINISTRATIVE_ENTITY)", "done": false },
+              { "text": "Añadir campos/validación estructurada ROPO en documents-tab de empleados", "done": false },
+              { "text": "Completar tabs de histórico de certificados SS/Hacienda y tarifas globales de Proveedor", "done": false }
+            ],
+            "deliverable": "AF 02 cerrado al 100% y ficha de Proveedor completa.",
+            "refs": [
+              "laborebox-crm/src/app/pages/subjects/subject-detail/subject-detail.component.html"
+            ],
+            "dependencies": ["back-af02-05-gaps"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af04-05",
+      "phase": "Bloque A",
+      "code": "AF 04–05",
+      "domain": "Entes, Proyectos y Cartografía SIGPAC",
+      "name": "Cierre Ficha Proyecto (Tabs/i18n) y Flag ZVN",
+      "baseline": "project-wizard crea base y redirige a project-detail ✅ · Faltan tab workers/modal tareas, i18n en project-detail y flag ZVN",
+      "statusSummary": { "views": "🟡", "models": "✅", "store": "✅", "linkeds": "🟡" },
+      "cells": {
+        "S02": [
+          {
+            "id": "crm-af04-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica tabs Proyecto + modelo ZVN",
+            "title": "Definición de reglas, modelos DTO, claves i18n y endpoints de AF 04–05",
+            "checklist": [
+              { "text": "Especificar estructura de tab workers, modal Ver tareas y auditoría de claves i18n en project-detail", "done": false },
+              { "text": "Definir actualización de DTO LayerParcelCrop con is_nitrate_vulnerable_zone y contrato con api_2026", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 04–05 cerrados.",
+            "refs": [
+              "laborebox-crm/src/app/pages/projects/project-detail/project-detail.component.html",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af02-05-gaps"],
+            "notes": ""
+          },
+          {
+            "id": "crm-af04-s02-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Tab workers + i18n project-detail + flag ZVN",
+            "title": "Completar project-detail (tabs/i18n) y flag is_nitrate_vulnerable_zone",
+            "checklist": [
+              { "text": "Añadir tab workers + modal Ver tareas en project-detail y sustituir textos hardcodeados por lang.translate() en project-detail.component.html", "done": false },
+              { "text": "Incorporar flag is_nitrate_vulnerable_zone (CUE) en editor de parcelas de cultivo (AF 05)", "done": false }
+            ],
+            "deliverable": "AF 04 y AF 05 base cerrados (tabs facturas/incidencias de proyecto se conectan en S10–S11).",
+            "refs": [
+              "laborebox-crm/src/app/pages/projects/project-detail/project-detail.component.html",
+              "laborebox-crm/src/app/pages/campaigns/editor/"
+            ],
+            "dependencies": ["back-af02-05-gaps"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-app-crops",
+      "phase": "Bloque A",
+      "code": "Capa 2 / AF 03",
+      "domain": "Cultivos Operativos y Tarifas Cliente",
+      "name": "Conexión Real /settings/crops, Parcelas Operativas y Tarifas Cliente",
+      "baseline": "Pantallas /settings/crops maquetadas en S01 · Falta conectar store, selector app_crop_variety_id en Parcelas y tab Tarifas Comerciales Cliente (AF 03)",
+      "statusSummary": { "views": "🟡", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S02": [
+          {
+            "id": "crm-crops-s02-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica DTOs/Store app_crops + Tarifas AF 03",
+            "title": "Definición de especificaciones, reglas, DTOs y endpoints para /settings/crops y Tarifas Cliente",
+            "checklist": [
+              { "text": "Definir DTOs TypeScript, SignalStore (app-crops.store.ts), reglas de herencia/override por variedad y endpoints CRUD contra back-app-crops", "done": false },
+              { "text": "Definir contrato dinámico de Tarifas Comerciales Cliente (app_crop_service_concepts) y transición app_crop_variety_id en editor de parcelas", "done": false }
+            ],
+            "deliverable": "Especificación técnica, modelos y endpoints de Capa 2 app_crops y AF 03 cerrados.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-app-crops"],
+            "notes": ""
+          }
+        ],
+        "S03": [
+          {
+            "id": "crm-crops-s03-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Store /settings/crops + Tarifas Cliente (app_crop_service_concepts)",
+            "title": "Conexión real de Cultivos Operativos, selector en Parcelas y Tarifas Comerciales de Cliente",
+            "checklist": [
+              { "text": "Crear DTOs y SignalStore de app_crops + conectar /settings/crops y /settings/crops/:id (4 sub-tabs) contra back-app-crops", "done": false },
+              { "text": "Conectar tab de tarifas comerciales en ficha de Cliente parametrizado dinámicamente desde app_crop_service_concepts (cero cultivos hardcodeados)", "done": false },
+              { "text": "Adaptar selector de cultivos en editor de parcelas (campaigns/editor/crops) a app_crops / app_crop_varieties", "done": false }
+            ],
+            "deliverable": "Capa 2 Cultivos Operativos y AF 03 (Tarifas Cliente) 100% operativos en real.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/arquitectura_cultivos_oficiales_vs_operativos.md",
+              "laborebox-crm/src/app/core/store/subjects.store.ts"
+            ],
+            "dependencies": ["crm-tifkets-ui", "back-app-crops"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af06-07",
+      "phase": "Bloque B",
+      "code": "AF 06–07",
+      "domain": "Activos, Campañas, Almacenes y Depósitos",
+      "name": "Cierre Base Activos/Campañas y Stock Real (quitar mocks)",
+      "baseline": "Flota M:N y cálculo amortización en asset-form-modal ✅ · warehouseStocks y campañas base SIGUEN EN MOCK · Falta end_date, libro movimientos/albaranes y detalle depósitos",
+      "statusSummary": { "views": "🟡", "models": "✅", "store": "✅", "linkeds": "🟡" },
+      "cells": {
+        "S03": [
+          {
+            "id": "crm-af06-07-s03-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica retirada mocks + stock_movements/depósitos",
+            "title": "Definición de especificaciones, reglas y contrato de endpoints para AF 06 base y AF 07",
+            "checklist": [
+              { "text": "Especificar retirada controlada de mocks en mock-registry.ts (campaigns base y warehouseStocks) y mapeo 1:1 con respuestas reales de api_2026", "done": false },
+              { "text": "Definir DTOs, reglas de negocio y endpoints del libro mayor de movimientos/albaranes (stock_movements), detalle de depósitos y alertas ITV/seguros + end_date", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 06–07 cerrados.",
+            "refs": [
+              "laborebox-crm/src/app/mockData/mock-registry.ts",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af06-campaign-mgmt"],
+            "notes": ""
+          }
+        ],
+        "S04": [
+          {
+            "id": "crm-af06-07-s04-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Quitar mocks campañas/stocks + end_date + movimientos/depósitos",
+            "title": "Conexión real de Campañas base, Stocks, libro de movimientos y cierre operativo de Activos",
+            "checklist": [
+              { "text": "Añadir campo end_date (fecha baja) en asset-form-modal y alertas preventivas de caducidad ITV/seguros (el plan periódico de amortizaciones entra en S13 con PYG)", "done": false },
+              { "text": "Retirar mocks campaignsGlobalList, campaignToggleStatus, campaignParcels, campaignConsumptions y EndPoints.warehouseStocks de mock-registry.ts", "done": false },
+              { "text": "Implementar libro mayor de movimientos/albaranes en warehouse-detail (sustituir warning onViewMovements()) y ficha de detalle/repostajes en tanks-tab", "done": false }
+            ],
+            "deliverable": "AF 07 cerrado al 100% y gestión base de Activos/Campañas sin mocks.",
+            "refs": [
+              "laborebox-crm/src/app/mockData/mock-registry.ts",
+              "laborebox-crm/src/app/pages/assets/asset-form-modal/asset-form-modal.component.html",
+              "laborebox-crm/src/app/pages/projects/project-detail/warehouses-tab/warehouse-detail/warehouse-detail.component.ts"
+            ],
+            "dependencies": ["back-af06-campaign-mgmt"],
+            "notes": "api_2026 ya tiene /api/warehouses/{warehouseId}/stocks operativo; solo estaba interceptado por mock-registry.ts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af08",
+      "phase": "Bloque B",
+      "code": "AF 08",
+      "domain": "Tareas, Cuadrillas e Imputación",
+      "name": "WorkLog Real (TaskLogs/104) y CRUD Cuadrillas CMS",
+      "baseline": "crews-tab y work-log-tab en mock 🟡 · Sin crews.store.ts ni WorkerDiaries real",
+      "statusSummary": { "views": "🟡", "models": "🟡", "store": "🟡", "linkeds": "🟡" },
+      "cells": {
+        "S04": [
+          {
+            "id": "crm-af08-s04-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica WorkLog real (104) + tareas proyecto",
+            "title": "Definición de especificaciones, DTOs y endpoints de WorkLog/TaskLogs y Validaciones",
+            "checklist": [
+              { "text": "Definir DTOs de TaskLogs, portes 104 y Validaciones, reglas de estados/imputación y retirada del mock campaignWorkDays", "done": false },
+              { "text": "Especificar endpoints y reglas de asignación de tareas a proyecto", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato de WorkLog AF 08 cerrados.",
+            "refs": [
+              "laborebox-crm/src/app/pages/campaigns/management/tabs/work-log-tab/",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af08-tasklogs", "back-af08-validations"],
+            "notes": ""
+          }
+        ],
+        "S05": [
+          {
+            "id": "crm-af08-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "WorkLog real (TaskLogs + 104 + Validaciones) + tareas proyecto",
+            "title": "Conexión real de WorkLog (partes diarios y portes 104) y tareas en proyecto",
+            "checklist": [
+              { "text": "Retirar EndPoints.campaignWorkDays de mock-registry.ts y conectar work-log-tab a TaskLogs/Validaciones reales", "done": false },
+              { "text": "Añadir configuración de tareas asociadas a proyecto", "done": false }
+            ],
+            "deliverable": "WorkLog del CRM conectado en real con los partes de la App.",
+            "refs": [
+              "laborebox-crm/src/app/pages/campaigns/management/tabs/work-log-tab/"
+            ],
+            "dependencies": ["back-af08-tasklogs", "back-af08-validations"],
+            "notes": ""
+          }
+        ],
+        "S06": [
+          {
+            "id": "crm-af08-s06-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica crews.store.ts + reglas Cuadrillas",
+            "title": "Definición de especificaciones, DTOs, reglas de bloqueo y endpoints de Cuadrillas CRUD",
+            "checklist": [
+              { "text": "Definir DTOs dedicados de Cuadrillas y Diario de Cuadrillas, diseño de crews.store.ts y reglas de bloqueo administrativo (409 DIARY_LOCKED_BY_ADMIN)", "done": false },
+              { "text": "Alinear endpoints reales de api_2026 y retirada del mock campaignCrews", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato de Cuadrillas CRM cerrados.",
+            "refs": [
+              "laborebox-crm/src/app/pages/campaigns/management/tabs/crews-tab/",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af08-crewdiary"],
+            "notes": ""
+          }
+        ],
+        "S07": [
+          {
+            "id": "crm-af08-s07-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "crews.store.ts + CRUD/ficha Cuadrillas real",
+            "title": "CRUD completo, calendario y bloqueo administrativo de Cuadrillas en CRM",
+            "checklist": [
+              { "text": "Crear crews.store.ts (SignalStore) y DTOs dedicados de Cuadrillas y Diario de Cuadrillas", "done": false },
+              { "text": "Retirar EndPoints.campaignCrews de mock-registry.ts y reemplazar crews-tab mock por gestión real de cuadrillas", "done": false }
+            ],
+            "deliverable": "AF 08 cerrado al 100% en CRM.",
+            "refs": [
+              "laborebox-crm/src/app/pages/campaigns/management/tabs/crews-tab/"
+            ],
+            "dependencies": ["back-af08-crewdiary"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af09",
+      "phase": "Bloque C",
+      "code": "AF 09",
+      "domain": "Cosecha y Liquidaciones",
+      "name": "Conexión Real Tickets de Cosecha Genéricos y Portes 104",
+      "baseline": "Vistas /tickets maquetadas en S01–S02 · Falta tickets.store.ts, enlace real con back-af09-tickets y retirada de mock campaignTickets",
+      "statusSummary": { "views": "🟡", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S04": [
+          {
+            "id": "crm-af09-s04-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica tickets.store.ts + DTOs/endpoints 104",
+            "title": "Definición de especificaciones técnicas, reglas, DTOs y endpoints para Tickets Genéricos",
+            "checklist": [
+              { "text": "Definir DTOs harvest_tickets, arquitectura de tickets.store.ts, reglas de renderizado dinámico 24h y transición de estados (PENDIENTE/LISTO/LIQUIDADO/ANULADO)", "done": false },
+              { "text": "Especificar contrato de selector Portes 104 (reparto a parcelas/entidades), auditoría 3 años, retirada mock campaignTickets y endpoints de api_2026", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 09 cerrados.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["crm-tifkets-ui", "back-af09-tickets"],
+            "notes": ""
+          }
+        ],
+        "S05": [
+          {
+            "id": "crm-af09-s05-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "tickets.store.ts + conexión /tickets dinámica (1/2)",
+            "title": "Conexión real de /tickets, análisis 24h dinámico, estados y auditoría",
+            "checklist": [
+              { "text": "Crear DTOs harvest_tickets, tickets.store.ts y registrar rutas /tickets, /tickets/new y /tickets/:id en app.routes.ts", "done": false },
+              { "text": "Conectar renderizado dinámico de análisis 24h y categorías desde app_crops / app_crop_varieties, estados y Soft Delete con motivo obligatorio", "done": false }
+            ],
+            "deliverable": "Alta, listado y análisis dinámico de tickets operativo en real.",
+            "refs": [
+              "laborebox-crm/src/app/app.routes.ts",
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md"
+            ],
+            "dependencies": ["crm-tifkets-ui", "crm-app-crops", "back-af09-tickets"],
+            "notes": ""
+          }
+        ],
+        "S06": [
+          {
+            "id": "crm-af09-s06-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Selector Portes 104 + tab campaña/cliente + Export (2/2)",
+            "title": "Vinculación de Portes 104, retirada de mock campaignTickets y exportación Excel/PDF",
+            "checklist": [
+              { "text": "Conectar selector de Portes 104 pendientes con reparto a parcelas/Entes Administrativos y pestaña Historial/Auditoría", "done": false },
+              { "text": "Retirar EndPoints.campaignTickets de mock-registry.ts, enlazar tickets-tab de campaña y ficha de Cliente + exportación Excel/PDF", "done": false }
+            ],
+            "deliverable": "AF 09 operativo en real (banner bloqueante de plazo de seguridad se activa en S09 con Tratamientos).",
+            "refs": [],
+            "dependencies": ["back-af09-tickets"],
+            "notes": ""
+          }
+        ],
+        "S09": [
+          {
+            "id": "crm-af09-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. contrato alerta Plazo Seguridad en /tickets",
+            "title": "Definición de reglas de bloqueo y payload del hook de Plazo de Seguridad",
+            "checklist": [
+              { "text": "Validar payload de respuesta y reglas UX del banner rojo bloqueante al vincular portes 104 con plazo fitosanitario activo", "done": false }
+            ],
+            "deliverable": "Contrato de integración Tratamientos ↔ Tickets cerrado.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          },
+          {
+            "id": "crm-af09-s09-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Activar banner Plazo Seguridad en /tickets",
+            "title": "Activación en real de la alerta bloqueante de plazo de seguridad fitosanitario",
+            "checklist": [
+              { "text": "Conectar el banner rojo bloqueante en /tickets/new y /tickets/:id contra la validación real de Tratamientos en api_2026", "done": false }
+            ],
+            "deliverable": "Trazabilidad Cuaderno de Campo ↔ Tickets cerrada al 100%.",
+            "refs": [],
+            "dependencies": ["back-app-treatments"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af10",
+      "phase": "Bloque C",
+      "code": "AF 10",
+      "domain": "Cosecha y Liquidaciones",
+      "name": "Conexión Real Motor Genérico de Liquidaciones y Acierto de Precio",
+      "baseline": "Vistas /liquidations y Wizard 2 pasos maquetados en S02 · Falta liquidations.store.ts y conexión real con back-af10-liquidations",
+      "statusSummary": { "views": "🟡", "models": "🔴", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S07": [
+          {
+            "id": "crm-af10-s07-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica liquidations.store.ts + reglas/endpoints",
+            "title": "Definición de especificaciones, DTOs, reglas de cálculo y endpoints de Liquidaciones",
+            "checklist": [
+              { "text": "Definir DTOs, liquidations.store.ts, reglas de agrupación en lote (mismo app_crop), settlement_mode y precio en detalle desde app_crop_liquidation_categories", "done": false },
+              { "text": "Especificar reglas de desagrupación al editar ticket, bloqueo por Nº Factura acierto y endpoints de cálculo/PDF en swagger_es.yml", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 10 cerrados.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md",
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af10-liquidations"],
+            "notes": ""
+          }
+        ],
+        "S08": [
+          {
+            "id": "crm-af10-s08-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "liquidations.store.ts + Wizard + Acierto Precio + PDF",
+            "title": "Conexión real de Liquidaciones genéricas, Acierto de Precio y PDF proforma",
+            "checklist": [
+              { "text": "Crear liquidations.store.ts, DTOs y conectar Wizard 2 pasos (selección en lote mismo app_crop, settlement_mode, precio en detalle desde app_crop_liquidation_categories y servicios de cliente)", "done": false },
+              { "text": "Conectar /liquidations y /liquidations/:id: Acierto de Precio (bloqueado al informar Nº Factura acierto), aviso/flujo de desagrupación al editar ticket liquidado, auditoría y descarga PDF", "done": false }
+            ],
+            "deliverable": "AF 10 cerrado al 100% en CRM sin cultivos hardcodeados.",
+            "refs": [
+              "documentation/crm/analisis_tecnico/diseños_pendietes/tifkets-ventas/especificacion_diseno_tickets_y_liquidaciones.md"
+            ],
+            "dependencies": ["crm-tifkets-ui", "crm-af09", "back-af10-liquidations"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af11",
+      "phase": "Bloque C",
+      "code": "AF 11",
+      "domain": "Facturación e Incidencias",
+      "name": "Facturas (Albaranes), Incidencias Admin y Asistente Roles (4 pasos)",
+      "baseline": "Sin vistas/rutas ni stores 🔴 (solo DTOs permission/role 🟡)",
+      "statusSummary": { "views": "🔴", "models": "🟡", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S09": [
+          {
+            "id": "crm-af11-s09-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Diseño Invoices/Incidents/Roles UI",
+            "title": "Arquitectura de conciliación Drag & Drop, bandeja Incidencias y wizard Roles",
+            "checklist": [
+              { "text": "Definir estructura de stores invoices.store.ts, incidents.store.ts y roles.store.ts", "done": false }
+            ],
+            "deliverable": "Diseño AF 11 CRM cerrado.",
+            "refs": [],
+            "dependencies": ["back-af11-incidents"],
+            "notes": ""
+          }
+        ],
+        "S10": [
+          {
+            "id": "crm-af11-s10-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Incidencias (repercusión coste) + Asistente Roles",
+            "title": "Implementación de Incidencias CRM y Asistente de Roles (4 pasos)",
+            "checklist": [
+              { "text": "Crear incidents.store.ts, bandeja global y tab incidents en project-detail con imputación a centro de coste", "done": false },
+              { "text": "Implementar roles.store.ts y Asistente de Roles en 4 pasos conectado a Users/Roles", "done": false }
+            ],
+            "deliverable": "Incidencias (sincronizadas con App F3) y Roles operativos.",
+            "refs": [],
+            "dependencies": ["back-af11-incidents"],
+            "notes": ""
+          }
+        ],
+        "S11": [
+          {
+            "id": "crm-af11-s11-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Facturas + conciliación Drag & Drop albaranes",
+            "title": "Implementación de Facturación y conciliación albarán-factura",
+            "checklist": [
+              { "text": "Crear invoices.store.ts, DTOs, rutas /invoices y tab invoices en project-detail", "done": false },
+              { "text": "Implementar conciliación Drag & Drop de albaranes de proveedor a factura contable", "done": false }
+            ],
+            "deliverable": "AF 11 cerrado al 100% en CRM.",
+            "refs": [],
+            "dependencies": ["back-af11-incidents"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af12",
+      "phase": "Bloque D",
+      "code": "AF 12 / AF 06",
+      "domain": "Cierre Analítico (PYG, Amortizaciones) y CUE/SIEX",
+      "name": "PYG Global, Plan Amortizaciones (AF 06), Config País y Cuaderno SIEX",
+      "baseline": "Users/Tasks/balance-tab parciales y cálculo €/h en asset-form-modal 🟡 · Falta PYG Global, tabla plan periódico amortizaciones, Config País y export SIEX",
+      "statusSummary": { "views": "🟡", "models": "🟡", "store": "🟡", "linkeds": "🟡" },
+      "cells": {
+        "S12": [
+          {
+            "id": "crm-af12-s12-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Diseño PYG + Plan Amortizaciones + Cuaderno SIEX",
+            "title": "Diseño de dashboards PYG Global, tabla periódica de Amortizaciones y Cuaderno SIEX",
+            "checklist": [
+              { "text": "Definir árbol de desglose PYG (Entidad → Proyecto → Campaña → Finca → Parcela, agrupado por app_crops) y alineación con el plan periódico de amortizaciones", "done": false },
+              { "text": "Definir visor y filtros del Cuaderno de Campo oficial (SIEX/CUE)", "done": false }
+            ],
+            "deliverable": "Diseño de cierre analítico y Cuaderno SIEX cerrado.",
+            "refs": [],
+            "dependencies": ["back-af12-pyg-cue"],
+            "notes": "Las amortizaciones entran en este bloque una vez cerrado el modelo de imputación y cierre analítico."
+          }
+        ],
+        "S13": [
+          {
+            "id": "crm-af12-s13-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "PYG Global + Plan Amortizaciones (AF 06) + Config País (1/2)",
+            "title": "Implementación de PYG Global, tabla periódica de Amortizaciones y Config Económica/País",
+            "checklist": [
+              { "text": "Crear pyg.store.ts, retirar EndPoints.campaignBalance de mock-registry.ts y conectar PYG Global + balance-tab real por campaña/entidad", "done": false },
+              { "text": "Construir tabla/generación del plan periódico de amortizaciones (AF 06) conectado al controlador real de api_2026", "done": false },
+              { "text": "Implementar Config Económica/País (horas estándar y cuentas PYG por país)", "done": false }
+            ],
+            "deliverable": "PYG Global, Amortizaciones (AF 06) y Config País 100% operativos.",
+            "refs": [
+              "laborebox-crm/src/app/pages/campaigns/management/tabs/balance-tab/",
+              "laborebox-crm/src/app/pages/assets/asset-form-modal/asset-form-modal.component.html"
+            ],
+            "dependencies": ["back-af12-pyg-cue"],
+            "notes": ""
+          }
+        ],
+        "S14": [
+          {
+            "id": "crm-af12-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Visor y exportación Cuaderno SIEX/SGA (2/2)",
+            "title": "Implementación de visor y exportación oficial del Cuaderno de Campo (SIEX/SGA)",
+            "checklist": [
+              { "text": "Implementar visor, auditoría CUE y exportación oficial del Cuaderno de Campo (SIEX/SGA)", "done": false }
+            ],
+            "deliverable": "AF 12 cerrado al 100% en CRM.",
+            "refs": [],
+            "dependencies": ["back-af12-pyg-cue"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-af13",
+      "phase": "Bloque D",
+      "code": "AF 13",
+      "domain": "Alta Masiva ETT",
+      "name": "Landing ETT y Bandeja de Validación RRHH",
+      "baseline": "Sin vistas ni store 🔴 (solo base Subject DTO 🟡)",
+      "statusSummary": { "views": "🔴", "models": "🟡", "store": "🔴", "linkeds": "🔴" },
+      "cells": {
+        "S13": [
+          {
+            "id": "crm-af13-s13-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Esp. técnica ett-onboarding.store + reglas/endpoints",
+            "title": "Definición de especificaciones, DTOs, reglas de validación CSV/DNI y endpoints ETT",
+            "checklist": [
+              { "text": "Definir DTOs de importación masiva, arquitectura de ett-onboarding.store.ts, reglas de dedup por DNI y estados PENDING_HR_REVIEW", "done": false },
+              { "text": "Validar endpoints de carga masiva y bandeja de aprobación RRHH en swagger_es.yml", "done": false }
+            ],
+            "deliverable": "Especificación técnica y contrato DTO/endpoints AF 13 cerrados.",
+            "refs": [
+              "documentation/contratos/swagger_es.yml"
+            ],
+            "dependencies": ["back-af13-ett"],
+            "notes": ""
+          }
+        ],
+        "S14": [
+          {
+            "id": "crm-af13-s14-dev",
+            "role": "dev",
+            "status": "pending",
+            "summary": "Landing ETT + Bandeja validación RRHH",
+            "title": "Implementación de portal de alta masiva ETT y bandeja PENDING_HR_REVIEW",
+            "checklist": [
+              { "text": "Crear ett-onboarding.store.ts, Landing de carga masiva (CSV/Excel) y previsualización de errores/duplicados", "done": false },
+              { "text": "Implementar bandeja de validación RRHH para aprobar altas de ETT y altas rápidas llegadas desde la App", "done": false }
+            ],
+            "deliverable": "AF 13 cerrado al 100% en CRM.",
+            "refs": [],
+            "dependencies": ["back-af13-ett"],
+            "notes": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "crm-qa-release",
+      "phase": "Cierre",
+      "code": "QA-CRM",
+      "domain": "Arquitectura y Release",
+      "name": "Auditoría Angular 21, i18n, QA E2E y Release",
+      "baseline": "Validación final integrada con api_2026 y datos de campo de App",
+      "statusSummary": { "views": "✅", "models": "✅", "store": "✅", "linkeds": "✅" },
+      "cells": {
+        "S15": [
+          {
+            "id": "crm-qa-s15-arch",
+            "role": "arch",
+            "status": "pending",
+            "summary": "Auditoría invariantes Angular 21",
+            "title": "Verificación de reglas CRM (Signals, cero textos hardcoded, cero mocks)",
+            "checklist": [
+              { "text": "Verificar 0 texto hardcoded en templates (LanguageStore.translate), 0 mocks activos y ng build producción limpio", "done": false }
+            ],
+            "deliverable": "Certificación técnica del CRM.",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          },
+          {
+            "id": "crm-qa-s15-qa",
+            "role": "qa",
+            "status": "pending",
+            "summary": "QA E2E cadena App → Back → CRM + RC",
+            "title": "Validación integral de la cadena de valor (campo → API → costes/PYG)",
+            "checklist": [
+              { "text": "Probar flujo completo: Pasar lista + Parte 104 + Ticket Cosecha + Liquidación + Factura + Amortizaciones + PYG por Entidad", "done": false },
+              { "text": "Corrección de defectos de cierre y despliegue Release Candidate", "done": false }
+            ],
+            "deliverable": "CRM Web completo listo para producción (19/03/2027).",
+            "refs": [],
+            "dependencies": [],
+            "notes": ""
+          }
+        ]
+      }
+    }
+  ]
+}

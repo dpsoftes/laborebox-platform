@@ -34,18 +34,18 @@ Documento consolidado a partir de la revisión cruzada de [`configuraciones/`](.
 
 ### 2.1. Tabla `task_types` (`country_code = 'es'`, `is_active = true`; replicable para `'pt'`)
 
-| `id` | `name` | `is_harvest` | `is_pruning` | `is_accounting` | Notas |
-| :---: | :--- | :---: | :---: | :---: | :--- |
-| 1 | `G1. Recolección` | `true` | `false` | `false` | Agrupa `101`–`108` |
-| 2 | `G2. Poda y Desvareto` | `false` | `true` | `false` | Agrupa `201`–`212` |
-| 3 | `G3. Labores de suelo` | `false` | `false` | `false` | Agrupa `301`–`313` |
-| 4 | `G4. Plantación y Rep.` | `false` | `false` | `false` | Agrupa `401`–`405` |
-| 5 | `G5. Aplicación Fito y Ferti` | `false` | `false` | `false` | Agrupa `501`–`505` |
-| 6 | `G6. Riego` | `false` | `false` | `false` | Agrupa `601`–`605` (imputa a sectores de riego) |
-| 7 | `G7. Varios` | `false` | `false` | `true` | Agrupa `701`–`797` (estructura / improductivas) |
-| 8 | `G8. Transporte` | `false` | `false` | `false` | Agrupa `801` |
-| 9 | `G9. Maquila (Industria)` | `false` | `false` | `true` | Agrupa `901` |
-| 10 | `G10. Ir a otra explotación` | `false` | `false` | `false` | Sin subtareas en el Excel |
+| `id` | `name` | `is_harvest` | `is_pruning` | `is_accounting` | `is_irrigation` | Notas |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | `G1. Recolección` | `true` | `false` | `false` | `false` | Agrupa `101`–`108` |
+| 2 | `G2. Poda y Desvareto` | `false` | `true` | `false` | `false` | Agrupa `201`–`212` |
+| 3 | `G3. Labores de suelo` | `false` | `false` | `false` | `false` | Agrupa `301`–`313` |
+| 4 | `G4. Plantación y Rep.` | `false` | `false` | `false` | `false` | Agrupa `401`–`405` |
+| 5 | `G5. Aplicación Fito y Ferti` | `false` | `false` | `false` | `false` | Agrupa `501`–`505` |
+| 6 | `G6. Riego` | `false` | `false` | `false` | `true` | Agrupa `601`–`605` (imputa a sectores de riego) |
+| 7 | `G7. Varios` | `false` | `false` | `true` | `false` | Agrupa `701`–`797` (estructura / improductivas) |
+| 8 | `G8. Transporte` | `false` | `false` | `false` | `false` | Agrupa `801` |
+| 9 | `G9. Maquila (Industria)` | `false` | `false` | `true` | `false` | Agrupa `901` |
+| 10 | `G10. Ir a otra explotación` | `false` | `false` | `false` | `false` | Sin subtareas en el Excel |
 
 ### 2.2. Tabla `tasks` (propuesta de registros tras desambiguar duplicados)
 
@@ -78,6 +78,12 @@ Documento consolidado a partir de la revisión cruzada de [`configuraciones/`](.
 ---
 
 ## 3. Propuesta de cambios en `database_schema.dbml`
+
+### 3.0. Tabla `task_types` (Modificada)
+
+| Estado | Campo / Índice | Tipo / Definición | Razón del cambio |
+| :---: | :--- | :--- | :--- |
+| `🆕 AÑADIDO` | `is_irrigation` | `boolean [default: false]` | Identificar tipos de tarea (`G6. Riego`) que imputan sobre la capa de sectores de riego (`layer_parcel_irrigations`) en lugar de parcelas de cultivo. |
 
 ### 3.1. Tabla `tasks` (Modificada)
 

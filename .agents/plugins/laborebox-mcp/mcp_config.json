@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "laborebox": {
+      "command": "node",
+      "args": ["d:/program/node/laborebox-platform/laborebox-mcp/dist/index.js"]
+    }
+  }
+}

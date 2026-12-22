@@ -1,4 +1,265 @@
 {
   "version": 1,
-  "positions": {}
+  "positions": {
+    "table-users": {
+      "x": 2767.75,
+      "y": 3860
+    },
+    "table-roles": {
+      "x": 0,
+      "y": 4800
+    },
+    "table-permissions": {
+      "x": 10,
+      "y": 4056
+    },
+    "table-permission_actions": {
+      "x": 6.5,
+      "y": 3221
+    },
+    "table-projects": {
+      "x": 7088.25,
+      "y": 5290
+    },
+    "table-addresses": {
+      "x": 10099.5,
+      "y": 5690
+    },
+    "table-user_projects": {
+      "x": 1440.5,
+      "y": 3205
+    },
+    "table-subjects": {
+      "x": 10038.5,
+      "y": 4590
+    },
+    "table-subject_roles": {
+      "x": 8670,
+      "y": 4055
+    },
+    "table-administrative_entities": {
+      "x": 8920,
+      "y": 4010
+    },
+    "table-employee_profiles": {
+      "x": 9206,
+      "y": 3980
+    },
+    "table-customer_profiles": {
+      "x": 9114.5,
+      "y": 3115
+    },
+    "table-supplier_profiles": {
+      "x": 9546,
+      "y": 3980
+    },
+    "table-subject_contacts": {
+      "x": 9863,
+      "y": 3980
+    },
+    "table-project_administrative_entities": {
+      "x": 3448.75,
+      "y": 3205
+    },
+    "table-project_providers": {
+      "x": 8021.25,
+      "y": 3980
+    },
+    "table-project_provider_rates": {
+      "x": 4315.75,
+      "y": 2295
+    },
+    "table-contracts": {
+      "x": 3003.25,
+      "y": 2130
+    },
+    "table-contract_rates": {
+      "x": 2949.5,
+      "y": 1340
+    },
+    "table-job_positions": {
+      "x": 3377,
+      "y": 30
+    },
+    "table-refresh_tokens": {
+      "x": 2733.25,
+      "y": 3160
+    },
+    "table-password_resets": {
+      "x": 3775,
+      "y": 90
+    },
+    "table-files": {
+      "x": 4030,
+      "y": 45
+    },
+    "table-task_types": {
+      "x": 2216.7746198967334,
+      "y": 2935.5254863227383
+    },
+    "table-crop_types": {
+      "x": 390.5,
+      "y": 4695
+    },
+    "table-crop_varieties": {
+      "x": 260,
+      "y": 3905
+    },
+    "table-tasks": {
+      "x": 1867,
+      "y": 2920
+    },
+    "table-campaigns": {
+      "x": 1834.25,
+      "y": 4710
+    },
+    "table-crews": {
+      "x": 2484.25,
+      "y": 4695
+    },
+    "table-crew_daily": {
+      "x": 8378,
+      "y": 3935
+    },
+    "table-crew_daily_workers": {
+      "x": 8264.75,
+      "y": 1280
+    },
+    "table-farms": {
+      "x": 977.5,
+      "y": 4010
+    },
+    "table-sigpac_plots": {
+      "x": 5461.75,
+      "y": 3100
+    },
+    "table-layer_parcel_crops": {
+      "x": 648,
+      "y": 3040
+    },
+    "table-layer_parcel_crop_tasks": {
+      "x": 1241.25,
+      "y": 2370
+    },
+    "table-layer_parcel_crop_sigpac_plots": {
+      "x": 2110.5,
+      "y": 2370
+    },
+    "table-layer_parcel_irrigations": {
+      "x": 966,
+      "y": 3100
+    },
+    "table-layer_parcel_irrigation_tasks": {
+      "x": 1547.25,
+      "y": 2370
+    },
+    "table-layer_parcel_irrigation_sigpac_plots": {
+      "x": 3366.25,
+      "y": 2370
+    },
+    "table-layer_parcel_crop_irrigations": {
+      "x": 893.25,
+      "y": 2355
+    },
+    "table-assets": {
+      "x": 10187.25,
+      "y": 3770
+    },
+    "table-project_assets": {
+      "x": 7521.75,
+      "y": 3115
+    },
+    "table-project_asset_tasks": {
+      "x": 4833.25,
+      "y": 2385
+    },
+    "table-asset_insurance_policies": {
+      "x": 10178.75,
+      "y": 3055
+    },
+    "table-asset_amortizations": {
+      "x": 6845.75,
+      "y": 2965
+    },
+    "table-phytosanitary_lookups": {
+      "x": 6003.75,
+      "y": 3980
+    },
+    "table-pests_and_diseases": {
+      "x": 3147.75,
+      "y": 3100
+    },
+    "table-phytosanitary_products": {
+      "x": 5899.75,
+      "y": 3040
+    },
+    "table-phytosanitary_authorizations": {
+      "x": 2544.5,
+      "y": 2280
+    },
+    "table-fertilizer_products": {
+      "x": 3943.25,
+      "y": 3010
+    },
+    "table-general_products": {
+      "x": 4852.25,
+      "y": 3100
+    },
+    "table-treatment_recipes": {
+      "x": 3756.25,
+      "y": 2175
+    },
+    "table-task_logs": {
+      "x": 4236.5,
+      "y": 1070
+    },
+    "table-task_log_plots": {
+      "x": 4117.25,
+      "y": 565
+    },
+    "table-task_log_treatments": {
+      "x": 4465.25,
+      "y": 550
+    },
+    "table-task_log_treatment_products": {
+      "x": 4315,
+      "y": 0
+    },
+    "table-warehouses": {
+      "x": 7242.75,
+      "y": 3115
+    },
+    "table-warehouse_stocks": {
+      "x": 5445.25,
+      "y": 2145
+    },
+    "table-tanks": {
+      "x": 7790.75,
+      "y": 3070
+    },
+    "table-delivery_notes": {
+      "x": 9740,
+      "y": 3070
+    },
+    "table-delivery_note_items": {
+      "x": 5779.25,
+      "y": 2115
+    },
+    "table-stock_movements": {
+      "x": 5111.25,
+      "y": 2100
+    },
+    "table-sync_changelog": {
+      "x": 7079.75,
+      "y": 3980
+    },
+    "table-sync_audit_logs": {
+      "x": 6277.75,
+      "y": 3055
+    },
+    "table-sync_conflicts": {
+      "x": 6544.75,
+      "y": 3025
+    }
+  }
 }

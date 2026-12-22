@@ -61,6 +61,7 @@ Enum ContractType {
 Enum ProviderRelationType {
   ETT
   SUBCONTRACT
+  MACHINERY_OPERATOR
 }
 
 Enum FileCustomType {
@@ -112,10 +113,13 @@ Enum DeliveryNoteStatus {
 }
 
 Enum StockMovementType {
-  IN_DELIVERY   // Entrada por Albarán de proveedor (+)
-  OUT_TASK      // Salida por Tarea de campo / Receta (-)
-  OUT_MANUAL    // Salida manual de uso (-)
-  ADJUSTMENT    // Ajuste / Regularización de inventario (±)
+  IN_DELIVERY               // Entrada por Albarán de proveedor (+)
+  OUT_TASK                  // Salida por Tarea de campo / Receta (-)
+  OUT_MANUAL                // Salida manual de uso (-)
+  ADJUSTMENT                // Ajuste / Regularización de inventario (±)
+  OUT_EXTERNAL_FUEL         // Retirada de gasoil por maquinaria externa (pendiente de reposición)
+  IN_EXTERNAL_FUEL_RETURN   // Devolución / reposición de gasoil por proveedor externo
+  OUT_LOSS                  // Baja por merma, caducidad o robo a PMP hacia partida genérica
 }
 
 Enum StockOriginType {
@@ -209,6 +213,50 @@ Enum TaskLogStatus {
   PENDING_VALIDATION
   VALIDATED
   REJECTED
+}
+
+Enum TaskLogBillingSource {
+  OWN_WORKER          // Personal propio (eventual / fijo)
+  ETT_WORKER          // Personal ETT (expandido desde bloque ETT)
+  EXTERNAL_MACHINERY  // Maquinaria externa (liquida por provider_subject_id + task_id)
+}
+
+Enum FormulaTargetScope {
+  LIQUIDATION   // Fórmula de liquidación económica del fruto (app_crops)
+  SERVICE       // Fórmula de un concepto de servicio (app_crop_service_concepts)
+  TICKET_KPI    // Campo autocalculado del ticket previo a liquidar (app_crop_quality_fields)
+}
+
+Enum FormulaStepScope {
+  TICKET        // Se evalúa por cada ticket individual
+  CATEGORY      // Itera por cada categoría liquidable activa (cruce por category_id)
+  LIQUIDATION   // Agregación sobre el lote completo de tickets (ej. acidez media ponderada)
+}
+
+Enum FormulaOutputRole {
+  INTERMEDIATE       // Valor intermedio reutilizable por pasos posteriores
+  TICKET_SUBTOTAL    // Importe económico del fruto para el ticket
+  SERVICE_COST       // Coste o descuento de servicio de industria
+  LIQUIDATION_TOTAL  // Total consolidado del lote de liquidación
+  SUMMARY_KPI        // Indicador informativo / resumen (suciedad, rendimiento pepita, acidez media)
+}
+
+Enum KgTicketMode {
+  MANUAL          // Introducido manualmente desde la báscula de industria
+  SUM_CATEGORIES  // Autocalculado como suma de kilos de sus categorías (ej. Olivar Mesa)
+}
+
+Enum QualityFieldDataType {
+  DECIMAL       // Número decimal (Peso Cáscara 6%, Acidez, Peso específico)
+  PERCENTAGE    // Porcentaje (Humedad, Rendimiento Lab., Proteína)
+  INTEGER       // Número entero (Índice Hagberg, Calibre)
+  TEXT          // Texto libre (Calidad, Maculado)
+}
+
+Enum ServiceInputKind {
+  NUMBER        // Valor numérico con N decimales en Tarifa Cliente (Descapotado, Secado, Maquila %)
+  RANGES        // Tramos Desde-Hasta con clasificación en Tarifa Cliente (Rangos de Acidez)
+  INFO          // Dato informativo en Tarifa Cliente sin impacto en cálculo (Calibre medio uds/kg)
 }
 
 // --- TABLES ---
@@ -502,7 +550,7 @@ Table contracts {
   position_id integer [note: 'ID del puesto oficial (IRPF / PRL)']
   project_id integer [ref: > projects.id, note: 'Proyecto asignado']
   layer_parcel_crop_id integer [ref: > layer_parcel_crops.id, note: 'Parcela de cultivo / Centro de coste']
-  pyg_account varchar [not null, note: 'Código cuenta analítica PyG']
+  pyg_account varchar [null, note: 'Código cuenta analítica PyG (nullable únicamente en MACHINERY_OPERATOR)']
   provider_subject_id integer [ref: > subjects.id, note: 'Sujeto Proveedor ETT/Subcontrata (rol PROVIDER, solo en EXTERNAL)']
   relationship_type ProviderRelationType [note: 'Modalidad de relación con el proveedor (ETT o SUBCONTRACT, solo en EXTERNAL)']
   weekly_schedule json [not null, note: 'Array fijo de 7 números [L, M, X, J, V, S, D] con horas diarias']
@@ -648,6 +696,7 @@ Table crop_types {
   name varchar [not null, note: 'Nombre oficial del cultivo (ej: "TRIGO BLANDO")']
   scientific_name varchar [note: 'Nombre científico en latín (ej: "Triticum aestivum")']
   eppo_code varchar(20) [note: 'Código internacional EPPO']
+  is_official boolean [default: true, note: 'Indica si pertenece al catálogo oficial normativo']
   upov_code varchar(50) [note: 'Código internacional UPOV']
   is_active boolean [default: true]
   created_at timestamp [default: `CURRENT_TIMESTAMP`]
@@ -687,6 +736,148 @@ Table crop_varieties {
   note: 'Catálogo oficial de variedades agrícolas vinculadas al tipo de cultivo'
 }
 
+// --- MOTOR DE FÓRMULAS Y CULTIVOS OPERATIVOS (CAPA 2) ---
+
+Table calculation_formulas {
+  id integer [primary key, increment]
+  name varchar(150) [not null, unique]
+  target_scope FormulaTargetScope [not null, default: 'LIQUIDATION']
+  description text [null]
+  supports_categories boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (target_scope, is_active) [name: 'idx_cf_scope_active']
+  }
+  note: 'Catálogo reutilizable de fórmulas de liquidación, servicios de cliente y KPIs de ticket'
+}
+
+Table calculation_formula_steps {
+  id integer [primary key, increment]
+  formula_id integer [ref: > calculation_formulas.id, not null]
+  step_order integer [not null]
+  result_key varchar(60) [not null]
+  label varchar(150) [not null]
+  scope FormulaStepScope [not null, default: 'TICKET']
+  output_role FormulaOutputRole [not null, default: 'INTERMEDIATE']
+  expression_tokens json [not null, note: 'Array ordenado de tokens tipados: field, step, op, const']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (formula_id, step_order) [name: 'idx_cfs_formula_order', unique]
+    (formula_id, result_key) [name: 'idx_cfs_formula_key', unique]
+  }
+  note: 'Pasos ordenados que componen cada fórmula ejecutable sin eval()'
+}
+
+Table app_crops {
+  id integer [primary key, increment]
+  country_code varchar(2) [not null, default: 'es', note: 'Inmutable tras alta; debe coincidir con crop_types.country_code']
+  official_crop_type_id integer [ref: > crop_types.id, not null, note: 'Inmutable tras alta; enlace oficial SIEX/IFAP/EPPO']
+  name varchar(150) [not null, note: 'Nombre operativo comercial editable (ej: Olivar Aceite, Trigo Duro)']
+  code_internal varchar(30) [null, note: 'Código interno opcional para filtros/ERP']
+  pyg_account_code varchar(20) [not null, note: 'Inmutable tras alta; subcuenta PYG por país (700 ES, 712 PT)']
+  kg_ticket_mode KgTicketMode [not null, default: 'MANUAL', note: 'Inmutable tras alta']
+  liquidation_formula_id integer [ref: > calculation_formulas.id, not null, note: 'Fórmula de cálculo (target_scope = LIQUIDATION)']
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (country_code, name) [name: 'idx_app_crop_country_name', unique]
+    official_crop_type_id [name: 'idx_app_crop_official']
+    liquidation_formula_id [name: 'idx_app_crop_formula']
+    (country_code, is_active) [name: 'idx_app_crop_active']
+  }
+  note: 'Cultivos operativos comerciales de la solución (1 especie oficial puede desdoblarse en varios perfiles)'
+}
+
+Table app_crop_varieties {
+  id integer [primary key, increment]
+  app_crop_id integer [ref: > app_crops.id, not null]
+  official_crop_variety_id integer [ref: > crop_varieties.id, not null, note: 'Inmutable; crop_varieties.crop_type_id debe coincidir con app_crops.official_crop_type_id']
+  display_name varchar(150) [not null, note: 'Alias comercial editable (por defecto copia crop_varieties.name)']
+  reference_yield_pct "decimal(5, 2)" [null, note: 'Rendimiento graso/pepita de referencia (%)']
+  pyg_account_override varchar(20) [null, note: 'Subcuenta PYG específica si difiere de app_crops.pyg_account_code']
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (app_crop_id, official_crop_variety_id) [name: 'idx_acv_crop_official', unique]
+    (app_crop_id, is_active) [name: 'idx_acv_crop_active']
+  }
+  note: 'Subconjunto de variedades oficiales activadas para cada cultivo operativo'
+}
+
+Table app_crop_quality_fields {
+  id integer [primary key, increment]
+  app_crop_id integer [ref: > app_crops.id, not null]
+  app_crop_variety_id integer [ref: > app_crop_varieties.id, null, note: 'NULL = común a todo el cultivo; ID = propio de la variedad']
+  variety_scope_id integer [not null, note: 'MySQL 8 generated column: COALESCE(app_crop_variety_id, 0) STORED para unicidad con NULL']
+  field_key varchar(60) [not null]
+  label varchar(150) [not null]
+  data_type QualityFieldDataType [not null, default: 'DECIMAL']
+  unit varchar(20) [null]
+  is_calculated boolean [not null, default: false, note: 'Si true, se autocalcula con formula_id y required_for_liquidation = false']
+  formula_id integer [ref: > calculation_formulas.id, null, note: 'Obligatoria si is_calculated = true (target_scope = TICKET_KPI)']
+  required_for_liquidation boolean [not null, default: false]
+  show_in_table_by_default boolean [not null, default: true]
+  sort_order integer [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (app_crop_id, variety_scope_id, field_key) [name: 'idx_acqf_unique_key', unique]
+    (app_crop_id, app_crop_variety_id, is_active, sort_order) [name: 'idx_acqf_lookup']
+  }
+  note: 'Campos de análisis 24h y KPIs autocalculados del ticket (comunes y overrides por variedad)'
+}
+
+Table app_crop_liquidation_categories {
+  id integer [primary key, increment]
+  app_crop_id integer [ref: > app_crops.id, not null]
+  app_crop_variety_id integer [ref: > app_crop_varieties.id, null, note: 'NULL = común a todo el cultivo; ID = propia de la variedad']
+  variety_scope_id integer [not null, note: 'MySQL 8 generated column: COALESCE(app_crop_variety_id, 0) STORED para unicidad con NULL']
+  category_key varchar(60) [not null]
+  label varchar(150) [not null]
+  is_rejected_bucket boolean [not null, default: false, note: 'Si true, habilita €/Kg Rechazadas en liquidación']
+  sort_order integer [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (app_crop_id, variety_scope_id, category_key) [name: 'idx_aclc_unique_key', unique]
+    (app_crop_id, app_crop_variety_id, is_active, sort_order) [name: 'idx_aclc_lookup']
+  }
+  note: 'Categorías liquidables (calibres, calidades, destrío) emparejadas siempre por ID único'
+}
+
+Table app_crop_service_concepts {
+  id integer [primary key, increment]
+  app_crop_id integer [ref: > app_crops.id, not null]
+  concept_key varchar(60) [not null]
+  label varchar(150) [not null]
+  input_kind ServiceInputKind [not null, default: 'NUMBER']
+  decimals integer [not null, default: 2]
+  formula_id integer [ref: > calculation_formulas.id, null, note: 'Obligatoria si input_kind != INFO (target_scope = SERVICE)']
+  sort_order integer [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (app_crop_id, concept_key) [name: 'idx_acsc_unique_key', unique]
+    (app_crop_id, is_active, sort_order) [name: 'idx_acsc_lookup']
+  }
+  note: 'Catálogo de conceptos de servicio del cultivo que luego cobran vigencia y tarifa en Proyecto -> Clientes'
+}
+
 Table tasks {
   id integer [primary key, increment]
   country_code varchar(2) [not null, note: 'Asociación regional de país (es / pt)']
@@ -707,6 +898,7 @@ Table tasks {
   next_campaign boolean [default: false, note: 'Tarea que se ejecutará en campaña siguiente']
   split_by_plots boolean [default: false, note: 'Requiere reparto por parcelas']
   is_fillings boolean [default: false, note: 'Requiere bucle de llenado/portes con % y prorrateo de horas (Si/No)']
+  is_irrigation boolean [not null, default: false, note: 'Imputa sobre capa layer_parcel_irrigations (incompatible con is_fillings = 1)']
   
   cost_units json [note: 'Array JSON de unidades de coste aplicables basadas en el Enum CostUnit: ["HOUR", "KG"]']
   notes varchar
@@ -720,7 +912,7 @@ Table tasks {
     is_active [name: 'idx_task_status']
     country_code [name: 'idx_task_country']
   }
-  note: 'Catálogo maestro de tareas agrícolas globales'
+  note: 'Catálogo maestro de tareas agrícolas globales. Restricción: CHECK (NOT (is_irrigation = 1 AND is_fillings = 1))'
 }
 
 // ================================================================
@@ -1006,6 +1198,7 @@ Table assets {
   
   // Titularidad unificada:
   subject_id integer [ref: > subjects.id, not null, note: 'Sujeto titular (Ente Administrativo si FIXED, Proveedor si EVENTUAL)']
+  employee_subject_id integer [ref: > subjects.id, null, note: 'Sujeto tipo empleado externo asignado al activo (solo EVENTUAL, nullable en aperos/remolques)']
   
   // Parámetros contables y de reparto (solo para FIXED):
   start_date date [note: 'Fecha de alta o adquisición']
@@ -1026,6 +1219,7 @@ Table assets {
   indexes {
     code [name: 'idx_asset_code_unique', unique]
     subject_id [name: 'idx_asset_subject']
+    employee_subject_id [name: 'idx_asset_employee_subject']
     nature [name: 'idx_asset_nature']
     category [name: 'idx_asset_category']
     activity [name: 'idx_asset_activity']
@@ -1300,15 +1494,20 @@ Table task_logs {
   campaign_id integer [ref: > campaigns.id, not null, note: 'Campaña agrícola activa']
   target_campaign_id integer [ref: > campaigns.id, null, note: 'Campaña destino si tasks.next_campaign = true']
   work_date date [not null, note: 'Fecha de imputación de la labor (YYYY-MM-DD)']
-  subject_id integer [ref: > subjects.id, not null, note: 'Trabajador/operario que ejecuta la tarea']
+  subject_id integer [ref: > subjects.id, null, note: 'Trabajador/operario que ejecuta la tarea (nullable únicamente en EXTERNAL_MACHINERY)']
   contract_id integer [ref: > contracts.id, null, note: 'Contrato laboral vigente asociado']
+  crew_daily_id bigint [ref: > crew_daily.id, null, note: 'Jornada de cuadrilla asociada (cuando procede de cierre de cuadrilla)']
+  closure_batch_uuid char(36) [null, note: 'UUID del bloque de cierre de cuadrilla']
   task_id integer [ref: > tasks.id, not null, note: 'Tarea del catálogo maestro']
+  billing_source TaskLogBillingSource [not null, default: 'OWN_WORKER', note: 'Origen de liquidación del parte']
   provider_subject_id integer [ref: > subjects.id, null, note: 'Proveedor externo si tasks.is_external = true']
   delivery_note_id integer [ref: > delivery_notes.id, null, note: 'Albarán asociado si tasks.generates_delivery_note = true']
+  file_id uuid [ref: > files.id, null, note: 'Albarán o justificante adjunto en files (ETT / maquinaria externa)']
   vehicle_asset_id integer [ref: > assets.id, null, note: 'Vehículo utilizado (si tasks.requires_vehicle = true)']
   implement_asset_id integer [ref: > assets.id, null, note: 'Apero/remolque utilizado (si tasks.requires_implement = true)']
   fuel_tank_id integer [ref: > tanks.id, null, note: 'Depósito origen del combustible (opcional)']
   fuel_liters "decimal(8, 2)" [null, note: 'Litros de combustible reportados (si tasks.requires_fuel = true)']
+  fuel_from_own_warehouse boolean [not null, default: false, note: 'Indica si el gasoil de maquinaria externa sale de depósito propio']
   regular_hours "decimal(5, 2)" [not null, default: 0.00, note: 'Horas normales trabajadas']
   extra_hours "decimal(5, 2)" [not null, default: 0.00, note: 'Horas extraordinarias trabajadas']
   measured_quantity "decimal(12, 4)" [null, note: 'Cantidad medida para unidades distintas de HOUR (KG, UNIT, TREES, METER...)']
@@ -1317,6 +1516,7 @@ Table task_logs {
   recorded_at timestamp [null, note: 'Fecha/hora exacta del dispositivo en el momento de captura']
   status TaskLogStatus [not null, default: 'DRAFT', note: 'Ciclo de validación del parte']
   submitted_at timestamp [null, note: 'Fecha de envío a validación por el operario']
+  created_by_user_id integer [ref: > users.id, null, note: 'Usuario que introdujo el parte (único autorizado a borrarlo en DRAFT/REJECTED)']
   validated_by_user_id integer [ref: > users.id, null, note: 'Usuario encargado que valida/rechaza']
   validated_at timestamp [null, note: 'Fecha de validación']
   notes text [null, note: 'Observaciones del operario o del encargado']
@@ -1328,6 +1528,9 @@ Table task_logs {
     client_uuid [name: 'idx_task_logs_client_uuid', unique]
     (campaign_id, work_date) [name: 'idx_task_logs_campaign_date']
     (subject_id, work_date) [name: 'idx_task_logs_subject_date']
+    (crew_daily_id, subject_id, billing_source) [name: 'idx_task_logs_crew_daily_subject']
+    closure_batch_uuid [name: 'idx_task_logs_closure_batch']
+    file_id [name: 'idx_task_logs_file']
     task_id [name: 'idx_task_logs_task']
     status [name: 'idx_task_logs_status']
     lot_uuid [name: 'idx_task_logs_lot_uuid']
@@ -1343,7 +1546,9 @@ Table task_log_plots {
   layer_parcel_irrigation_id integer [ref: > layer_parcel_irrigations.id, null, note: 'Sector de riego (si aplica a capa de riego)']
   crew_daily_id bigint [ref: > crew_daily.id, null, note: 'Cuadrilla de origen (obligatorio en líneas is_fillings)']
   worked_area_ha "decimal(10, 4)" [null, note: 'Superficie trabajada (ha), clave en tratamientos']
+  trees_count integer [null, note: 'Dato estadístico único por bloque; no hacer SUM bruto fila a fila']
   allocated_percentage "decimal(5, 2)" [null, note: 'Porcentaje de reparto o llenado (en is_fillings suma <= 100%)']
+  recorded_at timestamp [null, note: 'Fecha/hora exacta del dispositivo en cada descarga/origen (is_fillings)']
   created_at timestamp [default: `CURRENT_TIMESTAMP`]
   updated_at timestamp [default: `CURRENT_TIMESTAMP`]
 
@@ -1547,6 +1752,7 @@ Table stock_movements {
   id integer [primary key, increment]
   client_uuid char(36) [null, unique, note: 'UUID v4 generado en app móvil para idempotencia en consumos']
   project_id integer [ref: > projects.id, not null]
+  provider_subject_id integer [ref: > subjects.id, null, note: 'Proveedor externo (obligatorio en OUT_EXTERNAL_FUEL / IN_EXTERNAL_FUEL_RETURN)']
   target_type StockTargetType [not null, note: 'WAREHOUSE o TANK']
   target_id integer [not null, note: 'ID de warehouse o tank']
   phytosanitary_product_id integer [ref: > phytosanitary_products.id, null, note: 'Producto fitosanitario afectado']
@@ -1569,6 +1775,7 @@ Table stock_movements {
   indexes {
     (project_id, target_type, target_id) [name: 'idx_mov_target']
     (project_id, movement_type) [name: 'idx_mov_project_type']
+    provider_subject_id [name: 'idx_mov_provider_subject']
     phytosanitary_product_id [name: 'idx_mov_phytosanitary']
     fertilizer_product_id [name: 'idx_mov_fertilizer']
     general_product_id [name: 'idx_mov_general']

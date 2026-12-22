@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaboreBox · Timeline Interactivo (CRM · App · Backend · Consolidado)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+
+      --env-crm: #1d4ed8;
+      --env-crm-bg: #dbeafe;
+      --env-app: #047857;
+      --env-app-bg: #d1fae5;
+      --env-back: #7e22ce;
+      --env-back-bg: #f3e8ff;
+      --env-all: #0f172a;
+
+      --role-arch: #4f46e5;
+      --role-arch-bg: #eef2ff;
+      --role-dev: #0369a1;
+      --role-dev-bg: #e0f2fe;
+      --role-qa: #b45309;
+      --role-qa-bg: #fef3c7;
+
+      --st-pending: #64748b;
+      --st-progress: #0284c7;
+      --st-done: #15803d;
+      --st-done-bg: #f0fdf4;
+      --st-blocked: #dc2626;
+      --st-blocked-bg: #fef2f2;
+
+      --holiday-bg: #fffbeb;
+      --holiday-border: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.14);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      height: 100%;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f766e, #15803d);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.5px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .persistence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .persistence-pill.connected {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+    .persistence-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger {
+      background: #fff;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+    .btn-danger:hover { background: #fef2f2; border-color: #ef4444; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .dirty-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Tabs + Filters Strip */
+    .subbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--primary); }
+    .tab-btn.active[data-tab="crm"] { border-bottom-color: var(--env-crm); color: var(--env-crm); }
+    .tab-btn.active[data-tab="app"] { border-bottom-color: var(--env-app); color: var(--env-app); }
+    .tab-btn.active[data-tab="backend"] { border-bottom-color: var(--env-back); color: var(--env-back); }
+    .tab-btn.active[data-tab="consolidado"] { border-bottom-color: var(--env-all); color: var(--env-all); }
+
+    .tab-count {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .tab-dirty {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: inline-block;
+    }
+
+    /* Controls & KPI bar */
+    .controls-bar {
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input, .select, .textarea {
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+    .search-input { width: 220px; }
+
+    .pill-toggle {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pill-toggle.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .pill-toggle.active[data-env="crm"] { background: var(--env-crm); border-color: var(--env-crm); }
+    .pill-toggle.active[data-env="app"] { background: var(--env-app); border-color: var(--env-app); }
+    .pill-toggle.active[data-env="backend"] { background: var(--env-back); border-color: var(--env-back); }
+
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .kpi strong { font-size: 13px; color: var(--text); }
+    .kpi-bar {
+      width: 64px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .kpi-bar-fill {
+      height: 100%;
+      background: #15803d;
+      transition: width 0.2s ease;
+    }
+
+    /* Timeline Matrix */
+    .grid-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 0 0 24px 0;
+      position: relative;
+    }
+
+    table.timeline-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      background: var(--surface);
+    }
+
+    table.timeline-table th,
+    table.timeline-table td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    /* Sticky header */
+    table.timeline-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #f8fafc;
+      padding: 8px 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--text);
+      min-width: 132px;
+      max-width: 155px;
+      border-bottom: 2px solid var(--border-strong);
+    }
+    table.timeline-table thead th.holiday-col {
+      background: var(--holiday-bg);
+    }
+    .wk-id { font-size: 12px; font-weight: 800; color: var(--text); }
+    .wk-dates { font-size: 10px; color: var(--text-soft); font-weight: 500; margin-top: 1px; }
+    .wk-hol {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    /* Sticky left column */
+    table.timeline-table thead th.sticky-col {
+      left: 0;
+      z-index: 25;
+      text-align: left;
+      padding: 10px 14px;
+      min-width: 315px;
+      max-width: 340px;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+    table.timeline-table tbody td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: var(--surface);
+      padding: 9px 12px;
+      min-width: 315px;
+      max-width: 340px;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Group header row */
+    tr.group-row td {
+      background: #f1f5f9 !important;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #334155;
+      padding: 6px 14px !important;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    /* Item left cell */
+    .item-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .env-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .env-badge.crm { background: var(--env-crm-bg); color: var(--env-crm); }
+    .env-badge.app { background: var(--env-app-bg); color: var(--env-app); }
+    .env-badge.backend { background: var(--env-back-bg); color: var(--env-back); }
+
+    .phase-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .code-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .item-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .item-name {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .item-edit-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .item-edit-btn:hover { background: #f1f5f9; color: var(--text); }
+    .item-baseline {
+      font-size: 10.5px;
+      color: var(--text-soft);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .item-status-chips {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .st-chip {
+      font-size: 9.5px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    /* Week cells */
+    td.week-cell {
+      padding: 5px;
+      min-width: 132px;
+      max-width: 155px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+    td.week-cell.holiday-col {
+      background: rgba(255, 251, 235, 0.55);
+    }
+    td.week-cell:hover {
+      background: #f1f5f9;
+    }
+    td.week-cell.selected-cell {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      background: #f0fdfa;
+    }
+
+    .empty-add {
+      opacity: 0;
+      height: 100%;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      color: #94a3b8;
+      font-size: 16px;
+      font-weight: 700;
+      transition: opacity 0.12s ease;
+    }
+    td.week-cell:hover .empty-add { opacity: 1; }
+
+    .cell-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .task-card {
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      border-left: 3px solid var(--role-dev);
+      background: var(--role-dev-bg);
+      color: #0c4a6e;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .task-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
+    .task-card.role-arch {
+      border-left-color: var(--role-arch);
+      background: var(--role-arch-bg);
+      color: #312e81;
+    }
+    .task-card.role-dev {
+      border-left-color: var(--role-dev);
+      background: var(--role-dev-bg);
+      color: #0c4a6e;
+    }
+    .task-card.role-qa {
+      border-left-color: var(--role-qa);
+      background: var(--role-qa-bg);
+      color: #78350f;
+    }
+    .task-card.status-done {
+      background: var(--st-done-bg);
+      border-color: #bbf7d0;
+      border-left-color: var(--st-done);
+      color: #14532d;
+    }
+    .task-card.status-blocked {
+      background: var(--st-blocked-bg);
+      border-color: #fecaca;
+      border-left-color: var(--st-blocked);
+      color: #7f1d1d;
+    }
+
+    .tc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 2px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .tc-summary {
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .tc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 9.5px;
+      opacity: 0.85;
+    }
+    .tc-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-bar {
+      width: 28px;
+      height: 4px;
+      background: rgba(15, 23, 42, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .mini-bar > span {
+      display: block;
+      height: 100%;
+      background: currentColor;
+    }
+
+    /* Drawer Overlay & Slide-over Panel */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(580px, 96vw);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 13px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-card.role-arch { border-top: 3px solid var(--role-arch); }
+    .detail-card.role-dev { border-top: 3px solid var(--role-dev); }
+    .detail-card.role-qa { border-top: 3px solid var(--role-qa); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .chk-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-row input[type="text"] {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+    }
+    .chk-row.done input[type="text"] {
+      text-decoration: line-through;
+      color: var(--text-soft);
+    }
+    .chk-del {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+    .chk-del:hover { color: #dc2626; }
+
+    .add-inline {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .add-inline input { flex: 1; }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .dep-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dep-chip:hover { background: #e2e8f0; }
+
+    /* Modal for Process Edit/Add */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(540px, 95vw);
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 118, 110, 0.14);
+      border: 3px dashed var(--primary);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      backdrop-filter: blur(2px);
+    }
+    .drop-overlay.active { display: flex; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0.96;
+    }
+    .toast.success { background: #166534; }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #1e40af; }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 6px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border-left: 3px solid transparent;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">LB</div>
+        <div>
+          <div class="brand-title">LaboreBox · Cronograma Maestro Interactivo</div>
+          <div class="brand-sub">Persistencia directa en archivos JSON (`crm.json`, `app.json`, `backend.json`) · S01 (07/12/2026) → S15 (19/03/2027)</div>
+        </div>
+        <span id="persistencePill" class="persistence-pill" title="Indica cómo se leen y guardan los JSON">
+          <span class="persistence-dot"></span>
+          <span id="persistenceText">Modo autónomo</span>
+        </span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnConnectFolder" class="btn" title="Vincular la carpeta donde están crm.json, app.json y backend.json para leer y guardar directamente">
+          📂 Conectar carpeta
+        </button>
+        <button id="btnReloadFolder" class="btn hidden" title="Recargar crm.json, app.json y backend.json desde disco">
+          🔄 Recargar
+        </button>
+        <button id="btnImportJson" class="btn" title="Cargar uno o varios archivos JSON modificados externamente">
+          📥 Cargar JSON
+        </button>
+        <button id="btnExportJson" class="btn" title="Exportar el JSON de la pestaña actual (o los 3 en Consolidado)">
+          📤 Exportar JSON
+        </button>
+        <button id="btnExportPdf" class="btn" title="Generar vista de impresión optimizada en apaisado para exportar a PDF">
+          🖨 Exportar PDF
+        </button>
+        <button id="btnExportExcel" class="btn" title="Exportar a libro Excel (.xlsx) con diseño corporativo Roadit">
+          📊 Exportar Excel
+        </button>
+        <button id="btnSaveFolder" class="btn btn-primary" title="Guardar los JSON modificados directamente en la carpeta">
+          💾 Guardar JSON <span id="dirtyCountBadge" class="dirty-badge hidden">0</span>
+        </button>
+        <input id="fileInput" type="file" accept=".json,application/json" multiple class="hidden" />
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="subbar">
+      <div class="tabs" id="tabBar">
+        <button class="tab-btn" data-tab="crm">
+          <span>CRM</span>
+          <span class="tab-count" id="count-crm">0</span>
+          <span class="tab-dirty hidden" id="dirty-crm" title="Cambios sin guardar"></span>
+        </button>
+        <button class="tab-btn active" data-tab="app">
+          <span>App</span>
+          <span class="tab-count" id="count-app">0</span>
+          <span class="tab-dirty hidden" id="dirty-app" title="Cambios sin guardar"></span>
+        </button>
+        <button class="tab-btn" data-tab="backend">
+          <span>Backend</span>
+          <span class="tab-count" id="count-backend">0</span>
+          <span class="tab-dirty hidden" id="dirty-backend" title="Cambios sin guardar"></span>
+        </button>
+        <button class="tab-btn" data-tab="consolidado">
+          <span>Consolidado</span>
+          <span class="tab-count" id="count-consolidado">0</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+        <button id="btnAddItem" class="btn btn-sm">+ Nuevo proceso</button>
+      </div>
+    </nav>
+
+    <!-- Filters & KPIs -->
+    <section class="controls-bar">
+      <div class="filter-group">
+        <input id="searchInput" class="input search-input" type="search" placeholder="Buscar proceso, fase, archivo, endpoint..." />
+        <select id="roleFilter" class="select">
+          <option value="all">Todos los roles</option>
+          <option value="arch">📐 Arquitecto</option>
+          <option value="dev">💻 Programador</option>
+          <option value="qa">🏁 QA / Release</option>
+        </select>
+        <select id="statusFilter" class="select">
+          <option value="all">Todos los estados</option>
+          <option value="pending">● Pendiente</option>
+          <option value="in_progress">◐ En curso</option>
+          <option value="done">✓ Hecho</option>
+          <option value="blocked">⛔ Bloqueado</option>
+        </select>
+
+        <!-- Consolidated-only controls -->
+        <div id="consolidatedControls" class="filter-group hidden">
+          <button class="pill-toggle active" data-env="backend">Backend</button>
+          <button class="pill-toggle active" data-env="app">App</button>
+          <button class="pill-toggle active" data-env="crm">CRM</button>
+          <select id="groupBySelect" class="select">
+            <option value="env">Agrupar: Por Entorno</option>
+            <option value="domain">Agrupar: Por Dominio</option>
+            <option value="chrono">Agrupar: Orden Cronológico</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip"></div>
+    </section>
+
+    <!-- Main Timeline Table -->
+    <main class="grid-wrap" id="gridWrap">
+      <table class="timeline-table" id="timelineTable">
+        <thead id="timelineHead"></thead>
+        <tbody id="timelineBody"></tbody>
+      </table>
+    </main>
+
+    <!-- Legend -->
+    <footer class="legend-bar">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--role-arch-bg);border-left-color:var(--role-arch);"></span>📐 Arquitecto (Contrato / Diseño / Review)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--role-dev-bg);border-left-color:var(--role-dev);"></span>💻 Programador (UI / Datos / Cubit-Store / Enlace)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--role-qa-bg);border-left-color:var(--role-qa);"></span>🏁 QA / Release</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--st-done-bg);border-left-color:var(--st-done);"></span>✓ Hecho</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--st-blocked-bg);border-left-color:var(--st-blocked);"></span>⛔ Bloqueado</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--text-soft);">Pulsa cualquier casilla para ver/editar detalles · Arrastra un archivo <code>.json</code> sobre la ventana para cargarlo</span>
+    </footer>
+  </div>
+
+  <!-- Detail / Edit Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="detailDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div id="drawerHeaderContent"></div>
+      <button id="btnCloseDrawer" class="btn btn-sm">✕ Cerrar</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button id="btnAddTaskInCell" class="btn btn-sm">+ Añadir tarea en esta semana</button>
+      <div style="display:flex;gap:6px;">
+        <button id="btnDrawerSave" class="btn btn-primary btn-sm">💾 Guardar JSON ahora</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Process Create/Edit Modal -->
+  <div id="itemModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="itemModalTitle">Editar proceso</span>
+        <button id="btnCloseItemModal" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body" id="itemModalBody"></div>
+      <div class="modal-foot">
+        <button id="btnDeleteItem" class="btn btn-danger btn-sm hidden">🗑 Eliminar proceso</button>
+        <div style="display:flex;gap:6px;margin-left:auto;">
+          <button id="btnCancelItemModal" class="btn btn-sm">Cancelar</button>
+          <button id="btnConfirmItemModal" class="btn btn-primary btn-sm">Aplicar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Export Options Modal -->
+  <div id="pdfModalBackdrop" class="modal-backdrop">
+    <div class="modal" style="width:min(480px,95vw);">
+      <div class="modal-head">
+        <span>🖨 Exportar cuadro a PDF (Apaisado)</span>
+        <button id="btnClosePdfModal" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);">
+          Genera un documento vectorial listo para <strong>Guardar como PDF</strong> respetando la pestaña activa (<strong id="pdfActiveTabLabel">App</strong>) y los filtros actuales.
+        </div>
+
+        <div class="field">
+          <label>Formato y distribución en apaisado</label>
+          <select class="select" id="pdfLayoutSelect">
+            <option value="a3-full" selected>A3 Apaisado — 15 semanas completas en un solo ancho (Recomendado)</option>
+            <option value="a4-split">A4 Apaisado en 2 bloques — S01–S08 y S09–S15 (Máxima legibilidad en A4)</option>
+            <option value="a4-full">A4 Apaisado — 15 semanas completas compactas</option>
+          </select>
+        </div>
+
+        <label class="chk-row" style="cursor:pointer;margin-top:4px;">
+          <input type="checkbox" id="pdfIncludeDetails" />
+          <span style="font-size:12px;font-weight:600;">Incluir anexo detallado de tareas (checklists, entregables, referencias y dependencias)</span>
+        </label>
+
+        <div style="font-size:11px;color:var(--text-soft);background:#f8fafc;border:1px solid var(--border);border-radius:7px;padding:8px 10px;">
+          💡 En el diálogo del navegador elige <strong>Destino: Guardar como PDF</strong> y deja activada la opción <strong>Gráficos de fondo</strong> para conservar los colores de roles y estados.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelPdfModal" class="btn btn-sm">Cancelar</button>
+        <button id="btnRunPdfExport" class="btn btn-primary btn-sm">🖨 Generar PDF ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel Export Options Modal -->
+  <div id="excelModalBackdrop" class="modal-backdrop">
+    <div class="modal" style="width:min(480px,95vw);">
+      <div class="modal-head">
+        <span>📊 Exportar a Excel (.xlsx · Plantilla Roadit)</span>
+        <button id="btnCloseExcelModal" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);">
+          Genera un archivo <strong>.xlsx nativo</strong> (compatible con Excel 2016/365 y LibreOffice) con cabecera de metadatos Roadit, encabezados en Granate <code>#C00000</code>, paneles congelados y formato apaisado.
+        </div>
+
+        <div class="field">
+          <label>Qué incluir en el libro Excel</label>
+          <select class="select" id="excelScopeSelect">
+            <option value="active" selected>Pestaña activa (<span id="excelActiveOpt">App</span>) + filtros actuales</option>
+            <option value="workbook">Libro completo sin filtros (Consolidado + CRM + App + Backend)</option>
+          </select>
+        </div>
+
+        <label class="chk-row" style="cursor:pointer;margin-top:4px;">
+          <input type="checkbox" id="excelIncludeDetails" checked />
+          <span style="font-size:12px;font-weight:600;">Incluir hoja "Detalle Tareas" (tabla filtrable con checklists, entregables, referencias y dependencias)</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelExcelModal" class="btn btn-sm">Cancelar</button>
+        <button id="btnRunExcelExport" class="btn btn-primary btn-sm">📊 Descargar .xlsx</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay">Suelta tus archivos JSON (crm.json, app.json, backend.json) para cargarlos</div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- File:// seed fallback (auto-synced when saving via server or connected folder) -->
+  <script src="./timeline_seed.js"></script>
+  <script>
+    (() => {
+      const ENVS = ['crm', 'app', 'backend'];
+      const ENV_LABELS = { crm: 'CRM', app: 'App', backend: 'Backend' };
+      const ROLE_META = {
+        arch: { icon: '📐', label: 'Arquitecto' },
+        dev: { icon: '💻', label: 'Programador' },
+        qa: { icon: '🏁', label: 'QA / Release' },
+      };
+      const STATUS_META = {
+        pending: { icon: '●', label: 'Pendiente' },
+        in_progress: { icon: '◐', label: 'En curso' },
+        done: { icon: '✓', label: 'Hecho' },
+        blocked: { icon: '⛔', label: 'Bloqueado' },
+      };
+
+      const state = {
+        activeTab: 'app',
+        data: { crm: null, app: null, backend: null },
+        dirty: { crm: false, app: false, backend: false },
+        search: '',
+        roleFilter: 'all',
+        statusFilter: 'all',
+        consolidatedEnvs: { backend: true, app: true, crm: true },
+        groupBy: 'env',
+        selectedCell: null, // { env, itemId, weekId }
+        persistenceMode: 'standalone', // 'server' | 'fs-dir' | 'standalone'
+        dirHandle: null,
+        editingItem: null, // { env, itemId | null }
+      };
+
+      // --- Utilities ---
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      function uid(prefix = 't') {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function toast(msg, type = 'default') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        $('toastContainer').appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function getWeeks() {
+        for (const e of ['app', 'backend', 'crm']) {
+          if (state.data[e]?.weeks?.length) return state.data[e].weeks;
+        }
+        return [];
+      }
+
+      function markDirty(env) {
+        state.dirty[env] = true;
+        if (state.data[env]) {
+          state.data[env].updatedAt = new Date().toISOString().slice(0, 10);
+        }
+        updateDirtyUI();
+      }
+
+      function updateDirtyUI() {
+        let dirtyCount = 0;
+        for (const env of ENVS) {
+          const isDirty = state.dirty[env];
+          if (isDirty) dirtyCount++;
+          $(`dirty-${env}`).classList.toggle('hidden', !isDirty);
+          $(`count-${env}`).textContent = state.data[env]?.items?.length ?? 0;
+        }
+        const totalItems = ENVS.reduce((acc, e) => acc + (state.data[e]?.items?.length ?? 0), 0);
+        $('count-consolidado').textContent = totalItems;
+        const badge = $('dirtyCountBadge');
+        badge.textContent = dirtyCount;
+        badge.classList.toggle('hidden', dirtyCount === 0);
+      }
+
+      function updatePersistenceUI() {
+        const pill = $('persistencePill');
+        const txt = $('persistenceText');
+        const reloadBtn = $('btnReloadFolder');
+        if (state.persistenceMode === 'server') {
+          pill.classList.add('connected');
+          txt.textContent = 'Servidor local · Guardado directo en carpeta';
+          reloadBtn.classList.remove('hidden');
+          $('btnConnectFolder').classList.add('hidden');
+        } else if (state.persistenceMode === 'fs-dir') {
+          pill.classList.add('connected');
+          txt.textContent = `Carpeta vinculada (${state.dirHandle?.name || 'timeline'}) · Guardado directo`;
+          reloadBtn.classList.remove('hidden');
+          $('btnConnectFolder').textContent = '📂 Cambiar carpeta';
+        } else {
+          pill.classList.remove('connected');
+          txt.textContent = window.location.protocol === 'file:'
+            ? 'Modo autónomo (file://) · Usa Conectar carpeta o abrir_timeline.bat para guardar directo'
+            : 'Modo lectura HTTP · Conecta carpeta para guardar directo';
+          reloadBtn.classList.add('hidden');
+        }
+      }
+
+      // --- Data Loading ---
+      async function detectServer() {
+        if (window.location.protocol === 'file:') return false;
+        try {
+          const res = await fetch('./api/health', { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            return Boolean(json && json.ok);
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      async function loadFromHttp() {
+        let loadedAny = false;
+        for (const env of ENVS) {
+          try {
+            const res = await fetch(`./${env}.json`, { cache: 'no-store' });
+            if (res.ok) {
+              state.data[env] = await res.json();
+              state.dirty[env] = false;
+              loadedAny = true;
+            }
+          } catch (_) {}
+        }
+        return loadedAny;
+      }
+
+      function loadFromSeed() {
+        const seed = window.__TIMELINE_SEED__;
+        if (!seed) return false;
+        for (const env of ENVS) {
+          if (seed[env]) {
+            state.data[env] = deepClone(seed[env]);
+            state.dirty[env] = false;
+          }
+        }
+        return true;
+      }
+
+      async function loadFromDirectoryHandle(handle) {
+        let count = 0;
+        for (const env of ENVS) {
+          try {
+            const fileHandle = await handle.getFileHandle(`${env}.json`);
+            const file = await fileHandle.getFile();
+            const parsed = JSON.parse(await file.text());
+            if (parsed && Array.isArray(parsed.items)) {
+              parsed.env = env;
+              state.data[env] = parsed;
+              state.dirty[env] = false;
+              count++;
+            }
+          } catch (_) {}
+        }
+        return count;
+      }
+
+      async function initApp() {
+        const isServer = await detectServer();
+        if (isServer) {
+          state.persistenceMode = 'server';
+          await loadFromHttp();
+        } else {
+          const okHttp = window.location.protocol !== 'file:' ? await loadFromHttp() : false;
+          if (!okHttp) {
+            loadFromSeed();
+          }
+          state.persistenceMode = 'standalone';
+        }
+        updatePersistenceUI();
+        updateDirtyUI();
+        renderAll();
+      }
+
+      // --- Saving & Persistence ---
+      function buildSeedJsString() {
+        const seed = {};
+        for (const env of ENVS) {
+          if (state.data[env]) seed[env] = state.data[env];
+        }
+        return `// Auto-generated mirror of crm.json, app.json and backend.json for file:// fallback.\nwindow.__TIMELINE_SEED__ = ${JSON.stringify(seed, null, 2)};\n`;
+      }
+
+      async function writeFileToDir(handle, filename, content) {
+        const fh = await handle.getFileHandle(filename, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(content);
+        await writable.close();
+      }
+
+      function downloadFile(filename, content, mime = 'application/json') {
+        const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function saveEnvs(targetEnvs) {
+        const envsToSave = targetEnvs.filter((e) => state.data[e]);
+        if (!envsToSave.length) return;
+
+        // 1. Local Node Server (zero-dialog direct overwrite in same folder)
+        if (state.persistenceMode === 'server') {
+          try {
+            for (const env of envsToSave) {
+              const res = await fetch(`./api/save/${env}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(state.data[env]),
+              });
+              const out = await res.json();
+              if (!res.ok || !out.ok) throw new Error(out.error || `Error guardando ${env}.json`);
+              state.dirty[env] = false;
+            }
+            updateDirtyUI();
+            toast(`Guardado directo en carpeta: ${envsToSave.map((e) => e + '.json').join(', ')}`, 'success');
+            return;
+          } catch (err) {
+            toast(`Error al guardar en servidor: ${err.message}`, 'error');
+            return;
+          }
+        }
+
+        // 2. File System Access API connected folder (zero-dialog direct overwrite)
+        if (state.persistenceMode === 'fs-dir' && state.dirHandle) {
+          try {
+            for (const env of envsToSave) {
+              await writeFileToDir(state.dirHandle, `${env}.json`, JSON.stringify(state.data[env], null, 2) + '\n');
+              state.dirty[env] = false;
+            }
+            // Keep timeline_seed.js in sync for future file:// openings
+            await writeFileToDir(state.dirHandle, 'timeline_seed.js', buildSeedJsString());
+            updateDirtyUI();
+            toast(`Guardado directo en carpeta: ${envsToSave.map((e) => e + '.json').join(', ')}`, 'success');
+            return;
+          } catch (err) {
+            toast(`No se pudo escribir en la carpeta: ${err.message}`, 'error');
+            return;
+          }
+        }
+
+        // 3. File System Access API single file picker (Chromium)
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            for (const env of envsToSave) {
+              const fh = await window.showSaveFilePicker({
+                suggestedName: `${env}.json`,
+                types: [{ description: 'JSON Timeline', accept: { 'application/json': ['.json'] } }],
+              });
+              const writable = await fh.createWritable();
+              await writable.write(JSON.stringify(state.data[env], null, 2) + '\n');
+              await writable.close();
+              state.dirty[env] = false;
+            }
+            updateDirtyUI();
+            toast(`Guardado en disco: ${envsToSave.map((e) => e + '.json').join(', ')}`, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // 4. Universal fallback: download .json
+        for (const env of envsToSave) {
+          downloadFile(`${env}.json`, JSON.stringify(state.data[env], null, 2) + '\n');
+          state.dirty[env] = false;
+        }
+        updateDirtyUI();
+        toast(`Descargado ${envsToSave.map((e) => e + '.json').join(', ')}. Reemplázalo en la carpeta timeline.`, 'info');
+      }
+
+      async function connectFolder() {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          toast('Tu navegador no soporta File System Access en este contexto. Usa abrir_timeline.bat o Exportar/Cargar JSON.', 'error');
+          return;
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          state.dirHandle = handle;
+          state.persistenceMode = 'fs-dir';
+          const count = await loadFromDirectoryHandle(handle);
+          updatePersistenceUI();
+          updateDirtyUI();
+          renderAll();
+          if (count > 0) {
+            toast(`Carpeta vinculada: cargados ${count} JSON desde disco.`, 'success');
+          } else {
+            toast('Carpeta vinculada (vacía). Al pulsar Guardar se crearán crm.json, app.json y backend.json.', 'info');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            toast(`No se pudo conectar carpeta: ${err.message}`, 'error');
+          }
+        }
+      }
+
+      async function importJsonFiles(fileList) {
+        let imported = [];
+        for (const file of fileList) {
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            let env = parsed.env;
+            if (!ENVS.includes(env)) {
+              const lower = file.name.toLowerCase();
+              if (lower.includes('crm')) env = 'crm';
+              else if (lower.includes('app')) env = 'app';
+              else if (lower.includes('back')) env = 'backend';
+              else if (ENVS.includes(state.activeTab)) env = state.activeTab;
+            }
+            if (!ENVS.includes(env) || !Array.isArray(parsed.items)) {
+              toast(`Archivo no válido: ${file.name} (debe tener "env" e "items")`, 'error');
+              continue;
+            }
+            parsed.env = env;
+            state.data[env] = parsed;
+            state.dirty[env] = true;
+            imported.push(`${env.toUpperCase()} (${file.name})`);
+          } catch (err) {
+            toast(`Error leyendo ${file.name}: ${err.message}`, 'error');
+          }
+        }
+        if (imported.length) {
+          updateDirtyUI();
+          renderAll();
+          if (state.selectedCell) openDrawer(state.selectedCell.env, state.selectedCell.itemId, state.selectedCell.weekId);
+          toast(`Cargado: ${imported.join(', ')}. Pulsa "Guardar JSON" si deseas persistirlo en la carpeta.`, 'success');
+        }
+      }
+
+      // --- Filtering & Rows ---
+      function taskMatchesFilters(task) {
+        if (state.roleFilter !== 'all' && task.role !== state.roleFilter) return false;
+        if (state.statusFilter !== 'all' && task.status !== state.statusFilter) return false;
+        return true;
+      }
+
+      function itemMatchesSearch(item) {
+        const q = state.search.trim().toLowerCase();
+        if (!q) return true;
+        const hay = [
+          item.phase, item.code, item.name, item.domain, item.baseline,
+          ...Object.values(item.cells || {}).flat().flatMap((t) => [
+            t.summary, t.title, t.deliverable, t.notes,
+            ...(t.refs || []),
+            ...(t.checklist || []).map((c) => c.text),
+          ]),
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      }
+
+      function getVisibleRows() {
+        const rows = [];
+        const envs = state.activeTab === 'consolidado'
+          ? ['backend', 'app', 'crm'].filter((e) => state.consolidatedEnvs[e])
+          : [state.activeTab];
+
+        for (const env of envs) {
+          const ds = state.data[env];
+          if (!ds || !Array.isArray(ds.items)) continue;
+          for (const item of ds.items) {
+            if (!itemMatchesSearch(item)) continue;
+            // If role/status filter active, keep item only if at least one task matches
+            if (state.roleFilter !== 'all' || state.statusFilter !== 'all') {
+              const allTasks = Object.values(item.cells || {}).flat();
+              if (!allTasks.some(taskMatchesFilters)) continue;
+            }
+            const firstWeekIndex = getFirstWeekIndex(item);
+            rows.push({ env, item, firstWeekIndex });
+          }
+        }
+
+        if (state.activeTab === 'consolidado') {
+          if (state.groupBy === 'domain') {
+            rows.sort((a, b) => (a.item.domain || '').localeCompare(b.item.domain || '') || a.firstWeekIndex - b.firstWeekIndex);
+          } else if (state.groupBy === 'chrono') {
+            rows.sort((a, b) => a.firstWeekIndex - b.firstWeekIndex || a.env.localeCompare(b.env));
+          }
+        }
+        return rows;
+      }
+
+      function getFirstWeekIndex(item) {
+        const weeks = getWeeks();
+        for (let i = 0; i < weeks.length; i++) {
+          const list = item.cells?.[weeks[i].id];
+          if (Array.isArray(list) && list.length > 0) return i;
+        }
+        return 999;
+      }
+
+      // --- KPI Computation ---
+      function renderKPIs(rows) {
+        let taskCount = 0;
+        let doneTasks = 0;
+        let inProgressTasks = 0;
+        let blockedTasks = 0;
+        let chkTotal = 0;
+        let chkDone = 0;
+
+        for (const { item } of rows) {
+          for (const list of Object.values(item.cells || {})) {
+            for (const t of list) {
+              if (!taskMatchesFilters(t)) continue;
+              taskCount++;
+              if (t.status === 'done') doneTasks++;
+              if (t.status === 'in_progress') inProgressTasks++;
+              if (t.status === 'blocked') blockedTasks++;
+              for (const c of (t.checklist || [])) {
+                chkTotal++;
+                if (c.done) chkDone++;
+              }
+            }
+          }
+        }
+        const pct = chkTotal > 0 ? Math.round((chkDone / chkTotal) * 100) : 0;
+
+        $('kpiStrip').innerHTML = `
+          <div class="kpi"><span>Procesos</span><strong>${rows.length}</strong></div>
+          <div class="kpi"><span>Bloques</span><strong>${taskCount}</strong></div>
+          <div class="kpi">
+            <span>Checklist</span>
+            <strong>${chkDone}/${chkTotal} (${pct}%)</strong>
+            <span class="kpi-bar"><span class="kpi-bar-fill" style="width:${pct}%"></span></span>
+          </div>
+          <div class="kpi" style="color:var(--st-progress)"><span>◐</span><strong>${inProgressTasks}</strong></div>
+          <div class="kpi" style="color:var(--st-done)"><span>✓</span><strong>${doneTasks}</strong></div>
+          <div class="kpi" style="color:var(--st-blocked)"><span>⛔</span><strong>${blockedTasks}</strong></div>
+        `;
+      }
+
+      // --- Render Matrix ---
+      function renderAll() {
+        // Tabs active state
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+        $('consolidatedControls').classList.toggle('hidden', state.activeTab !== 'consolidado');
+        $('btnExportJson').textContent = state.activeTab === 'consolidado' ? '📤 Exportar los 3 JSON' : `📤 Exportar ${state.activeTab}.json`;
+
+        const weeks = getWeeks();
+        const rows = getVisibleRows();
+        renderKPIs(rows);
+
+        // Head
+        let headHtml = '<tr>';
+        headHtml += `<th class="sticky-col">Proceso / Fase (${state.activeTab === 'consolidado' ? 'Consolidado' : ENV_LABELS[state.activeTab]})</th>`;
+        for (const w of weeks) {
+          const holClass = w.holiday ? ' holiday-col' : '';
+          headHtml += `
+            <th class="${holClass}" title="${esc(w.start)} → ${esc(w.end)}${w.holiday ? ' · ' + esc(w.holiday) : ''}">
+              <div class="wk-id">${esc(w.id)}</div>
+              <div class="wk-dates">${esc(w.label)}</div>
+              ${w.holiday ? `<div class="wk-hol">${esc(w.holiday.split(' ')[0])}</div>` : ''}
+            </th>
+          `;
+        }
+        headHtml += '</tr>';
+        $('timelineHead').innerHTML = headHtml;
+
+        // Body
+        if (!rows.length) {
+          $('timelineBody').innerHTML = `
+            <tr>
+              <td colspan="${weeks.length + 1}" style="padding:36px;text-align:center;color:var(--text-soft);">
+                No hay procesos que coincidan con los filtros actuales.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        let bodyHtml = '';
+        let lastGroup = null;
+        for (const { env, item } of rows) {
+          // Optional group header
+          let groupKey = null;
+          if (state.activeTab === 'consolidado') {
+            if (state.groupBy === 'env') groupKey = `${ENV_LABELS[env]} — ${state.data[env]?.title || ''}`;
+            else if (state.groupBy === 'domain') groupKey = item.domain || 'General';
+          } else {
+            groupKey = item.phase || 'General';
+          }
+          if (groupKey && groupKey !== lastGroup) {
+            lastGroup = groupKey;
+            bodyHtml += `<tr class="group-row"><td class="sticky-col" colspan="${weeks.length + 1}">${esc(groupKey)}</td></tr>`;
+          }
+
+          const statusEntries = Object.entries(item.statusSummary || {});
+          const chipsHtml = statusEntries.map(([k, v]) => `<span class="st-chip">${esc(k)}: ${esc(v)}</span>`).join('');
+
+          bodyHtml += '<tr>';
+          bodyHtml += `
+            <td class="sticky-col">
+              <div class="item-head">
+                ${state.activeTab === 'consolidado' ? `<span class="env-badge ${env}">${ENV_LABELS[env]}</span>` : ''}
+                <span class="phase-badge">${esc(item.phase)}</span>
+                <span class="code-badge">${esc(item.code)}</span>
+              </div>
+              <div class="item-title-row">
+                <div class="item-name">${esc(item.name)}</div>
+                <button class="item-edit-btn" data-edit-item="${env}::${esc(item.id)}" title="Editar datos del proceso">✎</button>
+              </div>
+              ${item.baseline ? `<div class="item-baseline">${esc(item.baseline)}</div>` : ''}
+              ${chipsHtml ? `<div class="item-status-chips">${chipsHtml}</div>` : ''}
+            </td>
+          `;
+
+          for (const w of weeks) {
+            const rawTasks = item.cells?.[w.id] || [];
+            const visibleTasks = rawTasks.filter(taskMatchesFilters);
+            const isSelected = state.selectedCell &&
+              state.selectedCell.env === env &&
+              state.selectedCell.itemId === item.id &&
+              state.selectedCell.weekId === w.id;
+            const classes = ['week-cell'];
+            if (w.holiday) classes.push('holiday-col');
+            if (isSelected) classes.push('selected-cell');
+
+            bodyHtml += `<td class="${classes.join(' ')}" data-env="${env}" data-item="${esc(item.id)}" data-week="${esc(w.id)}">`;
+            if (visibleTasks.length) {
+              bodyHtml += '<div class="cell-stack">';
+              for (const t of visibleTasks) {
+                const rm = ROLE_META[t.role] || ROLE_META.dev;
+                const sm = STATUS_META[t.status] || STATUS_META.pending;
+                const cTotal = (t.checklist || []).length;
+                const cDone = (t.checklist || []).filter((c) => c.done).length;
+                const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+                bodyHtml += `
+                  <div class="task-card role-${esc(t.role)} status-${esc(t.status)}">
+                    <div class="tc-top">
+                      <span>${rm.icon} ${rm.label}</span>
+                      <span title="${sm.label}">${sm.icon}</span>
+                    </div>
+                    <div class="tc-summary">${esc(t.summary || t.title)}</div>
+                    ${cTotal > 0 ? `
+                      <div class="tc-meta">
+                        <span class="tc-progress">
+                          <span>${cDone}/${cTotal}</span>
+                          <span class="mini-bar"><span style="width:${cPct}%"></span></span>
+                        </span>
+                        ${(t.dependencies || []).length ? `<span title="Dependencias">🔗${t.dependencies.length}</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }
+              bodyHtml += '</div>';
+            } else {
+              bodyHtml += '<div class="empty-add" title="Añadir tarea en esta semana">+</div>';
+            }
+            bodyHtml += '</td>';
+          }
+          bodyHtml += '</tr>';
+        }
+
+        $('timelineBody').innerHTML = bodyHtml;
+      }
+
+      // --- Lookup helpers ---
+      function findItem(env, itemId) {
+        return state.data[env]?.items?.find((i) => i.id === itemId) || null;
+      }
+
+      function findItemByIdAcrossEnvs(itemId) {
+        for (const env of ENVS) {
+          const found = findItem(env, itemId);
+          if (found) return { env, item: found };
+        }
+        return null;
+      }
+
+      // --- Detail & Edit Drawer ---
+      function openDrawer(env, itemId, weekId) {
+        const item = findItem(env, itemId);
+        if (!item) return;
+        const week = getWeeks().find((w) => w.id === weekId) || { id: weekId, start: '', end: '', holiday: null };
+        state.selectedCell = { env, itemId, weekId };
+        renderAll();
+
+        const statusChips = Object.entries(item.statusSummary || {})
+          .map(([k, v]) => `<span class="st-chip">${esc(k)}: ${esc(v)}</span>`).join('');
+
+        $('drawerHeaderContent').innerHTML = `
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="env-badge ${env}">${ENV_LABELS[env]}</span>
+            <span class="phase-badge">${esc(item.phase)}</span>
+            <span class="code-badge">${esc(item.code)}</span>
+            <span class="phase-badge" style="background:#0f172a;color:#fff;">${esc(week.id)} · ${esc(week.start)} → ${esc(week.end)}</span>
+            ${week.holiday ? `<span class="wk-hol">Festivo: ${esc(week.holiday)}</span>` : ''}
+          </div>
+          <div style="font-size:15px;font-weight:800;color:var(--text);">${esc(item.name)}</div>
+          ${item.baseline ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(item.baseline)}</div>` : ''}
+          ${statusChips ? `<div class="item-status-chips" style="margin-top:6px;">${statusChips}</div>` : ''}
+        `;
+
+        renderDrawerBody();
+        $('drawerBackdrop').classList.add('open');
+        $('detailDrawer').classList.add('open');
+        $('detailDrawer').setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        state.selectedCell = null;
+        $('drawerBackdrop').classList.remove('open');
+        $('detailDrawer').classList.remove('open');
+        $('detailDrawer').setAttribute('aria-hidden', 'true');
+        renderAll();
+      }
+
+      function renderDrawerBody() {
+        if (!state.selectedCell) return;
+        const { env, itemId, weekId } = state.selectedCell;
+        const item = findItem(env, itemId);
+        if (!item) return;
+        const tasks = item.cells?.[weekId] || [];
+        const weeks = getWeeks();
+
+        if (!tasks.length) {
+          $('drawerBody').innerHTML = `
+            <div style="text-align:center;padding:32px 16px;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:10px;">
+              <div style="font-weight:700;color:var(--text);margin-bottom:6px;">Sin tareas asignadas en ${esc(weekId)}</div>
+              <div style="font-size:12px;margin-bottom:14px;">Pulsa el botón inferior para añadir una tarea de Arquitecto, Programador o QA en esta casilla.</div>
+              <button class="btn btn-primary btn-sm" id="btnEmptyCreateTask">+ Añadir tarea en ${esc(weekId)}</button>
+            </div>
+          `;
+          const btn = $('btnEmptyCreateTask');
+          if (btn) btn.addEventListener('click', addTaskToSelectedCell);
+          return;
+        }
+
+        let html = '';
+        tasks.forEach((t, idx) => {
+          const weekOpts = weeks.map((w) =>
+            `<option value="${esc(w.id)}" ${w.id === weekId ? 'selected' : ''}>${esc(w.id)} (${esc(w.label)})</option>`
+          ).join('');
+
+          const checklistHtml = (t.checklist || []).map((c, cIdx) => `
+            <div class="chk-row ${c.done ? 'done' : ''}">
+              <input type="checkbox" data-task-idx="${idx}" data-chk-toggle="${cIdx}" ${c.done ? 'checked' : ''} />
+              <input type="text" data-task-idx="${idx}" data-chk-text="${cIdx}" value="${esc(c.text)}" />
+              <button class="chk-del" data-task-idx="${idx}" data-chk-del="${cIdx}" title="Quitar punto">✕</button>
+            </div>
+          `).join('');
+
+          const depsHtml = (t.dependencies || []).map((depId, dIdx) => {
+            const match = findItemByIdAcrossEnvs(depId);
+            const label = match ? `[${ENV_LABELS[match.env]}] ${match.item.code} · ${match.item.name}` : depId;
+            return `
+              <span class="dep-chip" data-jump-dep="${esc(depId)}" title="Ver dependencia">
+                <span>🔗 ${esc(label)}</span>
+                <button class="chk-del" data-task-idx="${idx}" data-dep-del="${dIdx}" title="Quitar dependencia">✕</button>
+              </span>
+            `;
+          }).join('');
+
+          // All items across envs for dependency selector
+          let depOptions = '<option value="">+ Añadir dependencia con otro módulo...</option>';
+          for (const e of ENVS) {
+            for (const it of (state.data[e]?.items || [])) {
+              if (it.id === item.id) continue;
+              depOptions += `<option value="${esc(it.id)}">[${ENV_LABELS[e]}] ${esc(it.code)} — ${esc(it.name)}</option>`;
+            }
+          }
+
+          html += `
+            <div class="detail-card role-${esc(t.role)}" data-card-idx="${idx}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:12.5px;">${ROLE_META[t.role]?.icon || '💻'} Tarea #${idx + 1}</strong>
+                <button class="btn btn-danger btn-sm" data-del-task="${idx}">🗑 Eliminar</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label>Rol</label>
+                  <select class="select" data-task-idx="${idx}" data-field="role">
+                    <option value="arch" ${t.role === 'arch' ? 'selected' : ''}>📐 Arquitecto</option>
+                    <option value="dev" ${t.role === 'dev' ? 'selected' : ''}>💻 Programador</option>
+                    <option value="qa" ${t.role === 'qa' ? 'selected' : ''}>🏁 QA / Release</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Estado</label>
+                  <select class="select" data-task-idx="${idx}" data-field="status">
+                    <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>● Pendiente</option>
+                    <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>◐ En curso</option>
+                    <option value="done" ${t.status === 'done' ? 'selected' : ''}>✓ Hecho</option>
+                    <option value="blocked" ${t.status === 'blocked' ? 'selected' : ''}>⛔ Bloqueado</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Semana</label>
+                  <select class="select" data-task-idx="${idx}" data-move-week="1">${weekOpts}</select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Texto visible en la casilla</label>
+                <input class="input" type="text" data-task-idx="${idx}" data-field="summary" value="${esc(t.summary)}" />
+              </div>
+
+              <div class="field">
+                <label>Título detallado de la tarea</label>
+                <input class="input" type="text" data-task-idx="${idx}" data-field="title" value="${esc(t.title)}" />
+              </div>
+
+              <div class="field">
+                <label>Puntos a cumplir (Checklist)</label>
+                <div class="checklist">${checklistHtml || '<div style="font-size:11px;color:var(--text-soft);">Sin puntos todavía.</div>'}</div>
+                <div class="add-inline">
+                  <input class="input" type="text" data-new-chk-input="${idx}" placeholder="Añadir nuevo punto del checklist y pulsar Enter..." />
+                  <button class="btn btn-sm" data-new-chk-btn="${idx}">+ Añadir</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Entregable verificable</label>
+                <input class="input" type="text" data-task-idx="${idx}" data-field="deliverable" value="${esc(t.deliverable || '')}" />
+              </div>
+
+              <div class="field">
+                <label>Referencias técnicas (archivos / endpoints — una por línea)</label>
+                <textarea class="textarea" rows="3" data-task-idx="${idx}" data-refs="1">${esc((t.refs || []).join('\n'))}</textarea>
+              </div>
+
+              <div class="field">
+                <label>Dependencias cruzadas (App / Backend / CRM)</label>
+                <div class="chip-list">${depsHtml || '<span style="font-size:11px;color:var(--text-soft);">Sin dependencias vinculadas.</span>'}</div>
+                <select class="select" style="margin-top:5px;" data-add-dep="${idx}">${depOptions}</select>
+              </div>
+
+              <div class="field">
+                <label>Notas</label>
+                <textarea class="textarea" rows="2" data-task-idx="${idx}" data-field="notes">${esc(t.notes || '')}</textarea>
+              </div>
+            </div>
+          `;
+        });
+
+        $('drawerBody').innerHTML = html;
+      }
+
+      function addTaskToSelectedCell() {
+        if (!state.selectedCell) return;
+        const { env, itemId, weekId } = state.selectedCell;
+        const item = findItem(env, itemId);
+        if (!item) return;
+        if (!item.cells) item.cells = {};
+        if (!item.cells[weekId]) item.cells[weekId] = [];
+        item.cells[weekId].push({
+          id: uid(env),
+          role: 'dev',
+          status: 'pending',
+          summary: 'Nueva tarea',
+          title: 'Detalle de la nueva tarea',
+          checklist: [],
+          deliverable: '',
+          refs: [],
+          dependencies: [],
+          notes: '',
+        });
+        markDirty(env);
+        renderAll();
+        renderDrawerBody();
+      }
+
+      // --- Process Modal (Create / Edit Item) ---
+      function openItemModal(env, itemId = null) {
+        const targetEnv = ENVS.includes(env) ? env : 'app';
+        const existing = itemId ? findItem(targetEnv, itemId) : null;
+        state.editingItem = { env: targetEnv, itemId };
+        $('itemModalTitle').textContent = existing ? `Editar proceso (${ENV_LABELS[targetEnv]})` : 'Nuevo proceso en timeline';
+        $('btnDeleteItem').classList.toggle('hidden', !existing);
+
+        const defaultStatus = targetEnv === 'backend'
+          ? { tablas: '🔴', modulos: '🔴', sync: '—', estado: '0%' }
+          : { views: '❌', models: '🔴', store: '🔴', linkeds: '🔴' };
+        const stObj = existing?.statusSummary || defaultStatus;
+
+        $('itemModalBody').innerHTML = `
+          ${!existing ? `
+            <div class="field">
+              <label>Entorno destino (JSON)</label>
+              <select class="select" id="imEnv">
+                <option value="crm" ${targetEnv === 'crm' ? 'selected' : ''}>CRM (crm.json)</option>
+                <option value="app" ${targetEnv === 'app' ? 'selected' : ''}>App (app.json)</option>
+                <option value="backend" ${targetEnv === 'backend' ? 'selected' : ''}>Backend (backend.json)</option>
+              </select>
+            </div>
+          ` : ''}
+          <div class="form-grid-2">
+            <div class="field">
+              <label>Fase / Bloque</label>
+              <input class="input" id="imPhase" value="${esc(existing?.phase || 'Fase 6')}" />
+            </div>
+            <div class="field">
+              <label>Código (ej. F14, AF 09)</label>
+              <input class="input" id="imCode" value="${esc(existing?.code || '')}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Nombre del proceso</label>
+            <input class="input" id="imName" value="${esc(existing?.name || '')}" placeholder="Ej. Módulo de Facturación" />
+          </div>
+          <div class="field">
+            <label>Dominio (para agrupación en Consolidado)</label>
+            <input class="input" id="imDomain" value="${esc(existing?.domain || '')}" placeholder="Ej. Cosecha y Liquidaciones" />
+          </div>
+          <div class="field">
+            <label>Estado actual / Baseline</label>
+            <input class="input" id="imBaseline" value="${esc(existing?.baseline || '')}" placeholder="Ej. Vistas ✅ · Sin cubit ni contrato" />
+          </div>
+          <div class="field">
+            <label>Badges de estado (clave: valor, uno por línea)</label>
+            <textarea class="textarea" id="imStatus" rows="4">${esc(Object.entries(stObj).map(([k, v]) => `${k}: ${v}`).join('\n'))}</textarea>
+          </div>
+        `;
+        $('itemModalBackdrop').classList.add('open');
+      }
+
+      function closeItemModal() {
+        state.editingItem = null;
+        $('itemModalBackdrop').classList.remove('open');
+      }
+
+      function saveItemModal() {
+        if (!state.editingItem) return;
+        const env = state.editingItem.itemId ? state.editingItem.env : $('imEnv').value;
+        const name = $('imName').value.trim();
+        if (!name) {
+          toast('El nombre del proceso es obligatorio.', 'error');
+          return;
+        }
+        const statusSummary = {};
+        for (const line of $('imStatus').value.split('\n')) {
+          const idx = line.indexOf(':');
+          if (idx > 0) {
+            const k = line.slice(0, idx).trim();
+            const v = line.slice(idx + 1).trim();
+            if (k) statusSummary[k] = v;
+          }
+        }
+        if (state.editingItem.itemId) {
+          const item = findItem(env, state.editingItem.itemId);
+          if (item) {
+            item.phase = $('imPhase').value.trim() || item.phase;
+            item.code = $('imCode').value.trim() || item.code;
+            item.name = name;
+            item.domain = $('imDomain').value.trim();
+            item.baseline = $('imBaseline').value.trim();
+            item.statusSummary = statusSummary;
+          }
+        } else {
+          state.data[env].items.push({
+            id: uid(`${env}-item`),
+            phase: $('imPhase').value.trim() || 'General',
+            code: $('imCode').value.trim() || 'NEW',
+            domain: $('imDomain').value.trim() || 'General',
+            name,
+            baseline: $('imBaseline').value.trim(),
+            statusSummary,
+            cells: {},
+          });
+        }
+        markDirty(env);
+        closeItemModal();
+        renderAll();
+        toast('Proceso actualizado en memoria. Pulsa "Guardar JSON" para persistirlo.', 'info');
+      }
+
+      function deleteEditingItem() {
+        if (!state.editingItem?.itemId) return;
+        const { env, itemId } = state.editingItem;
+        if (!confirm('¿Eliminar este proceso y todas sus tareas del timeline?')) return;
+        state.data[env].items = state.data[env].items.filter((i) => i.id !== itemId);
+        if (state.selectedCell?.itemId === itemId) closeDrawer();
+        markDirty(env);
+        closeItemModal();
+        renderAll();
+        toast('Proceso eliminado.', 'info');
+      }
+
+      // --- Event Listeners ---
+      $('tabBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        state.activeTab = btn.dataset.tab;
+        renderAll();
+      });
+
+      $('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderAll();
+      });
+      $('roleFilter').addEventListener('change', (e) => {
+        state.roleFilter = e.target.value;
+        renderAll();
+      });
+      $('statusFilter').addEventListener('change', (e) => {
+        state.statusFilter = e.target.value;
+        renderAll();
+      });
+      $('groupBySelect').addEventListener('change', (e) => {
+        state.groupBy = e.target.value;
+        renderAll();
+      });
+
+      $('consolidatedControls').addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill-toggle');
+        if (!pill) return;
+        const env = pill.dataset.env;
+        state.consolidatedEnvs[env] = !state.consolidatedEnvs[env];
+        pill.classList.toggle('active', state.consolidatedEnvs[env]);
+        renderAll();
+      });
+
+      $('timelineBody').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-item]');
+        if (editBtn) {
+          e.stopPropagation();
+          const [env, itemId] = editBtn.dataset.editItem.split('::');
+          openItemModal(env, itemId);
+          return;
+        }
+        const cell = e.target.closest('td.week-cell');
+        if (!cell) return;
+        openDrawer(cell.dataset.env, cell.dataset.item, cell.dataset.week);
+      });
+
+      $('drawerBackdrop').addEventListener('click', closeDrawer);
+      $('btnCloseDrawer').addEventListener('click', closeDrawer);
+      $('btnAddTaskInCell').addEventListener('click', addTaskToSelectedCell);
+      $('btnDrawerSave').addEventListener('click', () => {
+        if (state.selectedCell) saveEnvs([state.selectedCell.env]);
+      });
+
+      // Drawer live editing delegation
+      $('drawerBody').addEventListener('input', (e) => {
+        if (!state.selectedCell) return;
+        const { env, itemId, weekId } = state.selectedCell;
+        const item = findItem(env, itemId);
+        const tasks = item?.cells?.[weekId];
+        if (!tasks) return;
+
+        const el = e.target;
+        const idx = Number(el.dataset.taskIdx);
+        if (Number.isNaN(idx) || !tasks[idx]) return;
+
+        if (el.dataset.field) {
+          tasks[idx][el.dataset.field] = el.value;
+          markDirty(env);
+          renderAll();
+        } else if (el.dataset.refs) {
+          tasks[idx].refs = el.value.split('\n').map((s) => s.trim()).filter(Boolean);
+          markDirty(env);
+        } else if (el.dataset.chkText !== undefined) {
+          const cIdx = Number(el.dataset.chkText);
+          if (tasks[idx].checklist?.[cIdx]) {
+            tasks[idx].checklist[cIdx].text = el.value;
+            markDirty(env);
+          }
+        }
+      });
+
+      $('drawerBody').addEventListener('change', (e) => {
+        if (!state.selectedCell) return;
+        const { env, itemId, weekId } = state.selectedCell;
+        const item = findItem(env, itemId);
+        const tasks = item?.cells?.[weekId];
+        if (!tasks) return;
+
+        const el = e.target;
+        if (el.dataset.chkToggle !== undefined) {
+          const idx = Number(el.dataset.taskIdx);
+          const cIdx = Number(el.dataset.chkToggle);
+          tasks[idx].checklist[cIdx].done = el.checked;
+          markDirty(env);
+          renderAll();
+          renderDrawerBody();
+        } else if (el.dataset.field === 'role' || el.dataset.field === 'status') {
+          const idx = Number(el.dataset.taskIdx);
+          tasks[idx][el.dataset.field] = el.value;
+          markDirty(env);
+          renderAll();
+          renderDrawerBody();
+        } else if (el.dataset.moveWeek) {
+          const idx = Number(el.dataset.taskIdx);
+          const newWeek = el.value;
+          if (newWeek && newWeek !== weekId) {
+            const [moved] = tasks.splice(idx, 1);
+            if (!tasks.length) delete item.cells[weekId];
+            if (!item.cells[newWeek]) item.cells[newWeek] = [];
+            item.cells[newWeek].push(moved);
+            markDirty(env);
+            openDrawer(env, itemId, newWeek);
+            toast(`Tarea movida a ${newWeek}.`, 'info');
+          }
+        } else if (el.dataset.addDep !== undefined) {
+          const idx = Number(el.dataset.addDep);
+          const depId = el.value;
+          if (depId) {
+            if (!tasks[idx].dependencies) tasks[idx].dependencies = [];
+            if (!tasks[idx].dependencies.includes(depId)) {
+              tasks[idx].dependencies.push(depId);
+              markDirty(env);
+              renderAll();
+              renderDrawerBody();
+            }
+          }
+        }
+      });
+
+      $('drawerBody').addEventListener('click', (e) => {
+        if (!state.selectedCell) return;
+        const { env, itemId, weekId } = state.selectedCell;
+        const item = findItem(env, itemId);
+        const tasks = item?.cells?.[weekId];
+        if (!tasks) return;
+
+        const delTask = e.target.closest('[data-del-task]');
+        if (delTask) {
+          const idx = Number(delTask.dataset.delTask);
+          if (!confirm('¿Eliminar esta tarea de la semana?')) return;
+          tasks.splice(idx, 1);
+          if (!tasks.length) delete item.cells[weekId];
+          markDirty(env);
+          renderAll();
+          renderDrawerBody();
+          return;
+        }
+
+        const delChk = e.target.closest('[data-chk-del]');
+        if (delChk) {
+          const idx = Number(delChk.dataset.taskIdx);
+          const cIdx = Number(delChk.dataset.chkDel);
+          tasks[idx].checklist.splice(cIdx, 1);
+          markDirty(env);
+          renderAll();
+          renderDrawerBody();
+          return;
+        }
+
+        const addChkBtn = e.target.closest('[data-new-chk-btn]');
+        if (addChkBtn) {
+          const idx = Number(addChkBtn.dataset.newChkBtn);
+          const input = $('drawerBody').querySelector(`[data-new-chk-input="${idx}"]`);
+          const text = input?.value.trim();
+          if (text) {
+            if (!tasks[idx].checklist) tasks[idx].checklist = [];
+            tasks[idx].checklist.push({ text, done: false });
+            markDirty(env);
+            renderAll();
+            renderDrawerBody();
+          }
+          return;
+        }
+
+        const delDep = e.target.closest('[data-dep-del]');
+        if (delDep) {
+          e.stopPropagation();
+          const idx = Number(delDep.dataset.taskIdx);
+          const dIdx = Number(delDep.dataset.depDel);
+          tasks[idx].dependencies.splice(dIdx, 1);
+          markDirty(env);
+          renderAll();
+          renderDrawerBody();
+          return;
+        }
+
+        const jumpDep = e.target.closest('[data-jump-dep]');
+        if (jumpDep) {
+          const depId = jumpDep.dataset.jumpDep;
+          const match = findItemByIdAcrossEnvs(depId);
+          if (match) {
+            const firstWk = Object.keys(match.item.cells || {})[0] || getWeeks()[0]?.id || 'S01';
+            if (state.activeTab !== 'consolidado' && state.activeTab !== match.env) {
+              state.activeTab = match.env;
+            }
+            openDrawer(match.env, match.item.id, firstWk);
+          }
+        }
+      });
+
+      $('drawerBody').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.dataset.newChkInput !== undefined) {
+          e.preventDefault();
+          const idx = e.target.dataset.newChkInput;
+          const btn = $('drawerBody').querySelector(`[data-new-chk-btn="${idx}"]`);
+          btn?.click();
+        }
+      });
+
+      // Toolbar actions
+      $('btnConnectFolder').addEventListener('click', connectFolder);
+      $('btnReloadFolder').addEventListener('click', async () => {
+        if (Object.values(state.dirty).some(Boolean)) {
+          if (!confirm('Hay cambios sin guardar en memoria. ¿Recargar desde disco igualmente?')) return;
+        }
+        if (state.persistenceMode === 'server') {
+          await loadFromHttp();
+        } else if (state.persistenceMode === 'fs-dir' && state.dirHandle) {
+          await loadFromDirectoryHandle(state.dirHandle);
+        }
+        updateDirtyUI();
+        renderAll();
+        if (state.selectedCell) openDrawer(state.selectedCell.env, state.selectedCell.itemId, state.selectedCell.weekId);
+        toast('JSON recargados desde la carpeta.', 'success');
+      });
+
+      $('btnImportJson').addEventListener('click', () => $('fileInput').click());
+      $('fileInput').addEventListener('change', (e) => {
+        if (e.target.files?.length) importJsonFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      $('btnExportJson').addEventListener('click', () => {
+        const targets = state.activeTab === 'consolidado' ? ENVS : [state.activeTab];
+        for (const env of targets) {
+          if (state.data[env]) {
+            downloadFile(`${env}.json`, JSON.stringify(state.data[env], null, 2) + '\n');
+          }
+        }
+        toast(`Exportado: ${targets.map((e) => e + '.json').join(', ')}`, 'success');
+      });
+
+      $('btnSaveFolder').addEventListener('click', () => {
+        const dirtyEnvs = ENVS.filter((e) => state.dirty[e]);
+        const targets = dirtyEnvs.length
+          ? dirtyEnvs
+          : (state.activeTab === 'consolidado' ? ENVS : [state.activeTab]);
+        saveEnvs(targets);
+      });
+
+      $('btnAddItem').addEventListener('click', () => {
+        const defaultEnv = ENVS.includes(state.activeTab) ? state.activeTab : 'app';
+        openItemModal(defaultEnv, null);
+      });
+      $('btnCloseItemModal').addEventListener('click', closeItemModal);
+      $('btnCancelItemModal').addEventListener('click', closeItemModal);
+      $('btnConfirmItemModal').addEventListener('click', saveItemModal);
+      $('btnDeleteItem').addEventListener('click', deleteEditingItem);
+
+      // Drag & Drop JSON anywhere
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        $('dropOverlay').classList.add('active');
+      });
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) $('dropOverlay').classList.remove('active');
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        $('dropOverlay').classList.remove('active');
+        if (e.dataTransfer?.files?.length) importJsonFiles(e.dataTransfer.files);
+      });
+
+      // --- PDF Landscape Exporter ---
+      function openPdfModal() {
+        const label = state.activeTab === 'consolidado'
+          ? 'Consolidado (Backend + App + CRM)'
+          : `${ENV_LABELS[state.activeTab]} — ${state.data[state.activeTab]?.title || ''}`;
+        $('pdfActiveTabLabel').textContent = label;
+        $('pdfModalBackdrop').classList.add('open');
+      }
+
+      function closePdfModal() {
+        $('pdfModalBackdrop').classList.remove('open');
+      }
+
+      function buildPrintTableHtml(rows, weekSlice, leftColPct, compact) {
+        const colPct = ((100 - leftColPct) / weekSlice.length).toFixed(3);
+        let html = `<table class="ptable ${compact ? 'compact' : ''}">`;
+        html += `<colgroup><col style="width:${leftColPct}%" />`;
+        for (let i = 0; i < weekSlice.length; i++) {
+          html += `<col style="width:${colPct}%" />`;
+        }
+        html += '</colgroup><thead><tr>';
+        html += `<th class="p-left">Proceso / Fase</th>`;
+        for (const w of weekSlice) {
+          html += `<th class="${w.holiday ? 'p-hol' : ''}">
+            <div class="pw-id">${esc(w.id)}</div>
+            <div class="pw-dt">${esc(w.label)}</div>
+            ${w.holiday ? `<div class="pw-hol">${esc(w.holiday.split(' ')[0])}</div>` : ''}
+          </th>`;
+        }
+        html += '</tr></thead><tbody>';
+
+        let lastGroup = null;
+        for (const { env, item } of rows) {
+          let groupKey = null;
+          if (state.activeTab === 'consolidado') {
+            if (state.groupBy === 'env') groupKey = `${ENV_LABELS[env]} — ${state.data[env]?.title || ''}`;
+            else if (state.groupBy === 'domain') groupKey = item.domain || 'General';
+          } else {
+            groupKey = item.phase || 'General';
+          }
+          if (groupKey && groupKey !== lastGroup) {
+            lastGroup = groupKey;
+            html += `<tr class="pgroup"><td colspan="${weekSlice.length + 1}">${esc(groupKey)}</td></tr>`;
+          }
+
+          const chips = Object.entries(item.statusSummary || {})
+            .map(([k, v]) => `<span class="pchip">${esc(k)}:${esc(v)}</span>`).join('');
+
+          html += '<tr>';
+          html += `<td class="p-left">
+            <div class="p-head">
+              ${state.activeTab === 'consolidado' ? `<span class="penv ${env}">${ENV_LABELS[env]}</span>` : ''}
+              <span class="pcode">${esc(item.code)}</span>
+              <span class="pname">${esc(item.name)}</span>
+            </div>
+            ${item.baseline ? `<div class="pbase">${esc(item.baseline)}</div>` : ''}
+            ${chips ? `<div class="pchips">${chips}</div>` : ''}
+          </td>`;
+
+          for (const w of weekSlice) {
+            const list = (item.cells?.[w.id] || []).filter(taskMatchesFilters);
+            html += `<td class="${w.holiday ? 'p-hol' : ''}">`;
+            for (const t of list) {
+              const rm = ROLE_META[t.role] || ROLE_META.dev;
+              const sm = STATUS_META[t.status] || STATUS_META.pending;
+              const cTotal = (t.checklist || []).length;
+              const cDone = (t.checklist || []).filter((c) => c.done).length;
+              html += `
+                <div class="ptask role-${esc(t.role)} st-${esc(t.status)}">
+                  <div class="pt-top"><span>${rm.icon}</span><span>${sm.icon}${cTotal ? ` ${cDone}/${cTotal}` : ''}</span></div>
+                  <div class="pt-txt">${esc(t.summary || t.title)}</div>
+                </div>
+              `;
+            }
+            html += '</td>';
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table>';
+        return html;
+      }
+
+      function buildPrintAnnexHtml(rows, weeks) {
+        let html = '<div class="annex-break"><h2 class="annex-title">Anexo — Detalle completo de tareas y checklists</h2><div class="annex-grid">';
+        let count = 0;
+        for (const { env, item } of rows) {
+          for (const w of weeks) {
+            const list = (item.cells?.[w.id] || []).filter(taskMatchesFilters);
+            for (const t of list) {
+              count++;
+              const rm = ROLE_META[t.role] || ROLE_META.dev;
+              const sm = STATUS_META[t.status] || STATUS_META.pending;
+              const chkHtml = (t.checklist || []).map((c) =>
+                `<div class="achk ${c.done ? 'adone' : ''}">${c.done ? '☑' : '☐'} ${esc(c.text)}</div>`
+              ).join('');
+              const refsHtml = (t.refs || []).length
+                ? `<div class="ameta"><strong>Refs:</strong> ${t.refs.map(esc).join(' · ')}</div>`
+                : '';
+              const depsHtml = (t.dependencies || []).length
+                ? `<div class="ameta"><strong>Depende de:</strong> ${t.dependencies.map((id) => {
+                    const m = findItemByIdAcrossEnvs(id);
+                    return esc(m ? `[${ENV_LABELS[m.env]}] ${m.item.code}` : id);
+                  }).join(', ')}</div>`
+                : '';
+              html += `
+                <div class="acard role-${esc(t.role)}">
+                  <div class="acard-head">
+                    <span class="penv ${env}">${ENV_LABELS[env]}</span>
+                    <span class="pcode">${esc(w.id)} (${esc(w.label)})</span>
+                    <span class="pcode">${esc(item.code)}</span>
+                    <span style="margin-left:auto;font-weight:700;">${rm.icon} ${rm.label} · ${sm.icon} ${sm.label}</span>
+                  </div>
+                  <div class="acard-proc">${esc(item.name)}</div>
+                  <div class="acard-title">${esc(t.title || t.summary)}</div>
+                  ${chkHtml ? `<div class="achk-list">${chkHtml}</div>` : ''}
+                  ${t.deliverable ? `<div class="ameta"><strong>Entregable:</strong> ${esc(t.deliverable)}</div>` : ''}
+                  ${refsHtml}
+                  ${depsHtml}
+                  ${t.notes ? `<div class="ameta"><strong>Notas:</strong> ${esc(t.notes)}</div>` : ''}
+                </div>
+              `;
+            }
+          }
+        }
+        html += '</div></div>';
+        return count > 0 ? html : '';
+      }
+
+      function runPdfExport() {
+        const layout = $('pdfLayoutSelect').value; // 'a3-full' | 'a4-split' | 'a4-full'
+        const includeDetails = $('pdfIncludeDetails').checked;
+        const weeks = getWeeks();
+        const rows = getVisibleRows();
+        if (!rows.length) {
+          toast('No hay filas visibles para exportar con los filtros actuales.', 'error');
+          return;
+        }
+
+        const pageSize = layout === 'a3-full' ? 'A3 landscape' : 'A4 landscape';
+        const isCompact = layout === 'a4-full';
+        const titleText = state.activeTab === 'consolidado'
+          ? 'LaboreBox · Cronograma Consolidado (Backend + App + CRM)'
+          : `LaboreBox · Cronograma ${ENV_LABELS[state.activeTab]} — ${state.data[state.activeTab]?.title || ''}`;
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        let taskCount = 0, chkTotal = 0, chkDone = 0, doneCount = 0, blockedCount = 0;
+        for (const { item } of rows) {
+          for (const list of Object.values(item.cells || {})) {
+            for (const t of list) {
+              if (!taskMatchesFilters(t)) continue;
+              taskCount++;
+              if (t.status === 'done') doneCount++;
+              if (t.status === 'blocked') blockedCount++;
+              for (const c of (t.checklist || [])) {
+                chkTotal++;
+                if (c.done) chkDone++;
+              }
+            }
+          }
+        }
+        const pct = chkTotal ? Math.round((chkDone / chkTotal) * 100) : 0;
+
+        let tablesHtml = '';
+        if (layout === 'a4-split') {
+          const splitAt = Math.ceil(weeks.length / 2); // S01-S08 and S09-S15
+          const part1 = weeks.slice(0, splitAt);
+          const part2 = weeks.slice(splitAt);
+          tablesHtml += `<div class="block-label">Bloque 1 de 2 · ${esc(part1[0].id)} (${esc(part1[0].start)}) → ${esc(part1[part1.length - 1].id)} (${esc(part1[part1.length - 1].end)})</div>`;
+          tablesHtml += buildPrintTableHtml(rows, part1, 24, false);
+          tablesHtml += `<div class="page-break"></div>`;
+          tablesHtml += `<div class="block-label">Bloque 2 de 2 · ${esc(part2[0].id)} (${esc(part2[0].start)}) → ${esc(part2[part2.length - 1].id)} (${esc(part2[part2.length - 1].end)})</div>`;
+          tablesHtml += buildPrintTableHtml(rows, part2, 24, false);
+        } else {
+          const leftPct = layout === 'a3-full' ? 17 : 18;
+          tablesHtml += buildPrintTableHtml(rows, weeks, leftPct, isCompact);
+        }
+
+        const annexHtml = includeDetails ? buildPrintAnnexHtml(rows, weeks) : '';
+
+        const docHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc(titleText)}</title>
+  <style>
+    @page { size: ${pageSize}; margin: 7mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: ${isCompact ? '8px' : '9.5px'};
+      line-height: 1.25;
+    }
+    .pheader {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+      gap: 10px;
+    }
+    .pheader h1 { margin: 0; font-size: ${isCompact ? '13px' : '15px'}; color: #0f172a; }
+    .pheader-sub { font-size: ${isCompact ? '8px' : '9px'}; color: #475569; margin-top: 2px; }
+    .pkpis { display: flex; gap: 8px; flex-wrap: wrap; font-size: ${isCompact ? '8px' : '9px'}; }
+    .pkpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 7px; }
+    .plegend {
+      display: flex; gap: 10px; flex-wrap: wrap; font-size: ${isCompact ? '7.5px' : '8.5px'};
+      color: #475569; margin-bottom: 6px;
+    }
+    .block-label {
+      font-weight: 800; font-size: 10px; color: #0f766e; margin: 4px 0;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    table.ptable {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    table.ptable thead { display: table-header-group; }
+    table.ptable tr { page-break-inside: avoid; break-inside: avoid; }
+    table.ptable th, table.ptable td {
+      border: 0.6pt solid #cbd5e1;
+      padding: ${isCompact ? '2.5px 2px' : '3.5px 3.5px'};
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    table.ptable thead th {
+      background: #f1f5f9;
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1.2pt solid #64748b;
+    }
+    table.ptable thead th.p-left { text-align: left; padding-left: 5px; }
+    .p-hol { background: #fffbeb !important; }
+    .pw-id { font-size: ${isCompact ? '8px' : '9.5px'}; font-weight: 800; }
+    .pw-dt { font-size: ${isCompact ? '6.8px' : '8px'}; color: #475569; font-weight: 500; }
+    .pw-hol { font-size: 6.5px; color: #b45309; background: #fef3c7; border-radius: 3px; padding: 0 3px; display: inline-block; margin-top: 1px; }
+    tr.pgroup td {
+      background: #e2e8f0 !important;
+      font-weight: 800;
+      font-size: ${isCompact ? '7.5px' : '8.5px'};
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #1e293b;
+      padding: 3px 6px;
+    }
+    .p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px; }
+    .pname { font-weight: 700; font-size: ${isCompact ? '7.5px' : '9px'}; color: #0f172a; }
+    .pbase { font-size: ${isCompact ? '6.5px' : '7.5px'}; color: #64748b; margin-top: 1px; }
+    .pchips { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+    .pchip { font-size: 6.5px; background: #f8fafc; border: 0.5pt solid #cbd5e1; border-radius: 3px; padding: 0 3px; color: #475569; }
+    .penv { font-size: 6.8px; font-weight: 800; padding: 0 4px; border-radius: 3px; text-transform: uppercase; }
+    .penv.crm { background: #dbeafe; color: #1d4ed8; }
+    .penv.app { background: #d1fae5; color: #047857; }
+    .penv.backend { background: #f3e8ff; color: #7e22ce; }
+    .pcode { font-size: 7px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 0.5pt solid #99f6e4; padding: 0 3px; border-radius: 3px; }
+    .ptask {
+      border-radius: 3px;
+      padding: ${isCompact ? '2px 2.5px' : '2.5px 3.5px'};
+      margin-bottom: 2.5px;
+      border-left: 2.5px solid #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-size: ${isCompact ? '6.8px' : '8px'};
+      line-height: 1.2;
+    }
+    .ptask:last-child { margin-bottom: 0; }
+    .ptask.role-arch { border-left-color: #4f46e5; background: #eef2ff; color: #312e81; }
+    .ptask.role-dev { border-left-color: #0369a1; background: #e0f2fe; color: #0c4a6e; }
+    .ptask.role-qa { border-left-color: #b45309; background: #fef3c7; color: #78350f; }
+    .ptask.st-done { border-left-color: #15803d; background: #f0fdf4; color: #14532d; }
+    .ptask.st-blocked { border-left-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .pt-top { display: flex; justify-content: space-between; font-size: ${isCompact ? '6.2px' : '7px'}; font-weight: 700; margin-bottom: 1px; }
+    .pt-txt { font-weight: 600; }
+    .page-break, .annex-break { page-break-before: always; break-before: page; }
+    .annex-title { margin: 0 0 8px 0; font-size: 13px; color: #0f766e; border-bottom: 1.5pt solid #0f766e; padding-bottom: 3px; }
+    .annex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .acard {
+      border: 0.7pt solid #cbd5e1;
+      border-top: 2.5px solid #0369a1;
+      border-radius: 5px;
+      padding: 6px 8px;
+      background: #fff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      font-size: 8.5px;
+    }
+    .acard.role-arch { border-top-color: #4f46e5; }
+    .acard.role-qa { border-top-color: #b45309; }
+    .acard-head { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; font-size: 8px; }
+    .acard-proc { font-size: 8px; color: #475569; font-weight: 700; }
+    .acard-title { font-size: 9.5px; font-weight: 800; color: #0f172a; margin: 2px 0 4px; }
+    .achk-list { margin: 4px 0; display: flex; flex-direction: column; gap: 2px; }
+    .achk { font-size: 8px; color: #1e293b; }
+    .achk.adone { text-decoration: line-through; color: #64748b; }
+    .ameta { font-size: 7.5px; color: #475569; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div class="pheader">
+    <div>
+      <h1>${esc(titleText)}</h1>
+      <div class="pheader-sub">Generado: ${todayStr} · Horizonte: S01 (07/12/2026) → S15 (19/03/2027) · Formato: ${esc(pageSize)}</div>
+    </div>
+    <div class="pkpis">
+      <span class="pkpi">Procesos: <strong>${rows.length}</strong></span>
+      <span class="pkpi">Bloques: <strong>${taskCount}</strong></span>
+      <span class="pkpi">Checklist: <strong>${chkDone}/${chkTotal} (${pct}%)</strong></span>
+      <span class="pkpi">Hechos: <strong>${doneCount}</strong></span>
+      ${blockedCount ? `<span class="pkpi" style="color:#dc2626;">Bloqueados: <strong>${blockedCount}</strong></span>` : ''}
+    </div>
+  </div>
+  <div class="plegend">
+    <span>📐 Arquitecto (Contrato / Diseño / Review)</span>
+    <span>💻 Programador (UI / Datos / Cubit-Store / Enlace)</span>
+    <span>🏁 QA / Release</span>
+    <span>● Pendiente · ◐ En curso · ✓ Hecho · ⛔ Bloqueado</span>
+    <span>🟨 Fondo amarillo: semana con festivo nacional</span>
+  </div>
+  ${tablesHtml}
+  ${annexHtml}
+</body>
+</html>`;
+
+        closePdfModal();
+
+        let iframe = document.getElementById('pdfPrintFrame');
+        if (iframe) iframe.remove();
+        iframe = document.createElement('iframe');
+        iframe.id = 'pdfPrintFrame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(docHtml);
+        doc.close();
+
+        setTimeout(() => {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        }, 250);
+      }
+
+      $('btnExportPdf').addEventListener('click', openPdfModal);
+      $('btnClosePdfModal').addEventListener('click', closePdfModal);
+      $('btnCancelPdfModal').addEventListener('click', closePdfModal);
+      $('btnRunPdfExport').addEventListener('click', runPdfExport);
+      $('pdfModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('pdfModalBackdrop')) closePdfModal();
+      });
+
+      // --- Native OOXML Excel (.xlsx) Generator (Zero Dependencies · Roadit Design System) ---
+      const CRC32_TABLE = (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipStore(files) {
+        const enc = new TextEncoder();
+        const locals = [];
+        const centrals = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = f.data instanceof Uint8Array ? f.data : enc.encode(f.data);
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true); // version needed
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true); // method STORE
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+
+          locals.push(lh, dataBytes);
+          centrals.push(ch);
+          offset += lh.length + dataBytes.length;
+        }
+
+        const centralSize = centrals.reduce((a, b) => a + b.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        const totalLen = offset + centralSize + eocd.length;
+        const out = new Uint8Array(totalLen);
+        let pos = 0;
+        for (const chunk of [...locals, ...centrals, eocd]) {
+          out.set(chunk, pos);
+          pos += chunk.length;
+        }
+        return out;
+      }
+
+      function xmlEsc(str) {
+        return String(str ?? '')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function colLetter(colIdx1Based) {
+        let n = colIdx1Based;
+        let s = '';
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          s = String.fromCharCode(65 + r) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      // Style indices (xl/styles.xml — Roadit Corporate Design System)
+      // 0: default
+      // 1: Meta Key (Calibri 11 Bold)
+      // 2: Meta Value (Calibri 11 Regular)
+      // 3: Table Header Roadit Maroon (#C00000, White Bold 10pt, Center, Wrap, Border)
+      // 4: Group Row (#E2E8F0, Dark Bold 10pt, Left, Border)
+      // 5: Data Left white (Calibri 9.5pt, Left, Wrap, Border #D9D9D9)
+      // 6: Data Left alt (#F9FAFB, Calibri 9.5pt, Left, Wrap, Border)
+      // 7: Data Center white (Calibri 9.5pt, Center, Wrap, Border)
+      // 8: Data Center alt (#F9FAFB, Calibri 9.5pt, Center, Wrap, Border)
+      // 9: Holiday empty cell (#FFFBEB, Center, Border)
+      // 10: Task Arch (#EEF2FF, Dark Indigo 9pt, Left, Wrap, Border)
+      // 11: Task Dev (#E0F2FE, Dark Sky 9pt, Left, Wrap, Border)
+      // 12: Task QA (#FEF3C7, Dark Amber 9pt, Left, Wrap, Border)
+      // 13: Task Done (#E2EFDA, Dark Green 9pt, Left, Wrap, Border)
+      // 14: Task Blocked (#FCE4D6, Dark Red 9pt, Left, Wrap, Border)
+      // 15: Process Name Bold white (#FFFFFF, Bold 9.5pt, Left, Wrap, Border)
+      // 16: Process Name Bold alt (#F9FAFB, Bold 9.5pt, Left, Wrap, Border)
+      function buildStylesXml() {
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="10">
+    <font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><sz val="11"/><color rgb="FF334155"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1E293B"/><name val="Calibri"/></font>
+    <font><b/><sz val="9.5"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><sz val="9"/><color rgb="FF312E81"/><name val="Calibri"/></font>
+    <font><sz val="9"/><color rgb="FF0C4A6E"/><name val="Calibri"/></font>
+    <font><sz val="9"/><color rgb="FF78350F"/><name val="Calibri"/></font>
+    <font><sz val="9"/><color rgb="FF14532D"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="11">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFC00000"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF9FAFB"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFFBEB"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD9D9D9"/></left>
+      <right style="thin"><color rgb="FFD9D9D9"/></right>
+      <top style="thin"><color rgb="FFD9D9D9"/></top>
+      <bottom style="thin"><color rgb="FFD9D9D9"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="17">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="7" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="8" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="10" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+      }
+
+      function buildWorksheetXml({ colWidths, freezeCol, freezeRow, rowsData, merges = [], paperSize = 8 }) {
+        // rowsData: Array of { height, cells: Array of { v, s } }
+        let colsXml = '<cols>';
+        colWidths.forEach((w, idx) => {
+          colsXml += `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`;
+        });
+        colsXml += '</cols>';
+
+        let sheetDataXml = '<sheetData>';
+        rowsData.forEach((rObj, rIdx) => {
+          const rNum = rIdx + 1;
+          const htAttr = rObj.height ? ` ht="${rObj.height}" customHeight="1"` : '';
+          sheetDataXml += `<row r="${rNum}"${htAttr}>`;
+          rObj.cells.forEach((cObj, cIdx) => {
+            if (!cObj) return;
+            const ref = `${colLetter(cIdx + 1)}${rNum}`;
+            const sAttr = cObj.s !== undefined ? ` s="${cObj.s}"` : '';
+            const val = cObj.v ?? '';
+            if (val === '') {
+              sheetDataXml += `<c r="${ref}"${sAttr}/>`;
+            } else {
+              sheetDataXml += `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${xmlEsc(val)}</t></is></c>`;
+            }
+          });
+          sheetDataXml += '</row>';
+        });
+        sheetDataXml += '</sheetData>';
+
+        const mergesXml = merges.length
+          ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>`
+          : '';
+
+        const topLeft = `${colLetter(freezeCol + 1)}${freezeRow + 1}`;
+        const paneXml = (freezeCol > 0 || freezeRow > 0)
+          ? `<pane xSplit="${freezeCol}" ySplit="${freezeRow}" topLeftCell="${topLeft}" activePane="bottomRight" state="frozen"/>`
+          : '';
+
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews><sheetView workbookViewId="0">${paneXml}</sheetView></sheetViews>
+  <sheetFormatPr defaultRowHeight="18"/>
+  ${colsXml}
+  ${sheetDataXml}
+  ${mergesXml}
+  <pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
+  <pageSetup paperSize="${paperSize}" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+      }
+
+      function buildMatrixSheetData(sheetTitle, scopeDesc, rows, weeks, showEnvCol, applyFilters) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const leadCols = showEnvCol ? 4 : 3; // [Entorno,] Fase/Código, Proceso, Estado Actual
+        const totalCols = leadCols + weeks.length;
+        const lastCol = colLetter(totalCols);
+
+        const rowsData = [];
+        const merges = [`B1:${lastCol}1`, `B2:${lastCol}2`, `B3:${lastCol}3`];
+
+        // Filas 1-3: Metadatos Roadit
+        rowsData.push({ height: 20, cells: [{ v: 'Proyecto', s: 1 }, { v: `LaboreBox / AgroGenil — ${sheetTitle}`, s: 2 }] });
+        rowsData.push({ height: 20, cells: [{ v: 'Ámbito', s: 1 }, { v: scopeDesc, s: 2 }] });
+        rowsData.push({ height: 20, cells: [{ v: 'Descripción', s: 1 }, { v: `Cronograma S01 (07/12/2026) → S15 (19/03/2027) · Generado: ${todayStr} · Leyenda: 📐 Arquitecto | 💻 Programador | 🏁 QA`, s: 2 }] });
+
+        // Fila 4: Encabezados Roadit Granate #C00000
+        const headerCells = [];
+        if (showEnvCol) headerCells.push({ v: 'Entorno', s: 3 });
+        headerCells.push({ v: 'Fase / Cód.', s: 3 });
+        headerCells.push({ v: 'Proceso', s: 3 });
+        headerCells.push({ v: 'Estado Actual', s: 3 });
+        for (const w of weeks) {
+          headerCells.push({
+            v: `${w.id}\n${w.label}${w.holiday ? '\n(' + w.holiday.split(' ')[0] + ')' : ''}`,
+            s: 3,
+          });
+        }
+        rowsData.push({ height: 34, cells: headerCells });
+
+        let dataRowCounter = 0;
+        let lastGroup = null;
+        for (const { env, item } of rows) {
+          const groupKey = showEnvCol
+            ? (state.groupBy === 'domain' ? (item.domain || 'General') : `${ENV_LABELS[env]} — ${state.data[env]?.title || ''}`)
+            : (item.phase || 'General');
+
+          if (groupKey && groupKey !== lastGroup) {
+            lastGroup = groupKey;
+            const rNum = rowsData.length + 1;
+            const gCells = [{ v: groupKey.toUpperCase(), s: 4 }];
+            for (let i = 1; i < totalCols; i++) gCells.push({ v: '', s: 4 });
+            rowsData.push({ height: 20, cells: gCells });
+            merges.push(`A${rNum}:${lastCol}${rNum}`);
+          }
+
+          const isAlt = dataRowCounter % 2 === 1;
+          dataRowCounter++;
+          const baseTextStyle = isAlt ? 6 : 5;
+          const baseCenterStyle = isAlt ? 8 : 7;
+          const baseBoldStyle = isAlt ? 16 : 15;
+
+          const stChips = Object.entries(item.statusSummary || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
+          const cells = [];
+          if (showEnvCol) cells.push({ v: ENV_LABELS[env], s: baseCenterStyle });
+          cells.push({ v: `${item.phase}\n${item.code}`, s: baseCenterStyle });
+          cells.push({ v: item.name, s: baseBoldStyle });
+          cells.push({ v: [item.baseline, stChips].filter(Boolean).join('\n'), s: baseTextStyle });
+
+          let maxLines = Math.max(2, Math.ceil((item.name || '').length / 26));
+          for (const w of weeks) {
+            const raw = item.cells?.[w.id] || [];
+            const list = applyFilters ? raw.filter(taskMatchesFilters) : raw;
+            if (!list.length) {
+              cells.push({ v: '', s: w.holiday ? 9 : baseCenterStyle });
+              continue;
+            }
+            const lines = list.map((t) => {
+              const rm = ROLE_META[t.role] || ROLE_META.dev;
+              const sm = STATUS_META[t.status] || STATUS_META.pending;
+              const cTotal = (t.checklist || []).length;
+              const cDone = (t.checklist || []).filter((c) => c.done).length;
+              return `${rm.icon} ${t.summary || t.title} [${sm.label}${cTotal ? ` ${cDone}/${cTotal}` : ''}]`;
+            });
+            const cellText = lines.join('\n');
+            maxLines = Math.max(maxLines, lines.length * 2 + 1);
+
+            // Pick fill style by priority: blocked > done > primary task role
+            let cellStyle = 11;
+            if (list.some((t) => t.status === 'blocked')) cellStyle = 14;
+            else if (list.every((t) => t.status === 'done')) cellStyle = 13;
+            else if (list[0].role === 'arch') cellStyle = 10;
+            else if (list[0].role === 'qa') cellStyle = 12;
+            cells.push({ v: cellText, s: cellStyle });
+          }
+
+          rowsData.push({ height: Math.min(96, Math.max(30, maxLines * 13)), cells });
+        }
+
+        const colWidths = [];
+        if (showEnvCol) colWidths.push(11);
+        colWidths.push(14, 30, 26);
+        for (let i = 0; i < weeks.length; i++) colWidths.push(19);
+
+        return buildWorksheetXml({
+          colWidths,
+          freezeCol: leadCols,
+          freezeRow: 4,
+          rowsData,
+          merges,
+          paperSize: 8, // A3 landscape
+        });
+      }
+
+      function buildDetailSheetData(rows, weeks, applyFilters) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const colWidths = [10, 12, 12, 28, 9, 18, 14, 13, 28, 34, 12, 46, 30, 30, 24, 26];
+        const lastCol = colLetter(colWidths.length);
+        const merges = [`B1:${lastCol}1`, `B2:${lastCol}2`, `B3:${lastCol}3`];
+
+        const rowsData = [
+          { height: 20, cells: [{ v: 'Proyecto', s: 1 }, { v: 'LaboreBox / AgroGenil — Detalle Completo de Tareas y Checklists', s: 2 }] },
+          { height: 20, cells: [{ v: 'Ámbito', s: 1 }, { v: 'Desglose operativo por casilla semanal (CRM · App · Backend)', s: 2 }] },
+          { height: 20, cells: [{ v: 'Descripción', s: 1 }, { v: `Generado: ${todayStr} · Tabla filtrable con checklists, entregables, referencias técnicas y dependencias`, s: 2 }] },
+          {
+            height: 28,
+            cells: [
+              'Entorno', 'Fase', 'Código', 'Proceso', 'Semana', 'Fechas', 'Rol', 'Estado',
+              'Resumen Casilla', 'Título Detallado', 'Avance', 'Checklist', 'Entregable',
+              'Referencias', 'Dependencias', 'Notas',
+            ].map((h) => ({ v: h, s: 3 })),
+          },
+        ];
+
+        let idx = 0;
+        for (const { env, item } of rows) {
+          for (const w of weeks) {
+            const raw = item.cells?.[w.id] || [];
+            const list = applyFilters ? raw.filter(taskMatchesFilters) : raw;
+            for (const t of list) {
+              const isAlt = idx % 2 === 1;
+              idx++;
+              const sL = isAlt ? 6 : 5;
+              const sC = isAlt ? 8 : 7;
+              const rm = ROLE_META[t.role] || ROLE_META.dev;
+              const sm = STATUS_META[t.status] || STATUS_META.pending;
+              const chk = t.checklist || [];
+              const cDone = chk.filter((c) => c.done).length;
+              const chkStr = chk.map((c) => `${c.done ? '☑' : '☐'} ${c.text}`).join('\n');
+              const depsStr = (t.dependencies || []).map((id) => {
+                const m = findItemByIdAcrossEnvs(id);
+                return m ? `[${ENV_LABELS[m.env]}] ${m.item.code} - ${m.item.name}` : id;
+              }).join('\n');
+
+              let stStyle = sC;
+              if (t.status === 'done') stStyle = 13;
+              else if (t.status === 'blocked') stStyle = 14;
+              else if (t.role === 'arch') stStyle = 10;
+              else if (t.role === 'qa') stStyle = 12;
+
+              const lineCount = Math.max(2, chk.length, (t.refs || []).length, (t.dependencies || []).length);
+              rowsData.push({
+                height: Math.min(130, Math.max(24, lineCount * 14)),
+                cells: [
+                  { v: ENV_LABELS[env], s: sC },
+                  { v: item.phase, s: sC },
+                  { v: item.code, s: sC },
+                  { v: item.name, s: isAlt ? 16 : 15 },
+                  { v: w.id, s: sC },
+                  { v: `${w.start} → ${w.end}${w.holiday ? ' (' + w.holiday + ')' : ''}`, s: sC },
+                  { v: `${rm.icon} ${rm.label}`, s: t.role === 'arch' ? 10 : t.role === 'qa' ? 12 : 11 },
+                  { v: `${sm.icon} ${sm.label}`, s: stStyle },
+                  { v: t.summary || '', s: sL },
+                  { v: t.title || '', s: sL },
+                  { v: chk.length ? `${cDone}/${chk.length}` : '—', s: sC },
+                  { v: chkStr, s: sL },
+                  { v: t.deliverable || '', s: sL },
+                  { v: (t.refs || []).join('\n'), s: sL },
+                  { v: depsStr, s: sL },
+                  { v: t.notes || '', s: sL },
+                ],
+              });
+            }
+          }
+        }
+
+        return buildWorksheetXml({
+          colWidths,
+          freezeCol: 4,
+          freezeRow: 4,
+          rowsData,
+          merges,
+          paperSize: 9, // A4 landscape
+        });
+      }
+
+      function buildXlsxBytes(sheets) {
+        // sheets: Array of { name, xml }
+        const files = [];
+        const contentOverrides = [
+          `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`,
+          `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`,
+        ];
+        const wbSheetsXml = [];
+        const wbRelsXml = [];
+
+        sheets.forEach((sh, i) => {
+          const n = i + 1;
+          const cleanName = sh.name.replace(/[:\\/?*\[\]]/g, '').slice(0, 31) || `Hoja${n}`;
+          contentOverrides.push(`<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+          wbSheetsXml.push(`<sheet name="${xmlEsc(cleanName)}" sheetId="${n}" r:id="rId${n}"/>`);
+          wbRelsXml.push(`<Relationship Id="rId${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/>`);
+          files.push({ name: `xl/worksheets/sheet${n}.xml`, data: sh.xml });
+        });
+
+        const stylesRelId = `rId${sheets.length + 1}`;
+        wbRelsXml.push(`<Relationship Id="${stylesRelId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+
+        files.push({
+          name: '[Content_Types].xml',
+          data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  ${contentOverrides.join('\n  ')}
+</Types>`,
+        });
+        files.push({
+          name: '_rels/.rels',
+          data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`,
+        });
+        files.push({
+          name: 'xl/workbook.xml',
+          data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>${wbSheetsXml.join('')}</sheets>
+</workbook>`,
+        });
+        files.push({
+          name: 'xl/_rels/workbook.xml.rels',
+          data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${wbRelsXml.join('\n  ')}
+</Relationships>`,
+        });
+        files.push({ name: 'xl/styles.xml', data: buildStylesXml() });
+
+        return buildZipStore(files);
+      }
+
+      function openExcelModal() {
+        const isCons = state.activeTab === 'consolidado';
+        const opt = $('excelScopeSelect').options[0];
+        if (opt) {
+          opt.textContent = isCons
+            ? 'Consolidado + pestañas CRM, App y Backend (filtros actuales)'
+            : `Pestaña activa (${ENV_LABELS[state.activeTab]}) + filtros actuales`;
+        }
+        $('excelModalBackdrop').classList.add('open');
+      }
+
+      function closeExcelModal() {
+        $('excelModalBackdrop').classList.remove('open');
+      }
+
+      function runExcelExport() {
+        const scope = $('excelScopeSelect').value; // 'active' | 'workbook'
+        const includeDetails = $('excelIncludeDetails').checked;
+        const weeks = getWeeks();
+        const sheets = [];
+        let detailRows = [];
+        let applyFilters = true;
+        let filename = '';
+
+        if (scope === 'workbook') {
+          applyFilters = false;
+          const allRows = [];
+          for (const env of ['backend', 'app', 'crm']) {
+            for (const item of (state.data[env]?.items || [])) {
+              allRows.push({ env, item });
+            }
+          }
+          sheets.push({
+            name: 'Consolidado',
+            xml: buildMatrixSheetData('Consolidado (Backend + App + CRM)', 'Vista unificada de los 3 entornos', allRows, weeks, true, false),
+          });
+          for (const env of ['crm', 'app', 'backend']) {
+            const envRows = (state.data[env]?.items || []).map((item) => ({ env, item }));
+            sheets.push({
+              name: ENV_LABELS[env],
+              xml: buildMatrixSheetData(state.data[env]?.title || ENV_LABELS[env], state.data[env]?.subtitle || '', envRows, weeks, false, false),
+            });
+          }
+          detailRows = allRows;
+          filename = `LaboreBox_Timeline_Completo_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        } else {
+          const rows = getVisibleRows();
+          if (!rows.length) {
+            toast('No hay filas visibles para exportar con los filtros actuales.', 'error');
+            return;
+          }
+          const isCons = state.activeTab === 'consolidado';
+          const title = isCons ? 'Consolidado (Backend + App + CRM)' : (state.data[state.activeTab]?.title || ENV_LABELS[state.activeTab]);
+          const sub = isCons ? 'Vista consolidada (filtros activos)' : (state.data[state.activeTab]?.subtitle || '');
+          sheets.push({
+            name: isCons ? 'Consolidado' : `Cronograma ${ENV_LABELS[state.activeTab]}`,
+            xml: buildMatrixSheetData(title, sub, rows, weeks, isCons, true),
+          });
+          if (isCons) {
+            for (const env of ['crm', 'app', 'backend']) {
+              const envRows = rows.filter((r) => r.env === env);
+              if (!envRows.length) continue;
+              sheets.push({
+                name: ENV_LABELS[env],
+                xml: buildMatrixSheetData(
+                  state.data[env]?.title || ENV_LABELS[env],
+                  state.data[env]?.subtitle || '',
+                  envRows,
+                  weeks,
+                  false,
+                  true
+                ),
+              });
+            }
+          }
+          detailRows = rows;
+          filename = `LaboreBox_Timeline_${state.activeTab.toUpperCase()}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        }
+
+        if (includeDetails) {
+          sheets.push({
+            name: 'Detalle Tareas',
+            xml: buildDetailSheetData(detailRows, weeks, applyFilters),
+          });
+        }
+
+        const bytes = buildXlsxBytes(sheets);
+        const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        closeExcelModal();
+        toast(`Excel generado (${sheets.length} hojas): ${filename}`, 'success');
+      }
+
+      $('btnExportExcel').addEventListener('click', openExcelModal);
+      $('btnCloseExcelModal').addEventListener('click', closeExcelModal);
+      $('btnCancelExcelModal').addEventListener('click', closeExcelModal);
+      $('btnRunExcelExport').addEventListener('click', runExcelExport);
+      $('excelModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('excelModalBackdrop')) closeExcelModal();
+      });
+
+      // Keyboard Escape closes modal/drawer
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if ($('excelModalBackdrop').classList.contains('open')) closeExcelModal();
+          else if ($('pdfModalBackdrop').classList.contains('open')) closePdfModal();
+          else if ($('itemModalBackdrop').classList.contains('open')) closeItemModal();
+          else if ($('detailDrawer').classList.contains('open')) closeDrawer();
+        }
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (Object.values(state.dirty).some(Boolean)) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>

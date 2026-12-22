@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaboreBox CRM — Índice de Mockups de Diseños Pendientes</title>
+  <style>
+    :root {
+      --color-primary: #006b3d;
+      --color-primary-btn: #007336;
+      --color-primary-bg: #e6f7ef;
+      --color-bg-main: #f4f7f6;
+      --color-border: #e2e8f0;
+      --color-text-main: #1e293b;
+      --color-text-muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--color-bg-main); color: var(--color-text-main); font-size: 13.5px; }
+    .app-shell { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 320px; background: #fff; border-right: 1px solid var(--color-border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-header { padding: 14px 16px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
+    .logo { width: 30px; height: 30px; border-radius: 6px; background: var(--color-primary); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+    .sidebar-header h1 { font-size: 14.5px; font-weight: 700; }
+    .sidebar-header p { font-size: 11.5px; color: var(--color-text-muted); }
+    .filter-pills { padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--color-border); background: #f8fafc; }
+    .pill { border: 1px solid var(--color-border); background: #fff; color: var(--color-text-muted); padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pill.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    .nav-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .nav-card { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 10px 12px; cursor: pointer; margin-bottom: 4px; transition: background 0.15s; display: block; }
+    .nav-card:hover { background: #f8fafc; border-color: var(--color-border); }
+    .nav-card.active { background: var(--color-primary-bg); border-color: #a7f3d0; }
+    .nav-card-title { font-weight: 700; font-size: 13px; color: var(--color-text-main); margin-bottom: 3px; }
+    .nav-card.active .nav-card-title { color: var(--color-primary); }
+    .nav-card-route { font-size: 11.5px; color: var(--color-text-muted); line-height: 1.35; }
+    .nav-card-tag { display: inline-block; margin-top: 5px; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--color-border); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topbar-info h2 { font-size: 15px; font-weight: 700; }
+    .topbar-info p { font-size: 12px; color: var(--color-text-muted); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .view-toggle { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 8px; gap: 2px; }
+    .vt-btn { border: none; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--color-text-muted); cursor: pointer; }
+    .vt-btn.active { background: #fff; color: var(--color-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .btn { border: 1px solid var(--color-border); background: #fff; color: var(--color-text-main); padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--color-primary-btn); color: #fff; border-color: var(--color-primary-btn); }
+    .btn-primary:hover { background: #00512a; }
+    iframe { flex: 1; width: 100%; border: none; background: #fff; }
+    .doc-scroll { flex: 1; overflow-y: auto; padding: 28px 24px; background: var(--color-bg-main); display: none; }
+    .doc-paper { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid var(--color-border); border-radius: 10px; padding: 28px 34px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .doc-paper h1 { font-size: 22px; font-weight: 800; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); color: #0f172a; }
+    .doc-paper h2 { font-size: 17px; font-weight: 700; margin: 20px 0 10px; color: var(--color-primary); }
+    .doc-paper h3 { font-size: 14.5px; font-weight: 700; margin: 14px 0 6px; color: #0f172a; }
+    .doc-paper p { margin: 8px 0; line-height: 1.6; }
+    .doc-paper ul, .doc-paper ol { margin: 8px 0 12px 22px; line-height: 1.6; }
+    .doc-paper li { margin-bottom: 4px; }
+    .doc-paper code { background: #f1f5f9; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+    .doc-paper blockquote { border-left: 4px solid var(--color-primary); background: var(--color-primary-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 12px 0; color: #064e3b; }
+    .doc-paper hr { border: none; border-top: 1px solid var(--color-border); margin: 18px 0; }
+    .doc-paper table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.8px; }
+    .doc-paper th, .doc-paper td { border: 1px solid var(--color-border); padding: 8px 10px; text-align: left; }
+    .doc-paper th { background: #f8fafc; font-weight: 700; color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">LB</div>
+        <div>
+          <h1>LaboreBox CRM — Mockups</h1>
+          <p>Diseños pendientes (6 prototipos)</p>
+        </div>
+      </div>
+            <div class="filter-pills" id="filterPills">
+        <button class="pill active" onclick="setCat('ALL', this)">Todos (6)</button>
+        <button class="pill" onclick="setCat('Sujetos', this)">Sujetos</button>
+        <button class="pill" onclick="setCat('Proyectos', this)">Proyectos</button>
+        <button class="pill" onclick="setCat('Campañas', this)">Campañas</button>
+        <button class="pill" onclick="setCat('Portal ETT', this)">Portal ETT</button>
+        <button class="pill" onclick="setCat('Tickets', this)">Tickets</button>
+      </div>
+      <nav class="nav-list" id="navList"></nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-info">
+          <h2 id="topTitle">—</h2>
+          <p id="topRoute">—</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="view-toggle">
+            <button id="vtMockup" class="vt-btn active" onclick="setViewMode('mockup')">🖥 Mockup</button>
+            <button id="vtDoc" class="vt-btn" onclick="setViewMode('doc')">📄 Descripción</button>
+          </div>
+          <a id="btnOpen" class="btn btn-primary" href="#" target="_blank">Abrir mockup ↗</a>
+        </div>
+      </header>
+      <iframe id="previewFrame" title="Vista previa del mockup"></iframe>
+      <div id="docScroll" class="doc-scroll"><article id="docPaper" class="doc-paper"></article></div>
+    </main>
+  </div>
+
+  <script>
+        const MOCKUPS = [
+      { id: '01', cat: 'Sujetos', title: '01. Cliente — Pestaña Tickets', route: 'Sujetos → Clientes → Ficha Cliente (/customers/:id) → Pestaña: Tickets', html: './01_cliente_tickets/mockup.html', md: `# 01. Cliente — Pestaña \`Tickets\`
+
+- **Ruta funcional:** \`Sujetos → Clientes → Ficha de Cliente (/customers/:id) → Pestaña: Tickets\`
+- **Alcance funcional:** \`AF 03\` (\`03_sujetos_proveedores_clientes.md\`) · \`AF 09\` (\`09_tickets_almendra_aceituna.md\`) · \`AF 10\` (\`10_tickets_cereal_otros_liquidaciones.md\`)
+- **Pestañas existentes (solo referencia visual):** \`Información básica\` *(renderiza el bloque \`Datos cliente\` con el mismo patrón que \`Datos proveedor\`)*, \`Contactos\`, \`Documentos\` *(habilitar rol \`CUSTOMER\` en \`hasDocumentsTab\`)*.
+- **Pestaña nueva:** **\`Tickets\`**
+
+---
+
+## 1. Flujo Completo Paso a Paso
+
+1. **Acceso desde Sujetos / Clientes:** El usuario entra en \`/customers\`, localiza un cliente existente y abre su ficha (\`/customers/:id\`).
+2. **Selección de la pestaña \`Tickets\`:** La pestaña solo se muestra en modo edición (\`isEdit()\`) cuando el sujeto tiene el rol \`CUSTOMER\`.
+3. **Carga y cálculo de cabecera KPI:** El sistema consulta \`harvest_tickets\` y \`liquidations\` filtrados por \`customer_subject_id\`, excluyendo los tickets \`ANULADO\` del cálculo de totales (\`Nº Tickets\`, \`Kg Finca\`, \`Kg Entrada Sucia\`, \`Kg Ticket (Base)\` e \`Importe Liquidado\`).
+4. **Filtrado dinámico:** El usuario puede acotar por buscador (\`nº ticket\` o \`finca\`), \`Proyecto\`, \`Cultivo Operativo\` (\`app_crop\`) y \`Estado\`. Los KPIs de cabecera se recalculan en tiempo real sobre las filas filtradas.
+5. **Trazabilidad y navegación:**
+   - Pulsar **\`Abrir ticket\`** navega al detalle del ticket (\`/tickets/:id\`) para consultar o completar su análisis 24h y portes \`104\`.
+   - Pulsar el enlace de **Liquidación** (o botón \`Liquidación\`) navega a \`/liquidations/:id\` para revisar el desglose económico o aplicar *Acierto de Precio*.
+   - Pulsar **\`Abrir en módulo Tickets ↗\`** salta a \`/tickets?customerId=:id\` para crear nuevos tickets o ejecutar liquidaciones en lote.
+   - Pulsar **\`Exportar Excel / PDF\`** genera el informe comercial del cliente con los filtros activos.
+
+---
+
+## 2. Estados del Ticket y Reglas UX
+
+| Estado | Cuándo aplica | Badge | Regla UX / Comportamiento |
+| :--- | :--- | :---: | :--- |
+| **\`Pendiente análisis\`** | Faltan campos obligatorios de análisis 24h según \`app_crops\` | Ámbar | Suma kilos en KPIs, pero no tiene liquidación ni importe |
+| **\`Listo para liquidar\`** | Análisis 24h completo, pendiente de agrupar | Azul | Disponible para liquidar desde \`/tickets\` |
+| **\`Liquidado\`** | Incluido en una liquidación cerrada | Verde | Muestra enlace clicable a \`/liquidations/:id\` e importe liquidado |
+| **\`Anulado\`** | Baja lógica con motivo obligatorio (auditoría 3 años) | Rojo suave | Nunca se borra físicamente; **excluido de sumatorios de kilos e importes** |
+
+---
+
+## 3. Especificación de Pantalla y Reglas de Negocio
+- **Tarifas comerciales:** No se configuran ni editan en esta ficha global; su alcance es **por proyecto** y se gestionan en **\`Proyecto → Clientes\`**.
+- **Columnas de tabla:** \`Nº Ticket\`, \`Fecha\`, \`Proyecto / Finca\`, \`Cultivo / Variedad\`, \`Kg Finca\`, \`Kg Entrada\`, \`Kg Ticket\`, \`Estado\`, \`Liquidación\`, \`Importe (€)\`, \`Acciones\`.
+
+---
+
+## 4. Repercusión en Otros Procesos
+- **Módulo Tickets y Liquidaciones (\`/tickets\`, \`/liquidations\`):** Toda alta, análisis o liquidación ejecutada allí se refleja inmediatamente en esta pestaña.
+- **PYG Global:** Los importes liquidados mostrados coinciden 1:1 con los ingresos imputados al cliente y a los Entes Administrativos en el PYG.` },
+      { id: '02', cat: 'Sujetos', title: '02. Proveedor — Facturas y Albaranes', route: 'Sujetos → Proveedores → Ficha Proveedor (/providers/:id) → Pestaña: Facturas y Albaranes', html: './02_proveedor_facturas_albaranes/mockup.html', md: `# 02. Proveedor — Pestaña \`Facturas y Albaranes\`
+
+- **Ruta funcional:** \`Sujetos → Proveedores → Ficha de Proveedor (/providers/:id) → Pestaña: Facturas y Albaranes\`
+- **Alcance funcional:** \`AF 03\` (\`03_sujetos_proveedores_clientes.md\`) · \`AF 11\` (\`11_facturas_incidencias_admin.md\`)
+- **Pestañas existentes (solo referencia visual):** \`Información básica\` *(completar \`Datos proveedor\` con \`Tarea vinculada\`, \`Producto principal\`, \`Sociedad/Explotación\` y \`Saldo actual DL\`)*, \`Contactos\`, \`Documentos\` *(habilitar \`PROVIDER\` en \`hasDocumentsTab\` para compliance SS/Hacienda)*.
+- **Pestaña nueva:** **\`Facturas y Albaranes\`**
+
+---
+
+## 1. Flujo Completo Paso a Paso
+
+1. **Acceso desde Sujetos / Proveedores:** El usuario abre la ficha de un proveedor (\`/providers/:id\`). En cabecera se muestra el **\`Saldo actual (DL)\`** calculado automáticamente.
+2. **Selección de la pestaña \`Facturas y Albaranes\`:** Visible en modo edición (\`isEdit()\`) cuando el sujeto tiene rol \`PROVIDER\`. *(El nombre evita colisionar con la pestaña \`Documentos\` de certificados SS/Hacienda)*.
+3. **Conmutación de sub-vista \`[Facturas | Albaranes]\`:**
+   - **En \`Facturas\`:** lista todas las facturas recibidas de ese proveedor en cualquier proyecto, permitiendo filtrar por buscador (\`nº\` o \`concepto\`), \`Proyecto\` y \`Estado\` (\`Pendiente\`, \`Pagada\`, \`Vencida\`). Desde cada fila se abre el detalle rápido (\`Ver\`) o se descarga el **\`PDF\`** original.
+   - **En \`Albaranes\`:** lista los albaranes (\`delivery_notes\`) del proveedor en todos los proyectos con su detalle de líneas (\`producto\`, \`unidad\`, \`cantidad\`, \`precio\`), la factura a la que están vinculados (\`Sin facturar\` si aún está pendiente) y el acceso al **\`Adjunto\`** escaneado (\`Ver detalle\` / \`Descargar\`).
+4. **Exportación:** Botón \`Exportar\` para descargar el extracto filtrado de facturas o albaranes.
+
+---
+
+## 2. Estados y Reglas de Negocio
+
+| Documento | Estado | Badge | Regla UX / Origen |
+| :--- | :--- | :---: | :--- |
+| **Factura** | \`Pendiente\` / \`Pagada\` / \`Vencida\` | Ámbar / Verde / Rojo | Alimenta automáticamente el \`Saldo actual (DL)\` de cabecera |
+| **Albarán** | \`Pendiente\` / \`Validado\` | Ámbar / Azul | Si ya está asociado a factura, muestra el \`Nº Factura\` enlazado; si no, figura como *Sin facturar* |
+
+- **Tarifas del proveedor:** No existe tarifa global en Sujetos; las tarifas por tarea y vigencia (\`project_provider_rates\`) se gestionan por proyecto dentro de **\`Proyecto → Proveedores\`**.
+- **Altas operativas:** Las recepciones de albaranes y registro de facturas se realizan en \`Proyecto → Albaranes\` y \`Proyecto → Facturas\`; esta pestaña es la vista consolidada multi-proyecto del proveedor.
+
+---
+
+## 3. Repercusión en Otros Procesos
+- **Proyecto → Facturas / Albaranes:** Cualquier albarán validado o factura emitida/pagada en un proyecto actualiza en tiempo real esta vista y el \`Saldo actual (DL)\`.
+- **PYG Global:** Mantiene la trazabilidad completa entre el documento del proveedor y el gasto imputado por proyecto y Ente Administrativo.` },
+      { id: '03', cat: 'Proyectos', title: '03. Proyecto — Ficha Completa (Todas las pestañas)', route: 'Proyectos → Ficha Proyecto (/projects/:id) → Campañas, Almacenes/Depósitos, Entes, Cuadrillas, Clientes, Facturas', html: './03_proyecto_ficha_completa/mockup.html', md: `# 03. Proyecto — Ficha Completa (\`/projects/:id\`)
+
+- **Ruta funcional:** \`Proyectos → Ficha de Proyecto (/projects/:id)\`
+- **Alcance funcional:** \`AF 03\` · \`AF 04\` · \`AF 07\` · \`AF 08\` · \`AF 11\`
+- **Barra completa unificada de Proyecto:**
+  - **Existentes (solo referencia visual):** \`Ficha General\`, \`Proveedores\`, \`Recursos / Activos\`, \`Albaranes\` *(diseñada en \`CRM V4\` \`12289:11433\`)*
+  - **Modificadas con nuevas acciones / drill-down:** \`Campañas (+ Ver tareas)\`, \`Almacenes (+ Detalle 2 pestañas)\`, \`Depósitos (+ Detalle 2 pestañas)\`
+  - **Nuevas pestañas a diseñar:** \`Entes Administrativos\`, \`Cuadrillas\`, \`Clientes\`, \`Facturas\`
+
+---
+
+## 1. \`Campañas\` → Modal \`Ver tareas\` (\`AF 04\`, \`AF 08\`)
+- **Flujo paso a paso:**
+  1. En la tabla de \`Campañas\` del proyecto, el usuario pulsa **\`Ver tareas\`** en la fila de la campaña deseada.
+  2. Se abre un modal de solo lectura con las subtareas autorizadas en esa campaña (\`layer_parcel_crop_tasks\` y \`layer_parcel_irrigation_tasks\`).
+  3. El usuario filtra por grupo (\`G1\`–\`G9\`) o busca por nombre de tarea / parcela.
+  4. Si necesita añadir o quitar tareas, pulsa el enlace directo al editor de campaña (\`/projects/:id/campaigns/:campaignId\`).
+- **Repercusión:** Las tareas habilitadas aquí son exactamente las que pueden imputarse desde la **App Móvil** y en **Campaña → Diario de cuadrilla**.
+
+---
+
+## 2. \`Almacenes\` y \`Depósitos\` → Drill-down a Pantalla Detalle (\`AF 07\`)
+- **Flujo paso a paso:**
+  1. Desde \`Proyecto → Almacenes\` o \`Proyecto → Depósitos\`, el usuario pulsa **\`Ver\`** sobre un registro.
+  2. Se navega a la sub-ruta dedicada (\`/projects/:id/warehouses/:wid\` o \`/projects/:id/tanks/:tid\`), **ocultando la barra de pestañas de Proyecto** para evitar pestañas anidadas y mostrando **breadcrumb** + **\`← Volver a Almacenes / Depósitos\`** (restaura \`?tab=warehouses\` o \`?tab=tanks\`).
+  3. **Tab 1 (\`Datos generales y Stock\` / \`Datos generales y Nivel\`):** permite editar datos generales; en Almacén muestra \`+ Añadir producto\` y la tabla de stock con doble medida (envases + stock neto base), \`Lote\` y \`Caducidad\`; en Depósito muestra la barra visual de nivel \`%\` y valoración.
+  4. **Tab 2 (\`Movimientos\` — libro mayor \`stock_movements\`):** permite filtrar por operación (\`Entrada\`, \`Salida\`, \`Ajuste\`), origen (\`Albarán\`, \`Tarea\`, \`Manual\`) y buscador; registrar **\`+ Nuevo ajuste manual\`** con motivo obligatorio; y al administrador pulsar **\`Validar ajuste\`** sobre regularizaciones del encargado.
+- **Repercusión:** Trazabilidad 1:1 de entradas por albarán, salidas por parte/tratamiento (\`G5\`/\`G6\`/repostaje) y ajustes manuales sobre el inventario y el coste medio en **PYG**.
+
+---
+
+## 3. \`Entes Administrativos\` (\`NUEVA\` — \`AF 04\`)
+- **Flujo paso a paso:**
+  1. Muestra los Entes Administrativos titulares del proyecto y el nº de parcelas SIGPAC asociadas a cada uno.
+  2. Al pulsar **\`+ Vincular / Nuevo Ente\`**, el modal filtra **exclusivamente entes libres** sin proyecto asignado (regla 1:N: un ente solo puede pertenecer a un proyecto).
+  3. Al vincular (o crear), el ente queda disponible inmediatamente para asignación en SIGPAC, contratos y facturación; \`Desvincular\` solo se permite si no tiene dependencias bloqueantes.
+- **Repercusión:** Determina las sociedades facturadoras y el reparto porcentual de ingresos/costes por recinto SIGPAC en **PYG Global**.
+
+---
+
+## 4. \`Cuadrillas\` (\`NUEVA — CRUD CMS\` — \`AF 08\`)
+- **Flujo paso a paso:**
+  1. Lista todas las cuadrillas permanentes del proyecto (\`crews.project_id\`, no ligadas a campañas), incluyendo las creadas desde la App Móvil.
+  2. Al pulsar **\`+ Nueva cuadrilla\`** o **\`Ver / Editar\`**, el modal genera el \`Código automático\`, permite nombrar la cuadrilla, elegir \`Manijero *\` y marcar operarios.
+  3. **Validación estricta:** un trabajador ya asignado a otra cuadrilla activa aparece bloqueado (máximo 1 cuadrilla activa por trabajador).
+  4. Si falta un operario, **\`+ Alta rápida de trabajador\`** lo crea y asigna al instante; la tabla inferior muestra \`Operario\`, \`Puesto\`, \`Fecha asignación\` y **\`Quitar\`**, registrando todo en **Historial de modificaciones**.
+- **Repercusión:** Se sincroniza con la **App Móvil** (\`Pasar lista\` y \`Diario de cuadrillas\`) y alimenta el seguimiento de horas/costes en **Campaña → Cuadrillas**.
+
+---
+
+## 5. \`Clientes\` y Tarifas Comerciales (\`NUEVA\` — \`AF 03\`, \`AF 04\`)
+- **Flujo paso a paso (simétrico a \`Proyecto → Proveedores\`):**
+  1. Lista los clientes vinculados al proyecto, su Ente facturador, tarifas activas y saldo.
+  2. Al pulsar **\`+ Añadir cliente / tarifa\`** o **\`Configurar tarifas\`**, el usuario selecciona \`Cliente *\`, \`Cultivo *\` (desde **Cultivos Operativos** \`app_crop_service_concepts\`), \`Variedad\` y vigencia (\`Fecha inicio *\`, \`Fecha fin\` opcional).
+  3. El formulario renderiza dinámicamente los parámetros del cultivo:
+     - **Almendro:** \`Descapotado\`, \`Secado\`, \`Pre-secado\` (3 decimales).
+     - **Olivar (Aceite):** \`Maquila (%)\` (2 dec.) + **3 rangos editables de Acidez** (\`Desde–Hasta\` 2 dec.) con selector de tipo único sin repetir (\`AOVE\`, \`Aceite Virgen\`, \`Aceite Lampante\`).
+     - **Olivar (Mesa):** \`Maquila (%)\` (2 dec.) + \`Calibre medio\` (**solo informativo**: \`Uds/kg Calibre\` y \`Perdigón\`).
+     - **Cereal:** \`Maquila (%)\` (2 dec.).
+- **Repercusión:** Al liquidar tickets en **Liquidaciones / Acierto de Precio**, el sistema aplica automáticamente estas tarifas vigentes.
+
+---
+
+## 6. \`Facturas\` (\`NUEVA\` — \`AF 11\`)
+- **Flujo paso a paso:**
+  1. Muestra KPIs (\`Total Facturado\`, \`Pendiente pago\`, \`Pagado\`, \`Vencido\`) y el listado de facturas del proyecto.
+  2. Al pulsar **\`+ Nueva factura\`**, el usuario arrastra el **PDF** escaneado (Drag & Drop), selecciona \`Proveedor *\`, **\`Ente Administrativo *\`** *(regla V2: la sociedad se elige al facturar, nunca en el albarán)*, \`Finca\` *(opcional)*, \`Nº Factura *\`, \`Fecha emisión *\`, \`Visado\` y \`Estado de pago\`.
+  3. Asocia **albaranes pendientes** del proveedor (o crea uno al vuelo con **\`+ Alta rápida de albarán\`**) cargando sus líneas automáticamente.
+  4. En la tabla editable de líneas puede añadir líneas positivas, **líneas en negativo** (consumos internos del proveedor, ej. gasoil) e IVA por línea, recalculando Base, IVA y Total en vivo.
+- **Repercusión:** Marca los albaranes como facturados, actualiza el \`Saldo (DL)\` del proveedor e imputa el gasto al proyecto/ente en **PYG Global**.` },
+      { id: '04', cat: 'Campañas', title: '04. Campaña — Incidencias', route: 'Campañas → Gestión Operativa (/campaigns/:id) → Pestaña: Incidencias', html: './04_campana_incidencias/mockup.html', md: `# 04. Campaña — Pestaña \`Incidencias\`
+
+- **Ruta funcional:** \`Campañas → Gestión Operativa de Campaña (/campaigns/:id) → Pestaña: Incidencias\`
+- **Alcance funcional:** \`AF 11\` (\`11_facturas_incidencias_admin.md\`) · \`01-12-2026.md\`
+- **Pestañas existentes de Campaña (solo referencia visual):** \`Diario de cuadrilla\`, \`Cuadrillas\`, \`Tickets\`, \`Imputaciones y consumos\`, \`Balance económico\`, \`Cierre\`
+- **Pestaña nueva:** **\`Incidencias\`**
+
+---
+
+## 1. Flujo Completo Paso a Paso
+
+1. **Origen de las incidencias:**
+   - **Desde App Móvil:** El trabajador, manijero o encargado selecciona el punto en el mapa de la parcela, indica tipo, descripción, adjunta fotografías y define visibilidad (\`General\` o \`Solo administración\`), entrando en estado \`Abierta\`.
+   - **Desde CMS (esta pestaña):** El técnico o administrador pulsa **\`+ Nueva incidencia\`**, hace clic sobre el plano de la campaña para fijar el pin manualmente y completa \`Tipo *\`, \`Visibilidad *\`, \`Descripción *\`, \`Coste estimado (€)\` e \`Imágenes adjuntas\`.
+2. **Seguimiento en \`[Tabla | Mapa]\`:**
+   - En vista **\`Tabla\`**, el usuario filtra por \`Estado\` (\`Abierta\` / \`Cerrada\`) y \`Visibilidad\` (\`General\` / \`Solo admin\`), consulta \`Fecha\`, \`Fecha cierre\`, \`Parcela\`, \`Usuario\` e \`Imágenes\`.
+   - En vista **\`Mapa\`**, visualiza los pines codificados por color (\`Rojo\` = Abierta, \`Verde\` = Cerrada) sobre las parcelas de la campaña.
+3. **Valoración económica (\`coste_estimado\`):** El administrador o técnico puede introducir o editar en cualquier momento el campo **\`Coste estimado (€)\`** directamente en la tabla (para roturas de maquinaria, daños en cultivo o pérdidas).
+4. **Cierre y reapertura:** Al pulsar **\`Cerrar\`**, la incidencia pasa a \`Cerrada\` y registra automáticamente su **\`Fecha cierre\`**; si requiere seguimiento adicional, puede reabrirse (\`Reabrir\`, limpiando \`Fecha cierre\`).
+
+---
+
+## 2. Estados y Visibilidad
+
+| Atributo | Valores | Regla UX / Negocio |
+| :--- | :--- | :--- |
+| **Estado** | \`Abierta\` / \`Cerrada\` | Al cerrar se registra \`Fecha cierre\`; en mapa cambia el color del pin |
+| **Visibilidad** | \`General\` / \`Solo admin\` | Las marcadas como \`Solo admin\` quedan ocultas para perfiles de campo (\`U4.1\`, \`U5\`) |
+
+---
+
+## 3. Repercusión en Otros Procesos
+- **Balance Económico de Campaña y PYG Global:** El \`coste_estimado\` imputa directamente al centro de coste / parcela / campaña afectada.
+- **App Móvil:** Sincronización bidireccional de incidencias abiertas y su estado (respetando la restricción de \`Solo admin\`).` },
+      { id: '05', cat: 'Portal ETT', title: '05. Portal ETT (U7) y Validación (U1/U2)', route: 'Login U7 → Entorno ETT (/onboarding) y Validación Admin U1/U2 (/onboarding)', html: './05_portal_ett_empleados_externos/mockup.html', md: `# 05. Portal ETT (\`U7\`) y Bandeja de Validación Admin (\`U1\`/\`U2\`)
+
+- **Rutas funcionales:**
+  - **Entorno ETT (Rol \`U7\`):** \`Login CRM → Mis Trabajadores Externos (/onboarding)\` *(aislado por \`provider_subject_id\`)*
+  - **Validación Admin (Roles \`U1\` / \`U2\`):** \`Dashboard (Notificación pendientes) → Bandeja Validación ETT (/onboarding)\`
+- **Alcance funcional:** \`AF 13\` (\`13_alta_empleados_externos.md\`) · \`AF 11\` (\`11_facturas_incidencias_admin.md\` — Roles \`U1\`, \`U2\`, \`U7\`)
+
+> **Terminología obligatoria (\`AF 13\`):** Usar siempre **Externo** (nunca "Temporal").  
+> **Regla bloqueante confirmada:** Ningún trabajador cargado por la ETT (individual o por Excel) es asignable a cuadrillas ni operativo en la App hasta que **\`U1\` (Superadministrador)** o **\`U2\` (Administrador Parcial del proyecto)** lo **apruebe**.
+
+---
+
+## 1. Flujo Completo Paso a Paso (End-to-End)
+
+1. **Acceso e identificación (\`U7\`):** La ETT inicia sesión en \`/login\` con sus credenciales. El backend resuelve su \`provider_subject_id\` desde \`users.subject_id\` y abre un entorno aislado mostrando solo sus trabajadores externos y los proyectos activos en \`project_providers\`.
+2. **Carga por la ETT (2 vías):**
+   - **Vía A — Alta / Edición Individual (Ficha en 2 pestañas):**
+     - Pulsa \`+ Alta individual\` o \`Ver / Editar\` sobre una fila.
+     - **Tab 1 (\`Datos generales y Documentación\`):** completa \`Nombre *\`, \`Apellidos *\`, \`DNI/NIE/Pasaporte *\` *(si el DNI ya existe en el sistema, avisa y reutiliza el sujeto sin duplicarlo — Merge & Attach)*, \`Teléfono\`, \`Email\`, \`Foto de rostro (JPG/PNG)\` y \`Certificado PRL (PDF)\`. Si falta PRL o foto, muestra alerta **\`Documentación incompleta\`**, pero permite enviar.
+     - **Tab 2 (\`Contrato Externo\`):** selecciona \`Proyecto *\` (solo sus proyectos), \`Puesto *\`, \`Horas semanales *\`, \`Fecha inicio *\`, \`Fecha fin prevista\` *(opcional)* y \`PDF contrato\`. Consulta también el **Histórico de contratos** con esa ETT.
+   - **Vía B — Importación Masiva (Wizard 3 pasos):**
+     - **Paso 1:** descarga la plantilla \`.xlsx\`, sube su Excel/CSV y opcionalmente un \`.zip\` con fotos/PRL nombrados por DNI (\`<DNI>_foto.jpg\`, \`<DNI>_prl.pdf\`).
+     - **Paso 2:** revisa la validación fila a fila por semáforo: 🟢 Válida, 🔵 DNI existente (crea solo contrato), 🟠 Aviso (falta PRL/foto → \`Documentación incompleta\`), 🔴 Error bloqueante (DNI inválido/duplicado/proyecto no autorizado → editable o excluible).
+     - **Paso 3:** confirma el lote válido (\`Pendiente de Revisión\`), disparando **una única notificación agrupada** al Dashboard de \`U1\`/\`U2\`.
+3. **Validación en CMS (\`U1\` / \`U2\`):**
+   - \`U1\`/\`U2\` ve el aviso en Dashboard y abre \`/onboarding\`.
+   - Revisa foto, PRL y datos del contrato (individual o en lote), **asigna los campos internos ocultos a la ETT** (**\`Ente Administrativo\`** y **\`Cuenta PyG\`**) y decide:
+     - **\`Aprobar\`:** activa \`Subject\` (\`EMPLOYEE\`) + \`Contract\` (\`EXTERNAL\` / \`ETT\`), quedando operativo para asignarse a cuadrillas.
+     - **\`Rechazar\`:** exige **motivo obligatorio** y devuelve el registro a la ETT.
+4. **Subsanación por la ETT:** Si fue rechazado, la ETT ve el motivo en su listado, pulsa **\`Corregir y reenviar\`**, ajusta los datos/documentos en la ficha individual y reenvía a \`Pendiente de Revisión\`.
+
+---
+
+## 2. Estados, Documentación y Campos Ocultos
+
+| Estado | Operativo en cuadrillas | Quién actúa | Regla UX |
+| :--- | :---: | :--- | :--- |
+| **\`Pendiente de Revisión\`** | ❌ | \`U1\` / \`U2\` | Estado inicial tras enviar alta individual o lote Excel |
+| **\`Aprobado / Operativo\`** | ✅ | Admin / Cuadrillas | Asignable en \`Proyecto → Cuadrillas\` y visible en App |
+| **\`Rechazado\`** | ❌ | \`U7\` (ETT) | Muestra motivo obligatorio; botón destacado \`Corregir y reenviar\` |
+
+- **Flag transversal \`Documentación incompleta\`:** Se activa automáticamente si falta Certificado PRL (PDF) o Foto, sin bloquear el envío (\`AF 13\`).
+- **Campos protegidos ocultos a \`U7\`:** \`contract_type = EXTERNAL\`, \`relationship_type = ETT\`, \`provider_subject_id\`, \`Ente Administrativo\` (\`entity_subject_id\`), \`Cuenta PyG\` (\`pyg_account\`) y tarifas de \`project_provider_rates\`.
+
+---
+
+## 3. Repercusión en Otros Procesos
+- **Proyecto → Cuadrillas:** Solo los externos en estado \`Aprobado / Operativo\` aparecen disponibles para asignar a cuadrillas.
+- **PYG Global y Tarifas:** Heredan automáticamente el coste/tarifa pactado con la ETT en \`Proyecto → Proveedores\` (\`project_provider_rates\`) y la \`Cuenta PyG\` asignada por \`U1\`/\`U2\`.` },
+      { id: '06', cat: 'Tickets', title: '06. Tickets, Liquidaciones y Cultivos (Previo)', route: '/settings/crops · /tickets · /liquidations', html: './tifkets-ventas/prototipo_tickets_liquidaciones.html', md: `# Especificación de Diseño UI/UX — Cultivos Operativos, Tickets de Cosecha y Liquidaciones (\`CRM V4\`)
+
+> **Destinatario:** Diseño UI/UX (\`CRM V4\` en Figma)  
+> **Prototipo de referencia (Pantallas de Muestra interactivas):** [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html) — *Abrir en navegador; incluye datos mock, flujo completo navegable y ayuda contextual (\`?\`) en cada pantalla y campo explicando origen de datos y repercusión en otros procesos.*  
+> **Alcance funcional:** [\`AF 09\`](../../af/09_tickets_almendra_aceituna.md) · [\`AF 10\`](../../af/10_tickets_cereal_otros_liquidaciones.md) · [\`arquitectura_cultivos_oficiales_vs_operativos.md\`](arquitectura_cultivos_oficiales_vs_operativos.md) · [\`analisis_impacto.md\`](../../../../contratos/cuaderno_campo/analisis_impacto.md)  
+> **Principio rector:** **Cero hardcoding por cultivo.** Toda la UI de Tickets, Análisis 24h y Precio en Detalle se renderiza dinámicamente desde **Cultivos Operativos (\`app_crops\`)** y **Variedades (\`app_crop_varieties\`)**. *(No se incluye campo \`DAT\` por no estar exigido por el cliente).*
+
+---
+
+## 1. Visión General del Flujo
+
+\`\`\`mermaid
+flowchart TD
+    CFG["0. Configuracion Global -> Cultivos (app_crops + app_crop_varieties)<br/>Hereda crop_types/varieties oficial + define Analisis, Categorias y Overrides"] --> A["1. Alta de Ticket (/tickets/new)<br/>Pesaje bascula + Portes 104 + Validacion Plazo Seguridad"]
+    A --> B{"Tiene analisis requerido?"}
+    B -- "No" --> C["PENDIENTE DE ANALISIS"]
+    C --> D["Completar analisis en /tickets/:id"]
+    D --> E["LISTO PARA LIQUIDAR"]
+    B -- "Si" --> E
+    E --> F["Seleccion en lote (/tickets) — Mismo app_crop"]
+    F --> G["Wizard Liquidacion (2 pasos)<br/>Precio global o categorias dinamicas + Sociedad + Factura"]
+    G --> H["LIQUIDADO -> /liquidations/:id"]
+    H --> I{"Acierto de precio?"}
+    I -- "Sin factura acierto" --> J["Editar precios/sociedad en /liquidations/:id"]
+    H --> K{"Editar ticket liquidado?"}
+    K -- "Si" --> L["Desagrupa liquidacion -> vuelve a LISTO PARA LIQUIDAR"]
+\`\`\`
+
+---
+
+## 2. Estados Visuales y Reglas Transversales
+
+| Estado | Cuándo aplica | Color sugerido | Regla UX |
+| :--- | :--- | :--- | :--- |
+| **\`PENDIENTE DE ANÁLISIS\`** | Faltan campos marcados como \`required\` (en \`app_crops\` o en el override de su \`app_crop_variety\`) | Ámbar / Naranja | Checkbox de liquidación deshabilitado |
+| **\`LISTO PARA LIQUIDAR\`** | Todos los campos obligatorios de análisis completados | Azul / Info | Seleccionable para liquidar en lote |
+| **\`LIQUIDADO\`** | Incluido en una liquidación | Verde | Editar muestra aviso de desagrupación |
+| **\`ANULADO\`** *(Soft Delete)* | Baja lógica con motivo obligatorio (auditoría 3 años) | Gris / Rojo suave | Nunca se borra físicamente; visible con filtro |
+
+---
+
+## 3. Pantallas a Diseñar en \`CRM V4\` (Referencia a Muestra Interactiva)
+
+### 3.1. Pantalla 0: Configuración de Cultivos Operativos (\`/settings/crops\` y \`/settings/crops/:id\`)
+- **Pantalla de muestra:** En [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html), menú lateral → **\`Cultivos Operativos\`**.
+- **Objetivo:** Parametrizar cualquier número de cultivos comerciales (escalable a 100+ cultivos) mediante patrón **Listado filtrable → Ficha de Cultivo**, heredando los códigos oficiales (\`crop_types\` / \`crop_varieties\`, SIEX/EPPO) para Cuaderno de Campo y PAC.
+- **Estructura UI:**
+  - **Listado (\`/settings/crops\`):** Tabla con buscador (por nombre, código SIEX o EPPO), modo de liquidación, cuenta PYG, contadores y botón \`Configurar\`.
+  - **Ficha (\`/settings/crops/:id\`) dividida en 4 sub-tabs:**
+    1. *General y Herencia SIEX:* Nombre operativo, selector de Cultivo oficial heredado (\`SIEX\`/\`EPPO\`), selector de Modo de liquidación (\`WEIGHT_DIRECT\`, \`OIL_YIELD\`, \`CATEGORY_SPLIT\`) y Cuenta PYG.
+    2. *Análisis 24h Común (\`app_crop_quality_fields\`):* Campos base heredados por todas las variedades.
+    3. *Categorías Comunes (\`app_crop_liquidation_categories\`):* Categorías base heredadas por todas las variedades.
+    4. *Detalle por Variedad (\`app_crop_varieties\` — Master-Detail):* Lista de variedades a la izquierda + ficha derecha mostrando el desglose completo (\`Heredado del cultivo\` vs \`Propio de la variedad\`) tanto de **Análisis 24h** (ej. \`RD 1615/2010\`) como de **Categorías Liquidables**, con edición inline y diálogos propios.
+
+### 3.2. Pantalla 1: Listado Global de Tickets (\`/tickets\`)
+- **Pantalla de muestra:** En [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html), menú lateral → **\`Tickets de Cosecha\`**. *(La vista \`Campañas - Tickets\` \`12513:7950\` ya existente en \`CRM V4\` enlaza aquí para operar/liquidar).*
+- **Bloques y requisitos UI:**
+  1. **Cabecera de totales (KPI strip estilo Excel):** \`Kg Finca\`, \`Kg Entrada Sucia\`, \`Kg Ticket (Base)\` e \`Importe Liquidado\`, recalculados en tiempo real según filtros o filas seleccionadas.
+  2. **Barra de filtros escalable y selector de columnas (\`⚙ Columnas\`):** Buscador, **Selector/Autocomplete de Cultivo (\`Todos los cultivos\` o un \`app_crop\` concreto — nunca tabs horizontales para soportar N cultivos)**, Proyecto, Cliente, Estado y toggle \`Mostrar anulados\`; acciones \`Exportar Excel / PDF\` y \`+ Nuevo Ticket\`.
+  4. **Subtotales por columna y barra flotante de selección:** Fila fija de subtotales debajo de la cabecera de tabla. Al seleccionar filas, barra flotante con:
+     - **\`Anular (Soft Delete)\`:** abre modal solicitando motivo obligatorio (sin borrado físico).
+     - **\`Liquidar seleccionados\`:** bloqueado con mensaje explicativo si hay tickets \`PENDIENTE\` o de distinto \`app_crop\`.
+
+### 3.3. Pantalla 2: Alta / Edición de Ticket (\`/tickets/new\` y \`/tickets/:id\`)
+- **Pantalla de muestra:** En [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html), botón **\`+ Nuevo Ticket\`** o **\`Abrir\`** en cualquier fila.
+- **Bloques y requisitos UI:**
+  1. **Pestañas de ficha:** \`[Datos y Análisis]\` y \`[Historial / Auditoría]\` (registro inmutable de creación, análisis, liquidación, desagrupación y anulación).
+  2. **Banners de alerta:**
+     - *Rojo bloqueante (Cuaderno de Campo):* si algún **Porte \`104\`** vinculado pertenece a una parcela con **plazo de seguridad fitosanitario activo** en la fecha del ticket (ej. Porte \`P-409\` en el prototipo).
+     - *Ámbar informativo:* si el ticket está \`LIQUIDADO\`, advierte que guardar cambios **desagrupará su liquidación**.
+  3. **Bloque 1 — Contexto y Cultivo:** Proyecto, Finca, Cliente, Sociedad *(opcional)*, Cultivo Operativo (\`app_crop\`), Variedad (\`app_crop_variety\`), Fecha, Nº Ticket y Observaciones.
+  4. **Bloque 2 — Pesajes y Portes \`104\`:** \`Kg Finca\`, \`Kg Entrada Sucia\`, \`Kg Ticket\` y checkboxes de **Portes \`104\`** de esa finca (para repartir ingresos a parcelas y Entes Administrativos en el PYG).
+  5. **Bloque 3 — Análisis Posterior 24h (Dinámico):** Fusiona y renderiza automáticamente \`Campos del Cultivo\` + \`Campos propios de la Variedad\` seleccionada (probado en vivo cambiando entre *Trigo duro* y *Trigo blando* en el prototipo), más el desglose por categorías liquidables si el cultivo usa \`CATEGORY_SPLIT\`.
+
+### 3.4. Pantalla 3 (Wizard Modal): Liquidación de Tickets
+- **Pantalla de muestra:** En [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html), seleccionar tickets en estado \`Listo\` del mismo cultivo → **\`Liquidar seleccionados\`**.
+- **Pasos:**
+  1. **Paso 1 — Parámetros:** Precio base \`€/Kg\` (4 decimales), \`€/Kg Rechazadas\` (si existe categoría de destrío), Sociedad (cambio masivo opcional), Nº Factura (opcional) y checkbox **\`Asignar precio en detalle\`** (despliega dinámicamente las categorías de \`app_crop_liquidation_categories\` con etiquetas legibles).
+  2. **Paso 2 — Previsualización y Resumen:** Tabla por ticket con subtotal estimado; si \`settlement_mode == OIL_YIELD\` (*Olivar Aceite*), tarjeta resumen con \`Kg Aceite\`, \`Kg Aceituna\` y \`Acidez Media Ponderada\`.
+
+### 3.5. Pantallas 4 y 5: Liquidaciones Realizadas (\`/liquidations\` y \`/liquidations/:id\`)
+- **Pantallas de muestra:** En [\`prototipo_tickets_liquidaciones.html\`](prototipo_tickets_liquidaciones.html), menú lateral → **\`Liquidaciones\`** y botón **\`Detalle\`**.
+- **Requisitos UI:**
+  - **Listado (\`/liquidations\`):** Cabecera KPI, filtros (Proyecto, Acierto \`Con/Sin factura acierto\`), columna \`Tickets\` enlazada a \`/tickets\` filtrado por esa liquidación y columna \`Fact. Acierto\`.
+  - **Detalle (\`/liquidations/:id\`):** Pestañas \`[Detalle Económico y Tickets]\` y \`[Historial / Auditoría]\`, servicios de cliente aplicados (\`app_crop_service_concepts\`), documentación separada y botón **\`Editar / Acierto de Precio\`** (deshabilitado automáticamente cuando ya existe \`Nº Factura acierto de precio\`).` }
+    ];
+
+    let activeCat = 'ALL';
+    let activeId = '01';
+    let viewMode = 'mockup'; // 'mockup' | 'doc'
+
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function inlineFmt(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    }
+
+    function renderMarkdown(md) {
+      const lines = md.split(/\r?\n/);
+      let html = '';
+      let inUl = false, inOl = false, inTable = false, tableHeaderDone = false;
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { html += '</tbody></table>'; inTable = false; tableHeaderDone = false; }
+      };
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeLists(); closeTable(); continue; }
+        if (/^---+$/.test(line)) { closeLists(); closeTable(); html += '<hr>'; continue; }
+
+        if (line.startsWith('|') && line.endsWith('|')) {
+          closeLists();
+          const cells = line.slice(1, -1).split('|').map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            html += '<table><thead><tr>' + cells.map(c => `<th>${inlineFmt(c)}</th>`).join('') + '</tr></thead><tbody>';
+            inTable = true; tableHeaderDone = true;
+          } else {
+            html += '<tr>' + cells.map(c => `<td>${inlineFmt(c)}</td>`).join('') + '</tr>';
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        if (line.startsWith('### ')) { closeLists(); html += `<h3>${inlineFmt(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith('## ')) { closeLists(); html += `<h2>${inlineFmt(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith('# ')) { closeLists(); html += `<h1>${inlineFmt(line.slice(2))}</h1>`; continue; }
+        if (line.startsWith('> ')) { closeLists(); html += `<blockquote>${inlineFmt(line.slice(2))}</blockquote>`; continue; }
+
+        if (/^[-*] /.test(line)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inlineFmt(line.slice(2))}</li>`;
+          continue;
+        }
+        if (/^\d+\. /.test(line)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${inlineFmt(line.replace(/^\d+\. /, ''))}</li>`;
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+      closeLists();
+      closeTable();
+      return html;
+    }
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderNav();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('vtMockup').classList.toggle('active', mode === 'mockup');
+      document.getElementById('vtDoc').classList.toggle('active', mode === 'doc');
+      document.getElementById('previewFrame').style.display = mode === 'mockup' ? 'block' : 'none';
+      document.getElementById('docScroll').style.display = mode === 'doc' ? 'block' : 'none';
+    }
+
+    function selectMockup(id) {
+      activeId = id;
+      const item = MOCKUPS.find(m => m.id === id) || MOCKUPS[0];
+      document.getElementById('topTitle').textContent = item.title;
+      document.getElementById('topRoute').textContent = 'Ruta funcional: ' + item.route;
+      document.getElementById('btnOpen').href = item.html;
+      document.getElementById('previewFrame').src = item.html;
+      document.getElementById('docPaper').innerHTML = renderMarkdown(item.md);
+      renderNav();
+    }
+
+    function renderNav() {
+      const items = MOCKUPS.filter(m => activeCat === 'ALL' || m.cat === activeCat);
+      document.getElementById('navList').innerHTML = items.map(m => `
+        <button class="nav-card ${m.id === activeId ? 'active' : ''}" onclick="selectMockup('${m.id}')">
+          <div class="nav-card-title">${m.title}</div>
+          <div class="nav-card-route">${m.route}</div>
+          <span class="nav-card-tag">${m.cat}</span>
+        </button>
+      `).join('');
+    }
+
+    selectMockup('01');
+  </script>
+</body>
+</html>
