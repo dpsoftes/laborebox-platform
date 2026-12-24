@@ -4,9 +4,9 @@ description: Documento vivo de trabajo con las repercusiones y modificaciones ac
 
 # Cambios en Contratos Existentes — Cierre de Diario de Cuadrillas
 
-> [!IMPORTANT]
-> **Documento vivo de trabajo (pendiente de aplicación):**
-> Recoge únicamente las modificaciones acordadas sobre **enums, tablas, DTOs y endpoints ya existentes** en los contratos. **Todavía no se ha aplicado** ni a `database_schema.dbml` ni a `swagger_es.yml`, ya que el análisis sigue abierto a nuevos ajustes.
+> [!NOTE]
+> **Estado de aplicación:**
+> Todos los cambios sobre enums, tablas, DTOs y endpoints recogidos en este documento han sido **aplicados** en `database_schema.dbml` y `swagger_es.yml` (y alineados con la revisión v2 del flujo de cierre de cuadrillas).
 
 **Referencias:**
 - Esquema de base de datos: [database_schema.dbml](../../contratos/database_schema.dbml)
@@ -32,7 +32,7 @@ description: Documento vivo de trabajo con las repercusiones y modificaciones ac
 | **5.1 / 5.2** | `stock_movements` + `StockMovementType` + Modal App | **Opción B:** añadir `provider_subject_id` en `stock_movements`, selector `fuel_tank_id` en modal app y `OUT_EXTERNAL_FUEL` / `IN_EXTERNAL_FUEL_RETURN` / `OUT_LOSS` (editar/borrar lote modifica/elimina movimientos antes de `VALIDATED`) | Acordado |
 | **5.3** | `delivery_note_items` | Sin cambios (`unit_price` ya es nullable) | Sin cambios |
 | **6.1 / 6.2** | `crew_daily` + `swagger_es.yml` | Sin columnas en `crew_daily`; documentar `MISSING_DELIVERY_NOTE_PRICE`, `PENDING_HR_VALIDATION` y `ETT_WORKERS_EXCEED_ROLL_CALL` | Acordado |
-| **S1–S4** | `SyncAssetItem`, `SyncSupplierItem`, `SyncWorkerItem`, `Sync/Pull` | Añadir `employee_subject_id`, `task_ids` (sin €), `MACHINERY_OPERATOR` y ventana de **últimos 7 días activos con movimientos** | Acordado |
+| **S1–S4** | `SyncAssetItem`, `SyncSupplierItem`, `SyncWorkerItem`, `Sync/Pull` | Añadir `employee_subject_id`, `task_ids` (sin €), `MACHINERY_OPERATOR` y ventana de **últimos 7 días activos + días pendientes de cierre y bloques no `VALIDATED`** | Acordado |
 | **A1–A4** | Endpoints REST App Móvil (`crews/daily/*`) | `calendar`, `by-date/{date}`, `batches` (GET/POST/PUT/DELETE por bloque con `TaskLogStatus`: `DRAFT → PENDING_VALIDATION → VALIDATED \| REJECTED` y `campaign_id` explícito) | Acordado |
 
 ---
@@ -131,7 +131,7 @@ description: Documento vivo de trabajo con las repercusiones y modificaciones ac
 - **S3. `SyncWorkerItem`:**
   - Ampliar `relationship_type` con **`MACHINERY_OPERATOR`** para distinguir en local eventuales propios, ETT y conductores externos.
 - **S4. Ventana operativa en `Sync/Pull` (`H6`):**
-  - Incluir `crew_daily`, `crew_daily_workers` y `task_logs` de cuadrillas correspondientes a los **últimos 7 días activos con movimientos** del proyecto, permitiendo que el encargado principal trabaje 100 % offline sobre pases de lista o lotes iniciados por un encargado limitado.
+  - Incluir `crew_daily`, `crew_daily_workers` y `task_logs` de cuadrillas correspondientes a los **últimos 7 días activos con movimientos** del proyecto, **y además** todos los **días pendientes de cierre** (sin bloques o con horas pendientes) y **partes/bloques en `DRAFT`, `PENDING_VALIDATION` o `REJECTED`** (sin límite de antigüedad), permitiendo que el encargado principal trabaje 100 % offline sobre pases de lista o lotes iniciados por un encargado limitado y evitando que desaparezcan de la app antes de quedar `VALIDATED`.
 
 ---
 
@@ -144,15 +144,17 @@ description: Documento vivo de trabajo con las repercusiones y modificaciones ac
   - Devuelve las cuadrillas con `crew_daily` en `{date}`, n.º de asistentes en Pasar Lista, estado al vuelo (`UNSTARTED | PARTIAL | COMPLETE | VALIDATED`), resumen de bloques creados (`closure_batch_uuid`, con su `TaskLogStatus`) y cálculo al vuelo de horas pendientes (eventuales + ETT).
 - **A3. `GET /api/projects/{projectId}/crews/daily/{crewDailyId}/batches` y `GET .../{batchUuid}`** *(Paso 2b / Paso 3 — Edición)*:
   - Devuelve los bloques de esa jornada y el detalle reconstruido de un bloque concreto para abrirlo en edición.
-- **A4. `POST /api/projects/{projectId}/crews/daily/{crewDailyId}/batches` (+ `PUT .../{batchUuid}` y `DELETE .../{batchUuid}`)** *(Paso 3 → Paso 4 — Envío atómico por bloque)*:
+- **A4. `POST /api/projects/{projectId}/crews/daily/{crewDailyId}/batches` (+ `PUT .../{batchUuid}` y `DELETE .../{batchUuid}`)** *(Paso 3 → Paso 4 — Envío atómico por bloque con payload unificado `task_logs[]`)*:
   - Idempotente por `closure_batch_uuid` + `row_version`.
-  - Recibe: `campaign_id` explícito (validado contra `layer_parcel_crop_id`, ya que cada parcela pertenece a una única campaña), `layer_parcel_crop_id`, `status` (`DRAFT` o `PENDING_VALIDATION`), `trees_count` / `worked_area_ha`, `eventuals[]`, `ett[]` (`provider_subject_id`, `nominal_hours`, `workers_count`, `file_id`) y `external_machinery[]` (`provider_subject_id`, `vehicle_asset_id`, `task_id`, `regular_hours`, `subject_id` nullable, `fuel_liters`, `fuel_from_own_warehouse`, `fuel_tank_id`, `file_id`).
+  - **Unicidad de parcela:** no puede haber dos bloques activos (`is_deleted = false`) contra el mismo `layer_parcel_crop_id` en un mismo `crew_daily_id` (`409 DUPLICATE_PARCEL_BATCH`).
+  - Recibe: `campaign_id` explícito (validado contra `layer_parcel_crop_id`), `layer_parcel_crop_id`, `status` (`DRAFT` o `PENDING_VALIDATION`), `trees_count`, `worked_area_ha` (opcional; si se omite se toma de `layer_parcel_crops.area_ha`) y **`task_logs[]`** planos (`client_uuid`, `billing_source`, `subject_id`, `provider_subject_id`, `vehicle_asset_id`, `task_id`, `regular_hours`, `fuel_liters`, `fuel_from_own_warehouse`, `fuel_tank_id`, `file_id`) construidos directamente en Drift offline.
+  - **Combustible solo en vehículos (`assets.category = VEHICLE`):** si un activo no es `VEHICLE`, se rechaza cualquier `fuel_liters` / `fuel_from_own_warehouse`; en vehículos con múltiples tareas, la app reparte el total de `fuel_liters` proporcionalmente por `regular_hours`.
   - **Ciclo de vida por bloque (`TaskLogStatus`, sin cierre de día):** el encargado cierra/envía **bloques** (no días) y el CRM valida o rechaza **bloques** (no días):
-    - `DRAFT`: borrador en la app (editable y borrable).
-    - `PENDING_VALIDATION`: bloque enviado por el encargado (bloqueado en app frente a edición/borrado mientras espera revisión en CRM).
-    - `REJECTED`: rechazado desde el CRM → queda **abierto en el móvil** para que el encargado lo **modifique o borre** y lo reenvíe.
+    - `DRAFT`: borrador en la app (editable y borrable vía `Anular` con confirmación).
+    - `PENDING_VALIDATION`: bloque enviado por el encargado (solo lectura en app).
+    - `REJECTED`: rechazado desde el CRM → queda **abierto en el móvil** para editar o anular y reenviar.
     - `VALIDATED`: validado por el CRM → inmutable (`409 TASK_LOG_LOCKED_BY_ADMIN`).
-  - **Regla `H2` (ETT):** valida `workers_count <= asistentes ETT` y asigna los `subject_id` de `crew_daily_workers` de ese proveedor ordenados por menor `SUM(regular_hours)` acumulada del día (desempate `subject_id ASC`); en `PUT` reemplaza solo las líneas de ese proveedor en el bloque.
+  - **Regla `H2` (ETT):** la app asigna en local los `subject_id` de `crew_daily_workers` de ese proveedor ordenados por menor `SUM(regular_hours)` acumulada del día (desempate `subject_id ASC`) y los envía en `task_logs[]`; el servidor valida `asistentes ETT >= líneas del proveedor` (`422 ETT_WORKERS_EXCEED_ROLL_CALL`), pertenencia de cada `subject_id` al proveedor en el pase de lista y que `task_id` esté asignada al proveedor en el proyecto (`project_provider_rates`).
   - **Regla `H3` (Maquinaria externa):** crea el `task_log` `EXTERNAL_MACHINERY` con `subject_id` nullable (aperos/remolques sin conductor) o con el conductor asignado/sustituto seleccionado.
   - **Regla `H5` (Gasoil):** registra/modifica/elimina `stock_movements` (`OUT_EXTERNAL_FUEL`) en la misma transacción mientras el bloque esté en `DRAFT` o `REJECTED`.
   - **Regla `H7` (Albaranes offline):** la app genera `file_id` (UUID v4) en local y encola en `SyncOutboxTable` en orden FIFO estricto (`1.º UPLOAD_FILE` → `2.º UPSERT_CREW_BATCH`).

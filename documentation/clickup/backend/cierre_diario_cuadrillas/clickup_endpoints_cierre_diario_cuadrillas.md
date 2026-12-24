@@ -82,7 +82,7 @@ Completar los endpoints existentes de activos, contratos, selector simple de tar
 ## **TAREA 2: AMPLIACIÓN DE SINCRONIZACIÓN MÓVIL (`GET /api/app/sync/bootstrap` Y DELTA)**
 
 **Descripción General:**
-Ampliar los DTOs de `SyncBootstrapData` y del canal delta para que `agrogenil-app` disponga en SQLite de los conductores y tareas habilitadas por activo/proveedor (sin importes en euros) y de los últimos 7 días activos de cuadrillas para operar offline.
+Ampliar los DTOs de `SyncBootstrapData` y del canal delta para que `agrogenil-app` disponga en SQLite de los conductores y tareas habilitadas por activo/proveedor (sin importes en euros), de los últimos 7 días activos de cuadrillas y de cualquier día/parte pendiente de cierre o validación para operar offline.
 
 ---
 
@@ -112,16 +112,18 @@ Ampliar los DTOs de `SyncBootstrapData` y del canal delta para que `agrogenil-ap
 
 ---
 
-## **SUBTAREA 2.2: `GET /api/app/sync/bootstrap` Y DELTA — VENTANA OPERATIVA DE CUADRILLAS (7 DÍAS ACTIVOS)**
+## **SUBTAREA 2.2: `GET /api/app/sync/bootstrap` Y DELTA — VENTANA OPERATIVA DE CUADRILLAS (7 DÍAS ACTIVOS + PENDIENTES)**
 
 **Contexto y Justificación (¿Por qué y para qué?):**
 
-- **¿Por qué?** El encargado principal puede cerrar cuadrillas sin cobertura cuyo pase de lista fue realizado por la mañana por un encargado limitado.
-- **¿Para qué?** Sincronizar en SQLite los partes de asistencia y bloques de los últimos 7 días activos con movimientos del proyecto.
+- **¿Por qué?** El encargado principal puede cerrar cuadrillas sin cobertura cuyo pase de lista fue realizado por la mañana por un encargado limitado, y ningún día pendiente de cierre ni bloque en `DRAFT`/`PENDING_VALIDATION`/`REJECTED` puede desaparecer de la app aunque supere los 7 días de antigüedad.
+- **¿Para qué?** Sincronizar en SQLite los partes de asistencia y bloques de los últimos 7 días activos con movimientos del proyecto **más** todos los días pendientes de cierre y partes/bloques no `VALIDATED`.
 
 **Reglas de Negocio y Restricciones:**
 
-1. **Colecciones añadidas en `SyncBootstrapData` y delta:** incluir `crew_dailies`, `crew_daily_workers` y `crew_task_logs` (con `plots`) vinculados a cuadrillas correspondientes a los **últimos 7 días activos con movimientos** del proyecto.
+1. **Colecciones añadidas en `SyncBootstrapData` y delta:** incluir `crew_dailies`, `crew_daily_workers` y `crew_task_logs` (con `plots`) vinculados a cuadrillas correspondientes a:
+   - Los **últimos 7 días activos con movimientos** del proyecto, **y además**
+   - Todos los **días pendientes de cierre** (`crew_daily` sin partes o con horas pendientes de imputar) y todos los **partes/bloques en `DRAFT`, `PENDING_VALIDATION` o `REJECTED`** (sin límite de antigüedad).
 
 ```json
 {
@@ -132,12 +134,26 @@ Ampliar los DTOs de `SyncBootstrapData` y del canal delta para que `agrogenil-ap
 ```
 
 ```sql
+-- 1) Últimos 7 días activos con movimientos
+(
+  SELECT DISTINCT cd.date
+  FROM crew_daily cd
+  INNER JOIN crews c ON c.id = cd.crew_id
+  WHERE c.project_id = :projectId
+  ORDER BY cd.date DESC
+  LIMIT 7
+)
+UNION
+-- 2) Días con partes pendientes de validación/corrección o sin cierre completo
 SELECT DISTINCT cd.date
 FROM crew_daily cd
 INNER JOIN crews c ON c.id = cd.crew_id
+LEFT JOIN task_logs tl ON tl.crew_daily_id = cd.id AND tl.is_deleted = false
 WHERE c.project_id = :projectId
-ORDER BY cd.date DESC
-LIMIT 7;
+  AND (
+    tl.id IS NULL
+    OR tl.status IN ('DRAFT', 'PENDING_VALIDATION', 'REJECTED')
+  );
 ```
 
 ---
@@ -262,14 +278,14 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
 
 **Contexto y Justificación (¿Por qué y para qué?):**
 
-- **¿Por qué?** Al abrir un bloque existente en `DRAFT` o `REJECTED` (o en solo lectura si está en `PENDING_VALIDATION` / `VALIDATED`), la app necesita reconstruir la estructura agrupada de la pantalla Diario de Cuadrilla.
-- **¿Para qué?** Devolver los bloques de una jornada o el detalle completo de un `closure_batch_uuid` agrupado en `eventuals[]`, `ett[]` y `external_machinery[]`.
+- **¿Por qué?** Al abrir un bloque existente en `DRAFT` o `REJECTED` (o en solo lectura si está en `PENDING_VALIDATION` / `VALIDATED`), la app reconstruye la vista de Diario de Cuadrilla directamente desde los `task_logs` del bloque.
+- **¿Para qué?** Devolver los bloques de una jornada o el detalle completo de un `closure_batch_uuid` con cabecera común y `task_logs[]` planos.
 
 **Reglas de Negocio y Restricciones:**
 
 1. **Frontera de proyecto:** verificar que el usuario tiene acceso a `{projectId}` (`403 FORBIDDEN_PROJECT_ACCESS`) y que `{crewDailyId}` pertenece a ese proyecto (`404 CREW_DAILY_NOT_FOUND`).
 2. **Sin doble conteo estadístico:** `trees_count` y `worked_area_ha` se devuelven como valor único del bloque (`MAX`/`FIRST` sobre `task_log_plots` del `closure_batch_uuid`), nunca sumados entre partes.
-3. **Reconstrucción ETT y adjuntos:** agrupar los `task_logs` con `billing_source = 'ETT_WORKER'` de ese bloque por `(provider_subject_id, task_id, regular_hours, file_id)` devolviendo `workers_count = COUNT(*)`. Incluir `file_name` junto a `file_id` en `ett[]` y `external_machinery[]` (desde `files.name`) para pintar el modal de Documentos sin llamadas adicionales.
+3. **Modelo único `task_logs[]` y adjuntos:** devolver `rejection_reason` (si `status = REJECTED`) y el array `task_logs[]` con `id`, `client_uuid`, `billing_source`, `subject_id`, `provider_subject_id`, `vehicle_asset_id`, `task_id`, `regular_hours`, `fuel_liters`, `fuel_from_own_warehouse`, `fuel_tank_id`, `file_id` y `file_name` (desde `files.name`) para pintar y previsualizar albaranes sin llamadas adicionales.
 
 - **Listado de bloques (`GET /api/projects/{projectId}/crews/daily/{crewDailyId}/batches`) — Respuesta `200 OK`:**
 
@@ -284,6 +300,7 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
       "layer_parcel_crop_id": 18,
       "parcel_name": "Parcela Norte",
       "status": "REJECTED",
+      "rejection_reason": "Revisar horas de ETT",
       "row_version": 2,
       "trees_count": 300,
       "worked_area_ha": 4.5000
@@ -304,21 +321,49 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
     "campaign_id": 3,
     "layer_parcel_crop_id": 18,
     "status": "REJECTED",
+    "rejection_reason": "Revisar horas de ETT",
     "row_version": 2,
     "trees_count": 300,
     "worked_area_ha": 4.5000,
-    "eventuals": [
-      { "subject_id": 204, "task_id": 101, "regular_hours": 3.50 }
-    ],
-    "ett": [
-      { "provider_subject_id": 40, "task_id": 101, "nominal_hours": 3.50, "workers_count": 5, "file_id": "9f8e7d6c-1111-4222-8333-444444444444", "file_name": "albaran_ett_agrosur.pdf" }
-    ],
-    "external_machinery": [
+    "task_logs": [
       {
+        "id": 901,
+        "client_uuid": "b1111111-2222-4333-8444-555555555555",
+        "billing_source": "OWN_WORKER",
+        "subject_id": 204,
+        "provider_subject_id": null,
+        "vehicle_asset_id": null,
+        "task_id": 101,
+        "regular_hours": 3.50,
+        "fuel_liters": null,
+        "fuel_from_own_warehouse": false,
+        "fuel_tank_id": null,
+        "file_id": null,
+        "file_name": null
+      },
+      {
+        "id": 902,
+        "client_uuid": "c1111111-2222-4333-8444-555555555555",
+        "billing_source": "ETT_WORKER",
+        "subject_id": 305,
+        "provider_subject_id": 40,
+        "vehicle_asset_id": null,
+        "task_id": 101,
+        "regular_hours": 8.00,
+        "fuel_liters": null,
+        "fuel_from_own_warehouse": false,
+        "fuel_tank_id": null,
+        "file_id": "9f8e7d6c-1111-4222-8333-444444444444",
+        "file_name": "albaran_ett_agrosur.pdf"
+      },
+      {
+        "id": 903,
+        "client_uuid": "d1111111-2222-4333-8444-555555555555",
+        "billing_source": "EXTERNAL_MACHINERY",
+        "subject_id": 310,
         "provider_subject_id": 55,
         "vehicle_asset_id": 19,
         "task_id": 108,
-        "subject_id": 310,
         "regular_hours": 4.00,
         "fuel_liters": 35.00,
         "fuel_from_own_warehouse": true,
@@ -337,7 +382,7 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
 
 **Contexto y Justificación (¿Por qué y para qué?):**
 
-- **¿Por qué?** El encargado envía, modifica o elimina bloques de cierre de cuadrilla desde la app (incluidos bloques rechazados desde el CRM) en una única operación atómica offline-first.
+- **¿Por qué?** El encargado envía, modifica o elimina bloques de cierre de cuadrilla desde la app (incluidos bloques rechazados desde el CRM) en una única operación atómica offline-first, construyendo los `task_logs` en local.
 - **¿Para qué?** Persistir de forma transaccional todos los `task_logs`, `task_log_plots` y `stock_movements` de un bloque sin cerrar el día completo.
 
 **Reglas de Negocio y Restricciones:**
@@ -345,20 +390,23 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
 1. **Ciclo de vida por bloque (`TaskLogStatus`):**
    - El encargado cierra/envía **bloques**, no días. Solo se permite `POST` con `status` en `['DRAFT', 'PENDING_VALIDATION']`.
    - `PUT` y `DELETE` sobre `.../batches/{batchUuid}` **solo están permitidos** si el bloque actual está en `DRAFT` o `REJECTED`. Si está en `PENDING_VALIDATION` o `VALIDATED`, rechazar con `409 Conflict` (`TASK_LOG_LOCKED_BY_ADMIN`).
-2. **Concurrencia optimista e idempotencia:**
+2. **Concurrencia optimista, idempotencia y unicidad de parcela:**
    - `POST` es idempotente por `closure_batch_uuid`.
+   - **Unicidad de parcela:** validar que no exista otro bloque activo (`is_deleted = false`, distinto `closure_batch_uuid`) para el mismo `(crew_daily_id, layer_parcel_crop_id)` → si ya existe, rechazar con `409 Conflict` (`DUPLICATE_PARCEL_BATCH`).
    - `PUT` exige `row_version == current_row_version` en body; `DELETE /api/projects/{projectId}/crews/daily/{crewDailyId}/batches/{batchUuid}?row_version=2` lo recibe por query param (si difiere en cualquiera de los dos → `409 ROW_VERSION_CONFLICT`).
-3. **Validación de campaña, pertenencia y PRL:**
+3. **Validación de campaña, pertenencia, proveedor y PRL:**
    - `campaign_id` es obligatorio en el payload y debe coincidir con la campaña propietaria de `layer_parcel_crop_id` (`422 VALIDATION_ERROR`).
-   - Cada `subject_id` en `eventuals[]` debe existir en `crew_daily_workers` de `{crewDailyId}`, y su `task_id` debe cumplir PRL (`requires_crew = true`, `requires_vehicle = false`, `requires_implement = false`).
-   - En `external_machinery[]`, `vehicle_asset_id` debe pertenecer a `provider_subject_id` (`assets.subject_id`, `nature = 'EVENTUAL'`), estar asignado al proyecto (`project_assets`) y tener `task_id` habilitada en `project_asset_tasks`.
-4. **Múltiples tareas por eventual y expansión determinista ETT:**
-   - En `eventuals[]`, un mismo `subject_id` puede aparecer más de una vez con distinta `task_id` (soporte para añadir tarea extra a un trabajador dentro del mismo bloque).
-   - En `ett[]`, `file_id` es **obligatorio** cuando `status = 'PENDING_VALIDATION'` (opcional en `DRAFT`). Si `workers_count` supera el número de asistentes de ese `provider_subject_id` en `crew_daily_workers`, rechazar con `422 Unprocessable Entity` (`ETT_WORKERS_EXCEED_ROLL_CALL`).
-   - Expandir `workers_count` filas en `task_logs` (`billing_source = 'ETT_WORKER'`, `regular_hours = nominal_hours`, `extra_hours = 0.00`), asignando los `subject_id` de ese proveedor ordenados por **menor `SUM(regular_hours)` acumulada en el día** y desempate `subject_id ASC`.
-5. **Maquinaria externa (`billing_source = 'EXTERNAL_MACHINERY'`):**
-   - `subject_id` puede ser `null` (aperos/remolques sin conductor) o el `MACHINERY_OPERATOR` asignado/sustituto que pasó lista.
-   - Si `fuel_from_own_warehouse = true`, `fuel_tank_id` y `fuel_liters > 0` son obligatorios; se registra/actualiza/elimina el movimiento `OUT_EXTERNAL_FUEL` en `stock_movements` con `provider_subject_id` recalculando el saldo de `tanks` en la misma transacción DB.
+   - `worked_area_ha` es opcional en el request; si se omite, el backend la deriva automáticamente de `layer_parcel_crops.area_ha`.
+   - Cada `task_log` con `billing_source = 'OWN_WORKER'` debe tener `subject_id` en `crew_daily_workers` de `{crewDailyId}`, y su `task_id` debe cumplir PRL (`requires_crew = true`, `requires_vehicle = false`, `requires_implement = false`).
+   - En `ETT_WORKER`, `task_id` debe cumplir PRL y estar asignada a `provider_subject_id` en `project_provider_rates` para `{projectId}`.
+   - En `EXTERNAL_MACHINERY`, `vehicle_asset_id` debe pertenecer a `provider_subject_id` (`assets.subject_id`, `nature = 'EVENTUAL'`), estar asignado al proyecto (`project_assets`) y tener `task_id` habilitada para el proveedor/proyecto (`project_provider_rates` / `project_asset_tasks`).
+4. **Payload unificado `task_logs[]` y validaciones ETT:**
+   - La app construye y envía directamente `task_logs[]` (`client_uuid`, `billing_source`, `subject_id`, `provider_subject_id`, `vehicle_asset_id`, `task_id`, `regular_hours`, `fuel_liters`, `fuel_from_own_warehouse`, `fuel_tank_id`, `file_id`), con `extra_hours = 0.00`.
+   - En `ETT_WORKER`, `file_id` es **obligatorio** cuando `status = 'PENDING_VALIDATION'` (opcional en `DRAFT`). Validar que el número de `task_logs` de un mismo `provider_subject_id` (o su suma frente a `crew_daily_workers`) no supere los asistentes ETT de ese proveedor en `{crewDailyId}` (`422 ETT_WORKERS_EXCEED_ROLL_CALL`), y que cada `subject_id` pertenezca a ese proveedor en el pase de lista.
+5. **Maquinaria externa y combustible (`EXTERNAL_MACHINERY`):**
+   - `subject_id` puede ser `null` (aperos/remolques sin conductor) o un `MACHINERY_OPERATOR` de ese proveedor que pasó lista.
+   - **Combustible solo en vehículos:** rechazar con `422` si se envía `fuel_liters > 0` o `fuel_from_own_warehouse = true` sobre un activo cuya `assets.category <> 'VEHICLE'`.
+   - Los `fuel_liters` ya vienen repartidos proporcionalmente por `regular_hours` entre las tareas del vehículo; si `fuel_from_own_warehouse = true`, `fuel_tank_id` y `fuel_liters > 0` son obligatorios y se registra/actualiza/elimina el movimiento `OUT_EXTERNAL_FUEL` en `stock_movements` con `provider_subject_id` recalculando el saldo de `tanks` en la misma transacción DB.
 6. **Campos derivados automáticamente y albaranes offline:**
    - El backend deriva en cada `task_log`: `work_date = crew_daily.date`, `created_by_user_id = auth('api')->id()`, `contract_id` desde `crew_daily_workers.contract_id` (para `OWN_WORKER`/`ETT_WORKER`) y `submitted_at = now()` cuando `status = 'PENDING_VALIDATION'`.
    - Validar que cada `file_id` UUID informado existe en `files` antes de confirmar la transacción (la app encola `UPLOAD_FILE` antes de `UPSERT_CREW_BATCH`).
@@ -379,24 +427,40 @@ GROUP BY cdw.subject_id, cdw.worker_type, c.provider_subject_id, c.relationship_
   "status": "PENDING_VALIDATION",
   "trees_count": 300,
   "worked_area_ha": 4.5000,
-  "eventuals": [
-    { "subject_id": 204, "task_id": 101, "regular_hours": 3.50 }
-  ],
-  "ett": [
+  "task_logs": [
     {
-      "provider_subject_id": 40,
+      "client_uuid": "b1111111-2222-4333-8444-555555555555",
+      "billing_source": "OWN_WORKER",
+      "subject_id": 204,
+      "provider_subject_id": null,
+      "vehicle_asset_id": null,
       "task_id": 101,
-      "nominal_hours": 3.50,
-      "workers_count": 5,
-      "file_id": "9f8e7d6c-1111-4222-8333-444444444444"
-    }
-  ],
-  "external_machinery": [
+      "regular_hours": 3.50,
+      "fuel_liters": null,
+      "fuel_from_own_warehouse": false,
+      "fuel_tank_id": null,
+      "file_id": null
+    },
     {
+      "client_uuid": "c1111111-2222-4333-8444-555555555555",
+      "billing_source": "ETT_WORKER",
+      "subject_id": 305,
+      "provider_subject_id": 40,
+      "vehicle_asset_id": null,
+      "task_id": 101,
+      "regular_hours": 8.00,
+      "fuel_liters": null,
+      "fuel_from_own_warehouse": false,
+      "fuel_tank_id": null,
+      "file_id": "9f8e7d6c-1111-4222-8333-444444444444"
+    },
+    {
+      "client_uuid": "d1111111-2222-4333-8444-555555555555",
+      "billing_source": "EXTERNAL_MACHINERY",
+      "subject_id": 310,
       "provider_subject_id": 55,
       "vehicle_asset_id": 19,
       "task_id": 108,
-      "subject_id": 310,
       "regular_hours": 4.00,
       "fuel_liters": 35.00,
       "fuel_from_own_warehouse": true,

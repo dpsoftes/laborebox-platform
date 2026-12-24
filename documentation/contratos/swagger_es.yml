@@ -976,6 +976,10 @@ components:
         size:
           type: integer
           example: 1024576
+        url:
+          type: string
+          format: uri
+          example: "https://api.laborebox.com/storage/files/550e8400-e29b-41d4-a716-446655440000.pdf"
         created_at:
           type: string
           format: date-time
@@ -5282,9 +5286,53 @@ components:
           items:
             $ref: "#/components/schemas/CrewDailyBatchSummaryDto"
 
+    CrewBatchTaskLogItem:
+      type: object
+      required: [client_uuid, billing_source, task_id, regular_hours]
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        billing_source:
+          $ref: "#/components/schemas/TaskLogBillingSource"
+        subject_id:
+          type: integer
+          nullable: true
+          description: "Obligatorio en OWN_WORKER y ETT_WORKER; nullable en EXTERNAL_MACHINERY (aperos/remolques sin conductor)"
+        provider_subject_id:
+          type: integer
+          nullable: true
+          description: "Obligatorio en ETT_WORKER y EXTERNAL_MACHINERY"
+        vehicle_asset_id:
+          type: integer
+          nullable: true
+          description: "Obligatorio en EXTERNAL_MACHINERY"
+        task_id:
+          type: integer
+        regular_hours:
+          type: number
+          format: float
+        fuel_liters:
+          type: number
+          format: float
+          nullable: true
+          description: "Solo permitido cuando el activo tiene category = VEHICLE; repartido proporcionalmente por regular_hours entre las tareas del vehículo"
+        fuel_from_own_warehouse:
+          type: boolean
+          default: false
+        fuel_tank_id:
+          type: integer
+          nullable: true
+          description: "Obligatorio si fuel_from_own_warehouse = true y category = VEHICLE"
+        file_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: "Obligatorio en ETT_WORKER y EXTERNAL_MACHINERY al enviar a PENDING_VALIDATION"
+
     UpsertCrewDailyBatchRequest:
       type: object
-      required: [closure_batch_uuid, campaign_id, layer_parcel_crop_id, status]
+      required: [closure_batch_uuid, campaign_id, layer_parcel_crop_id, status, task_logs]
       properties:
         closure_batch_uuid:
           type: string
@@ -5306,70 +5354,11 @@ components:
           type: number
           format: float
           nullable: true
-        eventuals:
+          description: "Opcional; si se omite se toma automáticamente de layer_parcel_crops.area_ha"
+        task_logs:
           type: array
           items:
-            type: object
-            required: [subject_id, task_id, regular_hours]
-            properties:
-              subject_id:
-                type: integer
-              task_id:
-                type: integer
-              regular_hours:
-                type: number
-                format: float
-        ett:
-          type: array
-          items:
-            type: object
-            required: [provider_subject_id, task_id, nominal_hours, workers_count]
-            properties:
-              provider_subject_id:
-                type: integer
-              task_id:
-                type: integer
-              nominal_hours:
-                type: number
-                format: float
-              workers_count:
-                type: integer
-              file_id:
-                type: string
-                format: uuid
-                nullable: true
-        external_machinery:
-          type: array
-          items:
-            type: object
-            required: [provider_subject_id, vehicle_asset_id, task_id, regular_hours]
-            properties:
-              provider_subject_id:
-                type: integer
-              vehicle_asset_id:
-                type: integer
-              task_id:
-                type: integer
-              subject_id:
-                type: integer
-                nullable: true
-              regular_hours:
-                type: number
-                format: float
-              fuel_liters:
-                type: number
-                format: float
-                nullable: true
-              fuel_from_own_warehouse:
-                type: boolean
-                default: false
-              fuel_tank_id:
-                type: integer
-                nullable: true
-              file_id:
-                type: string
-                format: uuid
-                nullable: true
+            $ref: "#/components/schemas/CrewBatchTaskLogItem"
 
     CrewDailyBatchDetailDto:
       allOf:
@@ -5380,60 +5369,21 @@ components:
               type: integer
             status:
               $ref: "#/components/schemas/TaskLogStatus"
-            ett:
+            rejection_reason:
+              type: string
+              nullable: true
+            task_logs:
               type: array
               items:
-                type: object
-                properties:
-                  provider_subject_id:
-                    type: integer
-                  task_id:
-                    type: integer
-                  nominal_hours:
-                    type: number
-                    format: float
-                  workers_count:
-                    type: integer
-                  file_id:
-                    type: string
-                    format: uuid
-                    nullable: true
-                  file_name:
-                    type: string
-                    nullable: true
-            external_machinery:
-              type: array
-              items:
-                type: object
-                properties:
-                  provider_subject_id:
-                    type: integer
-                  vehicle_asset_id:
-                    type: integer
-                  task_id:
-                    type: integer
-                  subject_id:
-                    type: integer
-                    nullable: true
-                  regular_hours:
-                    type: number
-                    format: float
-                  fuel_liters:
-                    type: number
-                    format: float
-                    nullable: true
-                  fuel_from_own_warehouse:
-                    type: boolean
-                  fuel_tank_id:
-                    type: integer
-                    nullable: true
-                  file_id:
-                    type: string
-                    format: uuid
-                    nullable: true
-                  file_name:
-                    type: string
-                    nullable: true
+                allOf:
+                  - $ref: "#/components/schemas/CrewBatchTaskLogItem"
+                  - type: object
+                    properties:
+                      id:
+                        type: integer
+                      file_name:
+                        type: string
+                        nullable: true
 
     AttendanceStatus:
       type: string
@@ -15911,7 +15861,7 @@ paths:
                   data:
                     $ref: "#/components/schemas/CrewDailyBatchDetailDto"
         "409":
-          description: "Conflicto de versión o estado bloqueado (ROW_VERSION_CONFLICT / TASK_LOG_LOCKED_BY_ADMIN)"
+          description: "Conflicto de versión, parcela duplicada en cuadrilla/día o estado bloqueado (ROW_VERSION_CONFLICT / DUPLICATE_PARCEL_BATCH / TASK_LOG_LOCKED_BY_ADMIN)"
           content:
             application/json:
               schema:
@@ -16013,7 +15963,7 @@ paths:
                   data:
                     $ref: "#/components/schemas/CrewDailyBatchDetailDto"
         "409":
-          description: "Conflicto de versión o estado bloqueado (ROW_VERSION_CONFLICT / TASK_LOG_LOCKED_BY_ADMIN)"
+          description: "Conflicto de versión, parcela duplicada en cuadrilla/día o estado bloqueado (ROW_VERSION_CONFLICT / DUPLICATE_PARCEL_BATCH / TASK_LOG_LOCKED_BY_ADMIN)"
           content:
             application/json:
               schema:
